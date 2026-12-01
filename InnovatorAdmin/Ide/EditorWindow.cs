@@ -1199,21 +1199,14 @@ namespace InnovatorAdmin
           .Select(p => GetCreateParameter(p)).ToList();
         if (queryParams.Any() && this.SoapAction != ArasEditorProxy.UnitTestAction)
         {
-          using (var dialog = new Dialog.ParameterDialog(queryParams))
+          var dialog = new Dialog.ParameterDialog(queryParams);
+          if (Dialog.ModalWindow.Show(dialog, Handle) != true)
+            return null;
+
+          if (!dialog.IgnoreAll)
           {
-            switch (dialog.ShowDialog(this))
-            {
-              case System.Windows.Forms.DialogResult.OK:
-                foreach (var param in queryParams)
-                {
-                  cmd.WithParam(param.Name, param.GetValue());
-                }
-                break;
-              case System.Windows.Forms.DialogResult.Ignore:
-                break;
-              default:
-                return null;
-            }
+            foreach (var param in queryParams)
+              cmd.WithParam(param.Name, param.GetValue());
           }
         }
 

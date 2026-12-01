@@ -65,7 +65,13 @@ namespace InnovatorAdmin.Controls
           var box = new ComboBox();
           box.Anchor = AnchorStyles.Left;
           box.DropDownStyle = ComboBoxStyle.DropDownList;
-          box.DataSource = Enum.GetValues(typeof(QueryParameter.DataType));
+          box.FormattingEnabled = true;
+          box.Format += (_, e) =>
+          {
+            if (e.ListItem is QueryParameter.DataType type)
+              e.Value = QueryParameter.TypeLabel(type);
+          };
+          box.DataSource = dataTypeArray;
           tblMain.Controls.Add(box, 1, currRow);
           _initialValues.Add(Array.IndexOf(dataTypeArray, currProp.Param.Type));
           box.SelectedIndexChanged += (s, e) =>
