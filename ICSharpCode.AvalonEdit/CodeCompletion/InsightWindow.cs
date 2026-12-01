@@ -51,7 +51,7 @@ namespace ICSharpCode.AvalonEdit.CodeCompletion
 		{
 			Rect caret = this.TextArea.Caret.CalculateCaretRectangle();
 			Point pointOnScreen = this.TextArea.TextView.PointToScreen(caret.Location - this.TextArea.TextView.ScrollOffset);
-			Rect workingArea = System.Windows.Forms.Screen.FromPoint(pointOnScreen.ToSystemDrawing()).WorkingArea.ToWpf().TransformFromDevice(this);
+			Rect workingArea = Win32.GetWorkingArea(pointOnScreen, this).TransformFromDevice(this);
 			
 			MaxHeight = workingArea.Height;
 			MaxWidth = Math.Min(workingArea.Width, Math.Max(1000, workingArea.Width * 0.6));

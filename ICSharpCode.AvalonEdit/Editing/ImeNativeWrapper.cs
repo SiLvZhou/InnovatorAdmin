@@ -31,7 +31,6 @@ using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Rendering;
 using ICSharpCode.AvalonEdit.Utils;
-using Draw = System.Drawing;
 
 namespace ICSharpCode.AvalonEdit.Editing
 {

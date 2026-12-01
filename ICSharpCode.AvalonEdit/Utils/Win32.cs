@@ -78,6 +78,49 @@ namespace ICSharpCode.AvalonEdit.Utils
 			return SafeNativeMethods.DestroyCaret();
 		}
 		
+		public static Rect GetWorkingArea(Point location, Visual source)
+		{
+			const uint monitorDefaultToNearest = 2;
+			var point = new NativePoint { X = (int)location.X, Y = (int)location.Y };
+			var monitor = SafeNativeMethods.MonitorFromPoint(point, monitorDefaultToNearest);
+			var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+			if (monitor != IntPtr.Zero && SafeNativeMethods.GetMonitorInfoW(monitor, ref info)) {
+				var area = info.WorkArea;
+				return new Rect(area.Left, area.Top, area.Right - area.Left, area.Bottom - area.Top);
+			}
+			return SystemParameters.WorkArea.TransformToDevice(source);
+		}
+
+		public static void SetCursorVisible(bool visible)
+		{
+			SafeNativeMethods.ShowCursor(visible);
+		}
+
+		[StructLayout(LayoutKind.Sequential)]
+		struct NativePoint
+		{
+			public int X;
+			public int Y;
+		}
+
+		[StructLayout(LayoutKind.Sequential)]
+		struct NativeRect
+		{
+			public int Left;
+			public int Top;
+			public int Right;
+			public int Bottom;
+		}
+
+		[StructLayout(LayoutKind.Sequential)]
+		struct MonitorInfo
+		{
+			public int Size;
+			public NativeRect Bounds;
+			public NativeRect WorkArea;
+			public uint Flags;
+		}
+
 		[SuppressUnmanagedCodeSecurity]
 		static class SafeNativeMethods
 		{
@@ -95,6 +138,16 @@ namespace ICSharpCode.AvalonEdit.Utils
 			[DllImport("user32.dll")]
 			[return: MarshalAs(UnmanagedType.Bool)]
 			public static extern bool DestroyCaret();
+
+			[DllImport("user32.dll", ExactSpelling = true)]
+			public static extern IntPtr MonitorFromPoint(NativePoint point, uint flags);
+
+			[DllImport("user32.dll", ExactSpelling = true)]
+			[return: MarshalAs(UnmanagedType.Bool)]
+			public static extern bool GetMonitorInfoW(IntPtr monitor, ref MonitorInfo info);
+
+			[DllImport("user32.dll", ExactSpelling = true)]
+			public static extern int ShowCursor([MarshalAs(UnmanagedType.Bool)] bool show);
 		}
 	}
 }

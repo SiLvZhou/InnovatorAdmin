@@ -1023,7 +1023,7 @@ namespace ICSharpCode.AvalonEdit.Editing
 		void ShowMouseCursor()
 		{
 			if (this.isMouseCursorHidden) {
-				System.Windows.Forms.Cursor.Show();
+				Win32.SetCursorVisible(true);
 				this.isMouseCursorHidden = false;
 			}
 		}
@@ -1031,7 +1031,7 @@ namespace ICSharpCode.AvalonEdit.Editing
 		void HideMouseCursor() {
 			if (Options.HideCursorWhileTyping && !this.isMouseCursorHidden && this.IsMouseOver) {
 				this.isMouseCursorHidden = true;
-				System.Windows.Forms.Cursor.Hide();
+				Win32.SetCursorVisible(false);
 			}
 		}
 		
