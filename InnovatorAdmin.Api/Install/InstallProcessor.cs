@@ -124,7 +124,7 @@ namespace InnovatorAdmin
       ItemType itemType;
       string configId;
 
-      ReportProgress(0, "Starting install.");
+      ReportProgress(0, "正在开始安装。");
       IEnumerable<IReadOnlyItem> items;
 
       var linesToInstall = _lines.Skip(_currLine).ToList();
@@ -199,7 +199,7 @@ namespace InnovatorAdmin
         var line = linesToInstall[i];
         repeat = true;
         _logger.LogInformation("Performing {Line} ({Index} of {Count})", line.ToString(), _currLine + 1, _lines.Count);
-        ReportProgress((int)(_currLine * 80.0 / _lines.Count), string.Format("Performing {0} ({1} of {2})", line.ToString(), _currLine + 1, _lines.Count));
+        ReportProgress((int)(_currLine * 80.0 / _lines.Count), string.Format("正在执行 {0}（{1}/{2}）", line.ToString(), _currLine + 1, _lines.Count));
         query = line.Script;
 
         while (repeat)

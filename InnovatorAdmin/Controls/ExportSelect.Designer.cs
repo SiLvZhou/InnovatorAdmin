@@ -148,7 +148,7 @@
       this.label2.Name = "label2";
       this.label2.Size = new System.Drawing.Size(182, 26);
       this.label2.TabIndex = 6;
-      this.label2.Text = "Available items:";
+      this.label2.Text = "可选项：";
       // 
       // label3
       // 
@@ -160,7 +160,7 @@
       this.label3.Name = "label3";
       this.label3.Size = new System.Drawing.Size(282, 26);
       this.label3.TabIndex = 7;
-      this.label3.Text = "Items selected for export:";
+      this.label3.Text = "已选待导出项：";
       // 
       // chkDependencies
       // 
@@ -171,7 +171,7 @@
       this.chkDependencies.Name = "chkDependencies";
       this.chkDependencies.Size = new System.Drawing.Size(229, 30);
       this.chkDependencies.TabIndex = 9;
-      this.chkDependencies.Text = "Check Dependencies";
+      this.chkDependencies.Text = "检查依赖项";
       this.chkDependencies.UseVisualStyleBackColor = true;
       this.chkDependencies.Visible = false;
       // 
@@ -193,28 +193,28 @@
       // 
       this.mniHistory.Name = "mniHistory";
       this.mniHistory.Size = new System.Drawing.Size(380, 38);
-      this.mniHistory.Text = "Include History Data";
+      this.mniHistory.Text = "包含历史数据";
       this.mniHistory.MouseDown += new System.Windows.Forms.MouseEventHandler(this.mniSysProps_MouseDown);
       // 
       // mniPermissions
       // 
       this.mniPermissions.Name = "mniPermissions";
       this.mniPermissions.Size = new System.Drawing.Size(380, 38);
-      this.mniPermissions.Text = "Include Permissions Data";
+      this.mniPermissions.Text = "包含权限数据";
       this.mniPermissions.MouseDown += new System.Windows.Forms.MouseEventHandler(this.mniSysProps_MouseDown);
       // 
       // mniState
       // 
       this.mniState.Name = "mniState";
       this.mniState.Size = new System.Drawing.Size(380, 38);
-      this.mniState.Text = "Include State Data";
+      this.mniState.Text = "包含状态数据";
       this.mniState.MouseDown += new System.Windows.Forms.MouseEventHandler(this.mniSysProps_MouseDown);
       // 
       // mniVersion
       // 
       this.mniVersion.Name = "mniVersion";
       this.mniVersion.Size = new System.Drawing.Size(380, 38);
-      this.mniVersion.Text = "Include Version Data";
+      this.mniVersion.Text = "包含版本数据";
       this.mniVersion.MouseDown += new System.Windows.Forms.MouseEventHandler(this.mniSysProps_MouseDown);
       // 
       // mniLevels
@@ -231,7 +231,7 @@
             this.mniLevels8});
       this.mniLevels.Name = "mniLevels";
       this.mniLevels.Size = new System.Drawing.Size(380, 38);
-      this.mniLevels.Text = "Levels";
+      this.mniLevels.Text = "层级";
       // 
       // mniLevels0
       // 
@@ -325,7 +325,7 @@
       this.pgSearchBy.Padding = new System.Windows.Forms.Padding(3);
       this.pgSearchBy.Size = new System.Drawing.Size(331, 266);
       this.pgSearchBy.TabIndex = 0;
-      this.pgSearchBy.Text = "List items by...";
+      this.pgSearchBy.Text = "按条件列出项…";
       this.pgSearchBy.UseVisualStyleBackColor = true;
       // 
       // tableLayoutPanel2
@@ -369,10 +369,10 @@
       this.btnRecentlyModified.Padding = new System.Windows.Forms.Padding(2);
       this.btnRecentlyModified.Size = new System.Drawing.Size(156, 70);
       this.btnRecentlyModified.TabIndex = 5;
-      this.btnRecentlyModified.Text = "Recently Modified";
+      this.btnRecentlyModified.Text = "最近修改";
       this.btnRecentlyModified.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnRecentlyModified.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnRecentlyModified, "Use previously created Innovator package file (*.innpkg)");
+      this.toolTipManager.SetToolTip(this.btnRecentlyModified, "使用已有的 Innovator 包文件（*.innpkg）");
       this.btnRecentlyModified.UseVisualStyleBackColor = true;
       this.btnRecentlyModified.Click += new System.EventHandler(this.btnRecentlyModified_Click);
       // 
@@ -395,10 +395,10 @@
       this.btnDbPackage.Padding = new System.Windows.Forms.Padding(2);
       this.btnDbPackage.Size = new System.Drawing.Size(156, 70);
       this.btnDbPackage.TabIndex = 0;
-      this.btnDbPackage.Text = "Package Definition (Db)";
+      this.btnDbPackage.Text = "数据库包定义";
       this.btnDbPackage.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnDbPackage.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnDbPackage, "Use legacy Innovator package stored in source database.");
+      this.toolTipManager.SetToolTip(this.btnDbPackage, "使用源数据库中保存的旧版 Innovator 包。");
       this.btnDbPackage.UseVisualStyleBackColor = true;
       this.btnDbPackage.Click += new System.EventHandler(this.btnDbPackage_Click);
       // 
@@ -421,10 +421,10 @@
       this.btnPackageFile.Padding = new System.Windows.Forms.Padding(2);
       this.btnPackageFile.Size = new System.Drawing.Size(156, 70);
       this.btnPackageFile.TabIndex = 2;
-      this.btnPackageFile.Text = "Innovator Package (File)";
+      this.btnPackageFile.Text = "Innovator 包文件";
       this.btnPackageFile.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnPackageFile.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnPackageFile, "Use previously created Innovator package file (*.innpkg)");
+      this.toolTipManager.SetToolTip(this.btnPackageFile, "使用已有的 Innovator 包文件（*.innpkg）");
       this.btnPackageFile.UseVisualStyleBackColor = true;
       this.btnPackageFile.Click += new System.EventHandler(this.btnPackageFile_Click);
       // 
@@ -447,10 +447,10 @@
       this.btnItem.Padding = new System.Windows.Forms.Padding(2);
       this.btnItem.Size = new System.Drawing.Size(157, 70);
       this.btnItem.TabIndex = 1;
-      this.btnItem.Text = "Search (Db)";
+      this.btnItem.Text = "搜索数据库";
       this.btnItem.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnItem.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnItem, "Select items directly from source database.");
+      this.toolTipManager.SetToolTip(this.btnItem, "直接从源数据库选择项。");
       this.btnItem.UseVisualStyleBackColor = true;
       this.btnItem.Click += new System.EventHandler(this.btnItem_Click);
       // 
@@ -473,10 +473,10 @@
       this.btnAmlStudio.Padding = new System.Windows.Forms.Padding(2);
       this.btnAmlStudio.Size = new System.Drawing.Size(157, 70);
       this.btnAmlStudio.TabIndex = 4;
-      this.btnAmlStudio.Text = "Advanced Search";
+      this.btnAmlStudio.Text = "高级搜索";
       this.btnAmlStudio.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnAmlStudio.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnAmlStudio, "Use previously created Innovator package file (*.innpkg)");
+      this.toolTipManager.SetToolTip(this.btnAmlStudio, "使用已有的 Innovator 包文件（*.innpkg）");
       this.btnAmlStudio.UseVisualStyleBackColor = true;
       this.btnAmlStudio.Click += new System.EventHandler(this.btnAmlStudio_Click);
       // 
@@ -488,7 +488,7 @@
       this.pgResults.Padding = new System.Windows.Forms.Padding(3);
       this.pgResults.Size = new System.Drawing.Size(331, 278);
       this.pgResults.TabIndex = 1;
-      this.pgResults.Text = "Search Results";
+      this.pgResults.Text = "搜索结果";
       this.pgResults.UseVisualStyleBackColor = true;
       // 
       // tableLayoutPanel5
@@ -550,7 +550,7 @@
       this.colType.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
       this.colType.DataPropertyName = "Type";
       this.colType.Frozen = true;
-      this.colType.HeaderText = "Type";
+      this.colType.HeaderText = "类型";
       this.colType.MinimumWidth = 100;
       this.colType.Name = "colType";
       this.colType.ReadOnly = true;
@@ -560,7 +560,7 @@
       // 
       this.colName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
       this.colName.DataPropertyName = "KeyedName";
-      this.colName.HeaderText = "Name";
+      this.colName.HeaderText = "名称";
       this.colName.MinimumWidth = 150;
       this.colName.Name = "colName";
       this.colName.ReadOnly = true;
@@ -581,7 +581,7 @@
       this.btnFind.Padding = new System.Windows.Forms.Padding(2);
       this.btnFind.Size = new System.Drawing.Size(68, 36);
       this.btnFind.TabIndex = 1;
-      this.btnFind.Text = "Find";
+      this.btnFind.Text = "查找";
       this.btnFind.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnFind.UseVisualStyleBackColor = true;
       this.btnFind.Click += new System.EventHandler(this.btnFind_Click);
@@ -615,7 +615,7 @@
       this.colTypeSelected.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.AllCells;
       this.colTypeSelected.DataPropertyName = "Type";
       this.colTypeSelected.Frozen = true;
-      this.colTypeSelected.HeaderText = "Type";
+      this.colTypeSelected.HeaderText = "类型";
       this.colTypeSelected.MinimumWidth = 100;
       this.colTypeSelected.Name = "colTypeSelected";
       this.colTypeSelected.ReadOnly = true;
@@ -625,7 +625,7 @@
       // 
       this.colNameSelected.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
       this.colNameSelected.DataPropertyName = "KeyedName";
-      this.colNameSelected.HeaderText = "Name";
+      this.colNameSelected.HeaderText = "名称";
       this.colNameSelected.MinimumWidth = 150;
       this.colNameSelected.Name = "colNameSelected";
       this.colNameSelected.ReadOnly = true;
@@ -727,7 +727,7 @@
       this.btnAdvanced.Padding = new System.Windows.Forms.Padding(2);
       this.btnAdvanced.Size = new System.Drawing.Size(145, 36);
       this.btnAdvanced.TabIndex = 8;
-      this.btnAdvanced.Text = "Advanced ▼";
+      this.btnAdvanced.Text = "高级 ▼";
       this.btnAdvanced.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnAdvanced.UseVisualStyleBackColor = false;
       this.btnAdvanced.Click += new System.EventHandler(this.btnAdvanced_Click);

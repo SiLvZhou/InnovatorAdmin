@@ -100,7 +100,7 @@
       //
       this.colName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
       this.colName.DataPropertyName = "Name";
-      this.colName.HeaderText = "Name";
+      this.colName.HeaderText = "名称";
       this.colName.MinimumWidth = 300;
       this.colName.Name = "colName";
       this.colName.ReadOnly = true;
@@ -108,14 +108,14 @@
       // colOrigin
       //
       this.colOrigin.DataPropertyName = "Origin";
-      this.colOrigin.HeaderText = "Origin";
+      this.colOrigin.HeaderText = "来源";
       this.colOrigin.Name = "colOrigin";
       this.colOrigin.ReadOnly = true;
       //
       // colType
       //
       this.colType.DataPropertyName = "Type";
-      this.colType.HeaderText = "Type";
+      this.colType.HeaderText = "类型";
       this.colType.Name = "colType";
       this.colType.ReadOnly = true;
       //
@@ -134,35 +134,35 @@
       //
       this.mniEdit.Name = "mniEdit";
       this.mniEdit.Size = new System.Drawing.Size(215, 22);
-      this.mniEdit.Text = "Edit";
+      this.mniEdit.Text = "编辑";
       this.mniEdit.Click += new System.EventHandler(this.mniEdit_Click);
       //
       // mniIncludeInPackage
       //
       this.mniIncludeInPackage.Name = "mniIncludeInPackage";
       this.mniIncludeInPackage.Size = new System.Drawing.Size(215, 22);
-      this.mniIncludeInPackage.Text = "Include in Package";
+      this.mniIncludeInPackage.Text = "包含到包中";
       this.mniIncludeInPackage.Click += new System.EventHandler(this.mniIncludeInPackage_Click);
       //
       // mniRemoveReferencingItems
       //
       this.mniRemoveReferencingItems.Name = "mniRemoveReferencingItems";
       this.mniRemoveReferencingItems.Size = new System.Drawing.Size(215, 22);
-      this.mniRemoveReferencingItems.Text = "Remove Referencing Items";
+      this.mniRemoveReferencingItems.Text = "移除引用此对象的项";
       this.mniRemoveReferencingItems.Click += new System.EventHandler(this.mniRemoveReferencingItems_Click);
       //
       // mniRemoveReferences
       //
       this.mniRemoveReferences.Name = "mniRemoveReferences";
       this.mniRemoveReferences.Size = new System.Drawing.Size(215, 22);
-      this.mniRemoveReferences.Text = "Remove References";
+      this.mniRemoveReferences.Text = "移除引用";
       this.mniRemoveReferences.Click += new System.EventHandler(this.mniRemoveReferences_Click);
       //
       // mniReset
       //
       this.mniReset.Name = "mniReset";
       this.mniReset.Size = new System.Drawing.Size(215, 22);
-      this.mniReset.Text = "Reset Action";
+      this.mniReset.Text = "重置操作";
       this.mniReset.Click += new System.EventHandler(this.mniReset_Click);
       //
       // tableLayoutPanel1
@@ -198,7 +198,7 @@
       this.btnActions.Padding = new System.Windows.Forms.Padding(2);
       this.btnActions.Size = new System.Drawing.Size(75, 29);
       this.btnActions.TabIndex = 1;
-      this.btnActions.Text = "Actions ▼";
+      this.btnActions.Text = "操作 ▼";
       this.btnActions.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnActions.UseVisualStyleBackColor = false;
       this.btnActions.Click += new System.EventHandler(this.btnActions_Click);
@@ -211,7 +211,7 @@
       this.label1.Name = "label1";
       this.label1.Size = new System.Drawing.Size(32, 13);
       this.label1.TabIndex = 2;
-      this.label1.Text = "Filter:";
+      this.label1.Text = "筛选：";
       //
       // txtFilter
       //

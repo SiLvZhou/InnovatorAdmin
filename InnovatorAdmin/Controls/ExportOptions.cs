@@ -22,7 +22,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      _wizard.Message = "Specify package metadata (optional) and select and export type.";
+      _wizard.Message = "填写包信息（可选），然后选择导出方式。";
       _wizard.NextEnabled = false;
 
       string userName = null;
@@ -40,7 +40,7 @@ namespace InnovatorAdmin.Controls
     {
       if (string.IsNullOrEmpty(txtName.Text))
       {
-        Dialog.MessageDialog.Show("A name must be specified for the package.", "Package Validation");
+        Dialog.MessageDialog.Show("请填写包名称。", "包校验");
         return false;
       }
       _wizard.InstallScript.Title = txtName.Text;
@@ -60,7 +60,7 @@ namespace InnovatorAdmin.Controls
 
     public void GoNext()
     {
-      throw new NotSupportedException("You cannot manually go next");
+      throw new NotSupportedException("无法手动进入下一步。");
     }
 
     private void btnPackageFile_Click(object sender, EventArgs e)
@@ -69,12 +69,12 @@ namespace InnovatorAdmin.Controls
       {
         if (FlushMetadata())
         {
-          var dialog = new Microsoft.Win32.SaveFileDialog();
+          var dialog = new Microsoft.Win32.SaveFileDialog { Title = "保存 Innovator 包" };
           if (!string.IsNullOrEmpty(_wizard.InstallScript.Title))
           {
             dialog.FileName = _wizard.InstallScript.Title + ".innpkg";
           }
-          dialog.Filter = "Innovator Package (Single file)|*.innpkg|Innovator Package (Multiple files: for development)|*.innpkg|Manifest (Backwards compatible)|*.mf";
+          dialog.Filter = "Innovator 包（单文件）|*.innpkg|Innovator 包（开发用多文件）|*.innpkg|清单文件（向后兼容）|*.mf";
           if (dialog.ShowDialog() == true)
           {
             ProgressDialog.Display(this, (d) =>
@@ -123,7 +123,7 @@ namespace InnovatorAdmin.Controls
             _wizard.GoToStep(new InstallProgress());
           };
           _wizard.GoToStep(connStep);
-          _wizard.NextLabel = "&Install";
+          _wizard.NextLabel = "安装(&I)";
         }
       }
       catch (Exception ex)
@@ -179,7 +179,7 @@ namespace InnovatorAdmin.Controls
           _wizard.GoToStep(prog);
         };
         _wizard.GoToStep(connStep);
-        _wizard.NextLabel = "&Export Compare";
+        _wizard.NextLabel = "导出比较结果(&E)";
       }
       catch (Exception ex)
       {

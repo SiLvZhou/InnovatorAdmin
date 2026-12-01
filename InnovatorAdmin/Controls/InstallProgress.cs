@@ -147,7 +147,7 @@ namespace InnovatorAdmin.Controls
 
     public void GoNext()
     {
-      throw new NotSupportedException("You cannot manually go next");
+      throw new NotSupportedException("无法手动进入下一步。");
     }
   }
 }

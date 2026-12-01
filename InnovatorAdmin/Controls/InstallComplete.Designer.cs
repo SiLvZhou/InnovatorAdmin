@@ -65,7 +65,7 @@
       this.label1.Name = "label1";
       this.label1.Size = new System.Drawing.Size(251, 52);
       this.label1.TabIndex = 0;
-      this.label1.Text = "Installation Complete!";
+      this.label1.Text = "安装完成！";
       this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
       // 
       // btnResetServerCache
@@ -79,7 +79,7 @@
       this.btnResetServerCache.Padding = new System.Windows.Forms.Padding(0, 2, 0, 2);
       this.btnResetServerCache.Size = new System.Drawing.Size(164, 27);
       this.btnResetServerCache.TabIndex = 1;
-      this.btnResetServerCache.Text = "&Reset Additional App Servers...";
+      this.btnResetServerCache.Text = "重置其他应用服务器(&R)…";
       this.btnResetServerCache.UseVisualStyleBackColor = true;
       this.btnResetServerCache.Click += new System.EventHandler(this.btnResetServerCache_Click);
       // 

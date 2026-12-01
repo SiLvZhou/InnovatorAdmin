@@ -117,7 +117,7 @@
       this.lblFilter.Name = "lblFilter";
       this.lblFilter.Size = new System.Drawing.Size(60, 25);
       this.lblFilter.TabIndex = 2;
-      this.lblFilter.Text = "Filter";
+      this.lblFilter.Text = "筛选";
       //
       // txtFilter
       //
@@ -145,34 +145,34 @@
       //
       this.mniMarkUnresolved.Name = "mniMarkUnresolved";
       this.mniMarkUnresolved.Size = new System.Drawing.Size(163, 22);
-      this.mniMarkUnresolved.Text = "Mark Unresolved";
+      this.mniMarkUnresolved.Text = "标记为未解决";
       this.mniMarkUnresolved.Click += new System.EventHandler(this.mniMarkUnresolved_Click);
       //
       // mniMerge
       //
       this.mniMerge.Name = "mniMerge";
       this.mniMerge.Size = new System.Drawing.Size(163, 22);
-      this.mniMerge.Text = "Merge";
+      this.mniMerge.Text = "合并";
       this.mniMerge.Click += new System.EventHandler(this.mniMerge_Click);
       //
       // mniTakeLocal
       //
       this.mniTakeLocal.Name = "mniTakeLocal";
       this.mniTakeLocal.Size = new System.Drawing.Size(163, 22);
-      this.mniTakeLocal.Text = "Take Local";
+      this.mniTakeLocal.Text = "采用本地版本";
       this.mniTakeLocal.Click += new System.EventHandler(this.mniTakeLocal_Click);
       //
       // mniTakeRemote
       //
       this.mniTakeRemote.Name = "mniTakeRemote";
       this.mniTakeRemote.Size = new System.Drawing.Size(163, 22);
-      this.mniTakeRemote.Text = "Take Remote";
+      this.mniTakeRemote.Text = "采用远程版本";
       this.mniTakeRemote.Click += new System.EventHandler(this.mniTakeRemote_Click);
       //
       // dataGridViewTextBoxColumn1
       //
       this.dataGridViewTextBoxColumn1.DataPropertyName = "Path";
-      this.dataGridViewTextBoxColumn1.HeaderText = "Path";
+      this.dataGridViewTextBoxColumn1.HeaderText = "路径";
       this.dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
       this.dataGridViewTextBoxColumn1.ReadOnly = true;
       this.dataGridViewTextBoxColumn1.Width = 300;
@@ -180,7 +180,7 @@
       // dataGridViewTextBoxColumn2
       //
       this.dataGridViewTextBoxColumn2.DataPropertyName = "ResolutionStatus";
-      this.dataGridViewTextBoxColumn2.HeaderText = "Status";
+      this.dataGridViewTextBoxColumn2.HeaderText = "状态";
       this.dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
       this.dataGridViewTextBoxColumn2.ReadOnly = true;
       this.dataGridViewTextBoxColumn2.Width = 80;
@@ -188,7 +188,7 @@
       // dataGridViewTextBoxColumn3
       //
       this.dataGridViewTextBoxColumn3.DataPropertyName = "StatusDescription";
-      this.dataGridViewTextBoxColumn3.HeaderText = "Status Description";
+      this.dataGridViewTextBoxColumn3.HeaderText = "状态说明";
       this.dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
       this.dataGridViewTextBoxColumn3.ReadOnly = true;
       this.dataGridViewTextBoxColumn3.Width = 220;
@@ -196,7 +196,7 @@
       // colPath
       //
       this.colPath.DataPropertyName = "Path";
-      this.colPath.HeaderText = "Path";
+      this.colPath.HeaderText = "路径";
       this.colPath.Name = "colPath";
       this.colPath.ReadOnly = true;
       this.colPath.Width = 300;
@@ -204,7 +204,7 @@
       // colStatus
       //
       this.colStatus.DataPropertyName = "ResolutionStatus";
-      this.colStatus.HeaderText = "Status";
+      this.colStatus.HeaderText = "状态";
       this.colStatus.Name = "colStatus";
       this.colStatus.ReadOnly = true;
       this.colStatus.Width = 80;
@@ -212,7 +212,7 @@
       // colStatusDescription
       //
       this.colStatusDescription.DataPropertyName = "StatusDescription";
-      this.colStatusDescription.HeaderText = "Status Description";
+      this.colStatusDescription.HeaderText = "状态说明";
       this.colStatusDescription.Name = "colStatusDescription";
       this.colStatusDescription.ReadOnly = true;
       this.colStatusDescription.Width = 220;
@@ -232,7 +232,7 @@
       this.btnActions.Padding = new System.Windows.Forms.Padding(4);
       this.btnActions.Size = new System.Drawing.Size(150, 56);
       this.btnActions.TabIndex = 4;
-      this.btnActions.Text = "Actions ▼";
+      this.btnActions.Text = "操作 ▼";
       this.btnActions.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnActions.UseVisualStyleBackColor = false;
       this.btnActions.Click += new System.EventHandler(this.btnActions_Click);

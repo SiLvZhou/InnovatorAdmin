@@ -22,7 +22,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      _wizard.Message = "Configure installation";
+      _wizard.Message = "配置安装选项";
       _wizard.NextEnabled = true;
     }
 
@@ -35,7 +35,7 @@ namespace InnovatorAdmin.Controls
         _wizard.GoToStep(new InstallProgress());
       };
       _wizard.GoToStep(connStep);
-      _wizard.NextLabel = "&Install";
+      _wizard.NextLabel = "安装(&I)";
     }
   }
 }

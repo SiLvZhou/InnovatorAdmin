@@ -23,12 +23,12 @@ namespace InnovatorAdmin.Controls
     {
       wizard.NextEnabled = false;
       _wizard = wizard;
-      _wizard.Message = "Would you like to install an existing package, or create a new one?";
+      _wizard.Message = "请选择安装已有的包或创建新包。";
     }
 
     public void GoNext()
     {
-      throw new NotSupportedException("You cannot manually go next");
+      throw new NotSupportedException("无法手动进入下一步。");
     }
 
     private void btnCreate_Click(object sender, EventArgs e)

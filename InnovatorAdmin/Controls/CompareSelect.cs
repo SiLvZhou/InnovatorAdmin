@@ -27,7 +27,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      wizard.NextLabel = "Compare";
+      wizard.NextLabel = "比较";
       wizard.NextEnabled = true;
     }
 

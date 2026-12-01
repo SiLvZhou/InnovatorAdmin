@@ -73,7 +73,7 @@ namespace InnovatorAdmin.Controls
         }
         else
         {
-          lblMessage.Text = "ERROR: " + e.Exception.Message;
+          lblMessage.Text = "错误：" + e.Exception.Message;
           Utils.HandleError(e.Exception);
           GlobalProgress.Instance.Error();
         }

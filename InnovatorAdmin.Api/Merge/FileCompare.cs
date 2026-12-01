@@ -41,39 +41,39 @@ namespace InnovatorAdmin
           case MergeStatus.TakeLocal:
             if (InLocal == FileStatus.DoesntExist)
             {
-              return "Local removed";
+              return "本地已删除";
             }
             else
             {
-              return "Local added / changed";
+              return "本地已添加或更改";
             }
           case MergeStatus.TakeRemote:
             if (InRemote == FileStatus.DoesntExist)
             {
-              return "Remote removed";
+              return "远程已删除";
             }
             else
             {
-              return "Remote added / changed";
+              return "远程已添加或更改";
             }
           case MergeStatus.NoChange:
-            return "No change";
+            return "无更改";
           default:
             if (InBase == FileStatus.DoesntExist)
             {
-              return "Both local and remote added";
+              return "本地和远程均已添加";
             }
             else if (InLocal == FileStatus.DoesntExist)
             {
-              return "Local removed / remote modified";
+              return "本地已删除，远程已修改";
             }
             else if (InRemote == FileStatus.DoesntExist)
             {
-              return "Local modified / remote removed";
+              return "本地已修改，远程已删除";
             }
             else
             {
-              return "Both local and remote changed";
+              return "本地和远程均已更改";
             }
         }
       }

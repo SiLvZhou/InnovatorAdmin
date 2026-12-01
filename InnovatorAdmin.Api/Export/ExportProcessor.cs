@@ -51,7 +51,7 @@ namespace InnovatorAdmin
       {
         _arasVersion = (await _conn.FetchVersion(true)) ?? new Version(9, 3);
         _logger.LogInformation("Aras version = {Version}", _arasVersion);
-        ReportProgress(0, "Loading system data");
+        ReportProgress(0, "正在加载系统数据");
         await _metadata.ReloadTask().ConfigureAwait(false);
 
         // On each scan, reload everything from the database.  Even if this might degrade
@@ -111,7 +111,7 @@ namespace InnovatorAdmin
 
         try
         {
-          ReportProgress(0, "Loading system data");
+          ReportProgress(0, "正在加载系统数据");
 
           FixFederatedRelationships(outputDoc.DocumentElement);
           var result = ExecuteExportQuery(ref outputDoc, items);
@@ -334,7 +334,7 @@ namespace InnovatorAdmin
         MoveFormRefsInline(doc, (script.Lines ?? Enumerable.Empty<InstallItem>()).Where(l => l.Type == InstallType.Create || l.Type == InstallType.Script));
 
         // Sort the resulting nodes as appropriate
-        ReportProgress(98, "Sorting the results");
+        ReportProgress(98, "正在排序结果");
         XmlNode itemNode = doc.DocumentElement;
         while (itemNode != null && itemNode.LocalName != "Item") itemNode = itemNode.Elements().FirstOrDefault();
         if (itemNode == null) throw new InvalidOperationException(); //TODO: Give better error information here (e.g. interpret an error item if present)
@@ -745,7 +745,7 @@ namespace InnovatorAdmin
       var itemDic = itemRefs.ToDictionary(i => i);
       var queryItems = query.DocumentElement.Elements("Item");
       var result = query.NewDoc();
-      ReportProgress(4, "Searching for data...");
+      ReportProgress(4, "正在搜索数据…");
 
       var promises = queryItems.Select(q => (Func<Task<IEnumerable<XmlElement>>>)(
         async () =>
@@ -758,10 +758,10 @@ namespace InnovatorAdmin
       query = null; // Release the query memory as soon as possible;
       var items = SharedUtils.TaskPool(10, (i, m) =>
       {
-        ReportProgress(4 + (int)(i * 0.9), "Searching for data...");
+        ReportProgress(4 + (int)(i * 0.9), "正在搜索数据…");
       }, promises).Result;
 
-      ReportProgress(95, "Loading results into memory...");
+      ReportProgress(95, "正在将结果加载到内存…");
       var elems = items.SelectMany(r => r);
       var root = result.Elem("Result");
 
@@ -1298,7 +1298,7 @@ namespace InnovatorAdmin
     /// </summary>
     private void NormalizeClassStructure(XmlDocument doc)
     {
-      ReportProgress(97, "Transforming the results");
+      ReportProgress(97, "正在转换结果");
       var settings = new XmlWriterSettings();
       settings.OmitXmlDeclaration = true;
       settings.Indent = true;
@@ -1926,7 +1926,7 @@ namespace InnovatorAdmin
 
       var doc = results.NewDoc();
       // Transform the output
-      ReportProgress(95, "Transforming the results");
+      ReportProgress(95, "正在转换结果");
       using (var memStream = new MemoryStream(results.DocumentElement.ChildNodes.Count * 1000))
       using (var output = new StreamWriter(memStream))
       {

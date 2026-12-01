@@ -27,12 +27,36 @@ namespace InnovatorAdmin.Controls
       InitializeComponent();
 
       chkStatus.CheckOnClick = true;
+      chkStatus.FormattingEnabled = true;
+      chkStatus.Format += (_, e) =>
+      {
+        if (e.ListItem is MergeStatus status)
+          e.Value = StatusLabel(status);
+      };
+      grid.CellFormatting += (_, e) =>
+      {
+        if (e.ColumnIndex == colStatus.Index && e.Value is MergeStatus status)
+        {
+          e.Value = StatusLabel(status);
+          e.FormattingApplied = true;
+        }
+      };
       grid.AutoGenerateColumns = false;
       foreach (var val in Enum.GetValues(typeof(MergeStatus)))
       {
         chkStatus.Items.Add(val, true);
       }
     }
+
+    private static string StatusLabel(MergeStatus status) => status switch
+    {
+      MergeStatus.NoChange => "无更改",
+      MergeStatus.TakeLocal => "采用本地版本",
+      MergeStatus.TakeRemote => "采用远程版本",
+      MergeStatus.UnresolvedConflict => "冲突未解决",
+      MergeStatus.ResolvedConflict => "冲突已解决",
+      _ => status.ToString()
+    };
 
     public MergeInterface Initialize(IMergeOperation op)
     {
@@ -48,7 +72,7 @@ namespace InnovatorAdmin.Controls
             item.ResolutionStatus = status;
         }
       }
-      lblFilter.Text = string.Format("Filter: ({0} row(s))", _mergeData.Count);
+      lblFilter.Text = string.Format("筛选（{0} 行）", _mergeData.Count);
       _mergeData.ListChanged += _mergeData_ListChanged;
       _mergeData.SortChanging += _mergeData_SortChanging;
       grid.DataSource = _mergeData;
@@ -66,7 +90,7 @@ namespace InnovatorAdmin.Controls
 
     void _mergeData_ListChanged(object sender, ListChangedEventArgs e)
     {
-      lblFilter.Text = string.Format("Filter: ({0} row(s))", _mergeData.Count);
+      lblFilter.Text = string.Format("筛选（{0} 行）", _mergeData.Count);
     }
 
     private void UpdateFilter(IList<MergeStatus> checkedItems = null)
@@ -92,7 +116,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       wizard.NextEnabled = true;
-      wizard.NextLabel = "Process Remaining";
+      wizard.NextLabel = "处理剩余项";
       _wizard = wizard;
     }
 
@@ -233,8 +257,8 @@ namespace InnovatorAdmin.Controls
         // If the files are the same, only mark it if the user agrees to a prompt
         if (newChecksum == checksum)
         {
-          if (Dialog.MessageDialog.Show("The merge file appears not to have changed.  Do you still want to mark it resolved anyway?",
-            "Merge Resolution", "Mark &Resolved", "&Ignore", owner: TopLevelControl.Handle) == System.Windows.MessageBoxResult.OK)
+          if (Dialog.MessageDialog.Show("合并文件似乎没有变化。仍要标记为已解决吗？",
+            "解决合并冲突", "标记为已解决(&R)", "忽略(&I)", owner: TopLevelControl.Handle) == System.Windows.MessageBoxResult.OK)
             item.ResolutionStatus = MergeStatus.ResolvedConflict;
         }
         else
@@ -248,8 +272,8 @@ namespace InnovatorAdmin.Controls
           catch (XmlException ex)
           {
             // If the XML does not parse, then prompt first
-            if (Dialog.MessageDialog.Show("The merge file does not appear to be valid XML.  In particular, " + ex.Message + ".  Do you still want to mark it resolved anyway?",
-              "Merge Resolution", "Mark &Resolved", "&Ignore", owner: TopLevelControl.Handle) == System.Windows.MessageBoxResult.OK)
+            if (Dialog.MessageDialog.Show("合并文件的 XML 格式无效。详情：" + ex.Message + "。仍要标记为已解决吗？",
+              "解决合并冲突", "标记为已解决(&R)", "忽略(&I)", owner: TopLevelControl.Handle) == System.Windows.MessageBoxResult.OK)
               item.ResolutionStatus = MergeStatus.ResolvedConflict;
           }
         }

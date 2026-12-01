@@ -26,7 +26,7 @@ namespace InnovatorAdmin.Controls
     {
       _wizard = wizard;
       _wizard.NextEnabled = true;
-      _wizard.Message = "Please review the install script and modify as necessary";
+      _wizard.Message = "请检查安装脚本，并按需修改。";
       _items = new FullBindingList<ImportStepResolve>(
         _wizard.InstallScript.Lines.Select(i => new ImportStepResolve() { Item = i }));
       resolveGrid.DataSource = _items;

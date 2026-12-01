@@ -56,7 +56,7 @@ namespace InnovatorAdmin.Dialog
     {
       if (_checkFileExists && Path.GetFileNameWithoutExtension(base.FileName) != FolderPlaceHolder && !File.Exists(base.FileName))
       {
-        Dialog.MessageDialog.Show(String.Format("The file '{1}' does not exist.{0}Please select a file that exists.", Environment.NewLine, base.FileName));
+        Dialog.MessageDialog.Show(String.Format("文件“{1}”不存在。{0}请选择一个存在的文件。", Environment.NewLine, base.FileName));
         e.Cancel = true;
         return;
       }
@@ -77,7 +77,7 @@ namespace InnovatorAdmin.Dialog
       this.btnSelectFolder.Name = "btnSelectFolder";
       this.btnSelectFolder.Size = new System.Drawing.Size(90, 23);
       this.btnSelectFolder.TabIndex = 0;
-      this.btnSelectFolder.Text = "&Select Folder";
+      this.btnSelectFolder.Text = "选择文件夹(&S)";
       this.btnSelectFolder.UseVisualStyleBackColor = true;
       this.btnSelectFolder.Click += new System.EventHandler(this.btnSelectFolder_Click);
       //

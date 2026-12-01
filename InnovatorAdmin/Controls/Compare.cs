@@ -25,6 +25,21 @@ namespace InnovatorAdmin.Controls
     {
       InitializeComponent();
       gridDiffs.AutoGenerateColumns = false;
+      gridDiffs.CellFormatting += (_, e) =>
+      {
+        if (e.ColumnIndex == colDiffType.Index && e.Value is DiffType diffType)
+        {
+          e.Value = diffType switch
+          {
+            DiffType.LeftOnly => "仅左侧有",
+            DiffType.RightOnly => "仅右侧有",
+            DiffType.Identical => "相同",
+            DiffType.Different => "不同",
+            _ => diffType.ToString()
+          };
+          e.FormattingApplied = true;
+        }
+      };
     }
 
     public void Configure(IWizard wizard)
@@ -51,9 +66,9 @@ namespace InnovatorAdmin.Controls
           var diff = (InstallItemDiff)gridDiffs.Rows[e.RowIndex].DataBoundItem;
           if (diff.DiffType == DiffType.Different)
           {
-            Settings.Current.PerformDiff("Left"
+            Settings.Current.PerformDiff("左侧"
               , s => ToAml(s, diff.LeftScript)
-              , "Right"
+              , "右侧"
               , s => ToAml(s, diff.RightScript));
           }
           else

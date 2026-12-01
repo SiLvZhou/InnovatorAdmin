@@ -87,7 +87,7 @@
       this.label1.Name = "label1";
       this.label1.Size = new System.Drawing.Size(35, 13);
       this.label1.TabIndex = 0;
-      this.label1.Text = "Name";
+      this.label1.Text = "名称";
       // 
       // txtName
       // 
@@ -95,7 +95,7 @@
       this.txtName.Name = "txtName";
       this.txtName.Size = new System.Drawing.Size(267, 20);
       this.txtName.TabIndex = 1;
-      this.toolTipManager.SetToolTip(this.txtName, "Package Name");
+      this.toolTipManager.SetToolTip(this.txtName, "包名称");
       // 
       // txtAuthor
       // 
@@ -103,7 +103,7 @@
       this.txtAuthor.Name = "txtAuthor";
       this.txtAuthor.Size = new System.Drawing.Size(151, 20);
       this.txtAuthor.TabIndex = 2;
-      this.toolTipManager.SetToolTip(this.txtAuthor, "Package Author");
+      this.toolTipManager.SetToolTip(this.txtAuthor, "包作者");
       // 
       // txtWebsite
       // 
@@ -111,7 +111,7 @@
       this.txtWebsite.Name = "txtWebsite";
       this.txtWebsite.Size = new System.Drawing.Size(203, 20);
       this.txtWebsite.TabIndex = 3;
-      this.toolTipManager.SetToolTip(this.txtWebsite, "Author Website");
+      this.toolTipManager.SetToolTip(this.txtWebsite, "作者网站");
       // 
       // txtDescription
       // 
@@ -122,7 +122,7 @@
       this.txtDescription.Name = "txtDescription";
       this.txtDescription.Size = new System.Drawing.Size(620, 50);
       this.txtDescription.TabIndex = 4;
-      this.toolTipManager.SetToolTip(this.txtDescription, "Additional package information.");
+      this.toolTipManager.SetToolTip(this.txtDescription, "软件包的补充信息。");
       // 
       // label2
       // 
@@ -133,7 +133,7 @@
       this.label2.Name = "label2";
       this.label2.Size = new System.Drawing.Size(38, 13);
       this.label2.TabIndex = 5;
-      this.label2.Text = "Author";
+      this.label2.Text = "作者";
       // 
       // label3
       // 
@@ -144,7 +144,7 @@
       this.label3.Name = "label3";
       this.label3.Size = new System.Drawing.Size(46, 13);
       this.label3.TabIndex = 6;
-      this.label3.Text = "Website";
+      this.label3.Text = "网站";
       // 
       // label4
       // 
@@ -155,7 +155,7 @@
       this.label4.Name = "label4";
       this.label4.Size = new System.Drawing.Size(60, 13);
       this.label4.TabIndex = 7;
-      this.label4.Text = "Description";
+      this.label4.Text = "说明";
       // 
       // flowLayoutPanel1
       // 
@@ -188,7 +188,7 @@
       this.btnPackageFile.Padding = new System.Windows.Forms.Padding(2);
       this.btnPackageFile.Size = new System.Drawing.Size(111, 70);
       this.btnPackageFile.TabIndex = 5;
-      this.btnPackageFile.Text = "&Package File(s)";
+      this.btnPackageFile.Text = "软件包文件(&P)";
       this.btnPackageFile.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnPackageFile.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnPackageFile.UseVisualStyleBackColor = true;
@@ -213,7 +213,7 @@
       this.btnDbPackage.Padding = new System.Windows.Forms.Padding(2);
       this.btnDbPackage.Size = new System.Drawing.Size(136, 70);
       this.btnDbPackage.TabIndex = 6;
-      this.btnDbPackage.Text = "Package &Definition (Db)";
+      this.btnDbPackage.Text = "数据库包定义(&D)";
       this.btnDbPackage.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnDbPackage.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnDbPackage.UseVisualStyleBackColor = true;
@@ -236,7 +236,7 @@
       this.btnInstall.Padding = new System.Windows.Forms.Padding(2);
       this.btnInstall.Size = new System.Drawing.Size(88, 70);
       this.btnInstall.TabIndex = 7;
-      this.btnInstall.Text = "&Install (Db)";
+      this.btnInstall.Text = "安装到数据库(&I)";
       this.btnInstall.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnInstall.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnInstall.UseVisualStyleBackColor = true;
@@ -258,7 +258,7 @@
       this.btnCompare.Padding = new System.Windows.Forms.Padding(2);
       this.btnCompare.Size = new System.Drawing.Size(81, 70);
       this.btnCompare.TabIndex = 8;
-      this.btnCompare.Text = "&Compare";
+      this.btnCompare.Text = "比较(&C)";
       this.btnCompare.TextAlign = System.Drawing.ContentAlignment.BottomCenter;
       this.btnCompare.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnCompare.UseVisualStyleBackColor = true;

@@ -65,7 +65,7 @@
       this.groupBox1.Size = new System.Drawing.Size(475, 147);
       this.groupBox1.TabIndex = 10;
       this.groupBox1.TabStop = false;
-      this.groupBox1.Text = "Install Mode";
+      this.groupBox1.Text = "安装模式";
       // 
       // radManageState
       // 
@@ -74,7 +74,7 @@
       this.radManageState.Name = "radManageState";
       this.radManageState.Size = new System.Drawing.Size(153, 17);
       this.radManageState.TabIndex = 2;
-      this.radManageState.Text = "Manage State (no preview)";
+      this.radManageState.Text = "状态管理（不预览）";
       this.radManageState.UseVisualStyleBackColor = true;
       // 
       // radManageStatePreview
@@ -84,8 +84,8 @@
       this.radManageStatePreview.Name = "radManageStatePreview";
       this.radManageStatePreview.Size = new System.Drawing.Size(294, 43);
       this.radManageStatePreview.TabIndex = 1;
-      this.radManageStatePreview.Text = "Manage State (with preview)\r\nAdd, edit, nullify, and/or delete items such that th" +
-    "e target \r\ninstallation matches the package after installation";
+      this.radManageStatePreview.Text = "状态管理（预览）\r\n新增、编辑、清空或删除项，" +
+    "使目标环境在安装后与包中的配置保持一致。";
       this.radManageStatePreview.UseVisualStyleBackColor = true;
       // 
       // radAppend
@@ -98,7 +98,7 @@
       this.radAppend.Size = new System.Drawing.Size(235, 30);
       this.radAppend.TabIndex = 0;
       this.radAppend.TabStop = true;
-      this.radAppend.Text = "Append Package\r\nAdd new items and edit existing ones";
+      this.radAppend.Text = "追加包\r\n新增项并编辑现有项";
       this.radAppend.UseVisualStyleBackColor = true;
       // 
       // InstallOptions

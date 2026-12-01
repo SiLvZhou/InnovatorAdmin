@@ -81,10 +81,10 @@
       this.btnInstall.Padding = new System.Windows.Forms.Padding(2);
       this.btnInstall.Size = new System.Drawing.Size(120, 61);
       this.btnInstall.TabIndex = 2;
-      this.btnInstall.Text = "Install Package";
+      this.btnInstall.Text = "安装包";
       this.btnInstall.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
       this.btnInstall.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnInstall, "Install (import) solution from existing package.");
+      this.toolTipManager.SetToolTip(this.btnInstall, "从已有的包安装或导入解决方案。");
       this.btnInstall.UseVisualStyleBackColor = true;
       this.btnInstall.Click += new System.EventHandler(this.btnInstall_Click);
       // 
@@ -132,10 +132,10 @@
       this.btnCreate.Padding = new System.Windows.Forms.Padding(2);
       this.btnCreate.Size = new System.Drawing.Size(120, 61);
       this.btnCreate.TabIndex = 3;
-      this.btnCreate.Text = "Create Package";
+      this.btnCreate.Text = "创建包";
       this.btnCreate.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
       this.btnCreate.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
-      this.toolTipManager.SetToolTip(this.btnCreate, "Create a new package for export.");
+      this.toolTipManager.SetToolTip(this.btnCreate, "创建新的导出包。");
       this.btnCreate.UseVisualStyleBackColor = true;
       this.btnCreate.Click += new System.EventHandler(this.btnCreate_Click);
       // 
@@ -157,7 +157,7 @@
       this.btnScripts.Padding = new System.Windows.Forms.Padding(2);
       this.btnScripts.Size = new System.Drawing.Size(116, 61);
       this.btnScripts.TabIndex = 6;
-      this.btnScripts.Text = "Scripts";
+      this.btnScripts.Text = "脚本";
       this.btnScripts.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
       this.btnScripts.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnScripts.UseVisualStyleBackColor = false;

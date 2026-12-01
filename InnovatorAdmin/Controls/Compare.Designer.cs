@@ -112,7 +112,7 @@
       // colName
       // 
       this.colName.DataPropertyName = "Name";
-      this.colName.HeaderText = "Name";
+      this.colName.HeaderText = "名称";
       this.colName.Name = "colName";
       this.colName.ReadOnly = true;
       this.colName.Width = 350;
@@ -120,7 +120,7 @@
       // colLeftExists
       // 
       this.colLeftExists.DataPropertyName = "LeftExists";
-      this.colLeftExists.HeaderText = "Left Exists?";
+      this.colLeftExists.HeaderText = "左侧存在？";
       this.colLeftExists.Name = "colLeftExists";
       this.colLeftExists.ReadOnly = true;
       this.colLeftExists.Width = 60;
@@ -128,7 +128,7 @@
       // colRightExists
       // 
       this.colRightExists.DataPropertyName = "RightExists";
-      this.colRightExists.HeaderText = "Right Exists?";
+      this.colRightExists.HeaderText = "右侧存在？";
       this.colRightExists.Name = "colRightExists";
       this.colRightExists.ReadOnly = true;
       this.colRightExists.Width = 60;
@@ -136,7 +136,7 @@
       // colDiffType
       // 
       this.colDiffType.DataPropertyName = "DiffType";
-      this.colDiffType.HeaderText = "Diff Type";
+      this.colDiffType.HeaderText = "差异类型";
       this.colDiffType.Name = "colDiffType";
       this.colDiffType.ReadOnly = true;
       this.colDiffType.Width = 80;
@@ -146,7 +146,7 @@
       this.colCompare.HeaderText = "";
       this.colCompare.Name = "colCompare";
       this.colCompare.ReadOnly = true;
-      this.colCompare.Text = "View";
+      this.colCompare.Text = "查看";
       this.colCompare.UseColumnTextForButtonValue = true;
       this.colCompare.Width = 50;
       // 
@@ -166,7 +166,7 @@
       this.btnPatchRightLeft.Padding = new System.Windows.Forms.Padding(2);
       this.btnPatchRightLeft.Size = new System.Drawing.Size(129, 46);
       this.btnPatchRightLeft.TabIndex = 1;
-      this.btnPatchRightLeft.Text = "Create Patch:\r\nMake Right Like Left";
+      this.btnPatchRightLeft.Text = "创建补丁：\r\n将右侧改为与左侧一致";
       this.btnPatchRightLeft.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnPatchRightLeft.UseVisualStyleBackColor = false;
       this.btnPatchRightLeft.Click += new System.EventHandler(this.btnPatchRightLeft_Click);
@@ -188,7 +188,7 @@
       this.btnPatchLeftRight.Padding = new System.Windows.Forms.Padding(2);
       this.btnPatchLeftRight.Size = new System.Drawing.Size(128, 46);
       this.btnPatchLeftRight.TabIndex = 2;
-      this.btnPatchLeftRight.Text = "Create Patch:\r\nMake Left Like Right";
+      this.btnPatchLeftRight.Text = "创建补丁：\r\n将左侧改为与右侧一致";
       this.btnPatchLeftRight.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnPatchLeftRight.UseVisualStyleBackColor = false;
       this.btnPatchLeftRight.Click += new System.EventHandler(this.btnPatchLeftRight_Click);

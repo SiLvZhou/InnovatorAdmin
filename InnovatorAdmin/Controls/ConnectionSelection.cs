@@ -36,7 +36,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      _wizard.Message = "Select a connection to use";
+      _wizard.Message = "请选择要使用的连接";
       _wizard.NextEnabled = connEditor.SelectedConnections.Any();
     }
 

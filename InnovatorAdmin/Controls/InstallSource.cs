@@ -21,8 +21,8 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        var dialog = new Microsoft.Win32.OpenFileDialog();
-        dialog.Filter = "Innovator Package (.innpkg)|*.innpkg|Manifest (.mf)|*.mf";
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "打开要安装的包" };
+        dialog.Filter = "Innovator 包（.innpkg）|*.innpkg|清单文件（.mf）|*.mf";
         if (dialog.ShowDialog() == true)
         {
           if (Path.GetExtension(dialog.FileName) == ".innpkg")
@@ -62,7 +62,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      _wizard.Message = "Select a package to install";
+      _wizard.Message = "请选择要安装的包";
       _wizard.NextEnabled = false;
     }
 
@@ -77,7 +77,7 @@ namespace InnovatorAdmin.Controls
         _wizard.GoToStep(new InstallProgress());
       };
       _wizard.GoToStep(connStep);
-      _wizard.NextLabel = "&Install";
+      _wizard.NextLabel = "安装(&I)";
     }
 
     private void lblWebsite_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

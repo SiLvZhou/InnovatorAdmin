@@ -91,7 +91,7 @@
       this.btnInnovatorPackage.Padding = new System.Windows.Forms.Padding(2);
       this.btnInnovatorPackage.Size = new System.Drawing.Size(386, 40);
       this.btnInnovatorPackage.TabIndex = 3;
-      this.btnInnovatorPackage.Text = "Select Package";
+      this.btnInnovatorPackage.Text = "选择包";
       this.btnInnovatorPackage.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnInnovatorPackage.UseVisualStyleBackColor = true;
       this.btnInnovatorPackage.Click += new System.EventHandler(this.btnInnovatorPackage_Click);
@@ -105,7 +105,7 @@
       this.label1.Name = "label1";
       this.label1.Size = new System.Drawing.Size(35, 13);
       this.label1.TabIndex = 4;
-      this.label1.Text = "Name";
+      this.label1.Text = "名称";
       // 
       // label2
       // 
@@ -116,7 +116,7 @@
       this.label2.Name = "label2";
       this.label2.Size = new System.Drawing.Size(38, 13);
       this.label2.TabIndex = 5;
-      this.label2.Text = "Author";
+      this.label2.Text = "作者";
       // 
       // label3
       // 
@@ -127,7 +127,7 @@
       this.label3.Name = "label3";
       this.label3.Size = new System.Drawing.Size(46, 13);
       this.label3.TabIndex = 6;
-      this.label3.Text = "Website";
+      this.label3.Text = "网站";
       // 
       // label4
       // 
@@ -138,7 +138,7 @@
       this.label4.Name = "label4";
       this.label4.Size = new System.Drawing.Size(60, 13);
       this.label4.TabIndex = 7;
-      this.label4.Text = "Description";
+      this.label4.Text = "说明";
       // 
       // lblName
       // 

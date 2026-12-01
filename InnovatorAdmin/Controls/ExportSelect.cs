@@ -18,7 +18,7 @@ namespace InnovatorAdmin.Controls
     private Action _findAction;
     private List<ItemReference> _itemTypes;
     private string _lastQuery;
-    private ItemReference _searchMessage = new ItemReference("***", "***") { KeyedName = "Enter a more restrictive search, and tap find." };
+    private ItemReference _searchMessage = new ItemReference("***", "***") { KeyedName = "请缩小搜索范围，然后点击“查找”。" };
     private FullBindingList<ItemReference> _selectedRefs = new FullBindingList<ItemReference>();
     private IWizard _wizard;
     private IAsyncConnection _conn;
@@ -39,8 +39,8 @@ namespace InnovatorAdmin.Controls
     {
       _wizard = wizard;
       _wizard.NextEnabled = _selectedRefs.Any();
-      _wizard.NextLabel = "&Export";
-      _wizard.Message = "Select the items you would like to include in the package.";
+      _wizard.NextLabel = "导出(&E)";
+      _wizard.Message = "请选择要包含在包中的项。";
       _conn = _wizard.Connection;
     }
 
@@ -293,8 +293,8 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        var dialog = new Microsoft.Win32.OpenFileDialog();
-        dialog.Filter = "Innovator Package (.innpkg)|*.innpkg|Manifest (.mf)|*.mf";
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "打开 Innovator 包" };
+        dialog.Filter = "Innovator 包（.innpkg）|*.innpkg|清单文件（.mf）|*.mf";
         if (dialog.ShowDialog() == true)
         {
           if (Path.GetExtension(dialog.FileName) == ".innpkg")

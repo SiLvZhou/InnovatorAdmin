@@ -91,7 +91,7 @@
       this.label1.Name = "label1";
       this.label1.Size = new System.Drawing.Size(62, 13);
       this.label1.TabIndex = 1;
-      this.label1.Text = "Modified By";
+      this.label1.Text = "修改者";
       //
       // label2
       //
@@ -101,7 +101,7 @@
       this.label2.Name = "label2";
       this.label2.Size = new System.Drawing.Size(53, 13);
       this.label2.TabIndex = 2;
-      this.label2.Text = "In the last";
+      this.label2.Text = "最近";
       //
       // label3
       //
@@ -111,7 +111,7 @@
       this.label3.Name = "label3";
       this.label3.Size = new System.Drawing.Size(29, 13);
       this.label3.TabIndex = 3;
-      this.label3.Text = "days";
+      this.label3.Text = "天";
       //
       // label4
       //
@@ -121,7 +121,7 @@
       this.label4.Name = "label4";
       this.label4.Size = new System.Drawing.Size(59, 13);
       this.label4.TabIndex = 4;
-      this.label4.Text = "Item Types";
+      this.label4.Text = "项类型";
       //
       // lstItemTypes
       //
@@ -150,7 +150,7 @@
       this.btnAddItemTypes.Padding = new System.Windows.Forms.Padding(2);
       this.btnAddItemTypes.Size = new System.Drawing.Size(75, 27);
       this.btnAddItemTypes.TabIndex = 6;
-      this.btnAddItemTypes.Text = "&Add";
+      this.btnAddItemTypes.Text = "添加(&A)";
       this.btnAddItemTypes.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnAddItemTypes.UseVisualStyleBackColor = false;
       this.btnAddItemTypes.Click += new System.EventHandler(this.btnAddItemTypes_Click);
@@ -170,7 +170,7 @@
       this.btnOk.Padding = new System.Windows.Forms.Padding(2);
       this.btnOk.Size = new System.Drawing.Size(75, 27);
       this.btnOk.TabIndex = 7;
-      this.btnOk.Text = "&OK";
+      this.btnOk.Text = "确定(&O)";
       this.btnOk.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnOk.UseVisualStyleBackColor = false;
       this.btnOk.Click += new System.EventHandler(this.btnOk_Click);
@@ -191,7 +191,7 @@
       this.btnCancel.Padding = new System.Windows.Forms.Padding(2);
       this.btnCancel.Size = new System.Drawing.Size(75, 27);
       this.btnCancel.TabIndex = 8;
-      this.btnCancel.Text = "&Cancel";
+      this.btnCancel.Text = "取消(&C)";
       this.btnCancel.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnCancel.UseVisualStyleBackColor = false;
       //
@@ -231,7 +231,7 @@
       this.btnRemove.Padding = new System.Windows.Forms.Padding(2);
       this.btnRemove.Size = new System.Drawing.Size(75, 27);
       this.btnRemove.TabIndex = 10;
-      this.btnRemove.Text = "&Remove";
+      this.btnRemove.Text = "移除(&R)";
       this.btnRemove.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnRemove.UseVisualStyleBackColor = false;
       this.btnRemove.Click += new System.EventHandler(this.btnRemove_Click);
@@ -244,7 +244,7 @@
       this.ClientSize = new System.Drawing.Size(288, 282);
       this.Controls.Add(this.tableLayoutPanel1);
       this.Name = "RecentlyModifiedSearch";
-      this.Text = "Recently Modified Search";
+      this.Text = "搜索最近修改";
       this.tableLayoutPanel1.ResumeLayout(false);
       this.tableLayoutPanel1.PerformLayout();
       ((System.ComponentModel.ISupportInitialize)(this.nudDays)).EndInit();
