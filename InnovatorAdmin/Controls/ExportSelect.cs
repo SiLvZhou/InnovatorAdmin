@@ -293,46 +293,44 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        using (var dialog = new OpenFileDialog())
+        var dialog = new Microsoft.Win32.OpenFileDialog();
+        dialog.Filter = "Innovator Package (.innpkg)|*.innpkg|Manifest (.mf)|*.mf";
+        if (dialog.ShowDialog() == true)
         {
-          dialog.Filter = "Innovator Package (.innpkg)|*.innpkg|Manifest (.mf)|*.mf";
-          if (dialog.ShowDialog() == DialogResult.OK)
+          if (Path.GetExtension(dialog.FileName) == ".innpkg")
           {
-            if (Path.GetExtension(dialog.FileName) == ".innpkg")
+            using (var pkg = Package.Create(dialog.FileName).Single())
             {
-              using (var pkg = Package.Create(dialog.FileName).Single())
-              {
-                var installScript = pkg.Read();
+              var installScript = pkg.Read();
 
-                _availableRefs.Clear();
-                foreach (var item in installScript.Lines.Where(l => l.Type == InstallType.Create).Select(l => l.Reference))
-                {
-                  if (!_selectedRefs.Contains(item)) _selectedRefs.Add(item);
-                }
-
-                _existingScript = installScript;
-                _existingScript.Lines = null;
-              }
-            }
-            else
-            {
-              var pkg = new ManifestFolder(dialog.FileName);
-              string title;
-              var doc = pkg.Read(out title);
-
-              foreach (var item in ItemReference.FromFullItems(doc.DocumentElement, true))
+              _availableRefs.Clear();
+              foreach (var item in installScript.Lines.Where(l => l.Type == InstallType.Create).Select(l => l.Reference))
               {
                 if (!_selectedRefs.Contains(item)) _selectedRefs.Add(item);
               }
 
-              _existingScript = _existingScript ?? new InstallScript();
-              _existingScript.Title = title;
+              _existingScript = installScript;
+              _existingScript.Lines = null;
+            }
+          }
+          else
+          {
+            var pkg = new ManifestFolder(dialog.FileName);
+            string title;
+            var doc = pkg.Read(out title);
+
+            foreach (var item in ItemReference.FromFullItems(doc.DocumentElement, true))
+            {
+              if (!_selectedRefs.Contains(item)) _selectedRefs.Add(item);
             }
 
-            EnsureResultsTab();
-            tbcSearch.SelectedTab = pgResults;
-            txtFind.Focus();
+            _existingScript = _existingScript ?? new InstallScript();
+            _existingScript.Title = title;
           }
+
+          EnsureResultsTab();
+          tbcSearch.SelectedTab = pgResults;
+          txtFind.Focus();
         }
       }
       catch (Exception ex)

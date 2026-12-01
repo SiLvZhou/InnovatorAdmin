@@ -1092,18 +1092,16 @@ namespace InnovatorAdmin.Editor
                       Content = FormatText.ColorText("Select file to upload...", Brushes.Purple),
                       Action = () =>
                       {
-                        using (var dialog = new System.Windows.Forms.OpenFileDialog())
+                        var dialog = new Microsoft.Win32.OpenFileDialog();
+                        dialog.Multiselect = false;
+                        if (dialog.ShowDialog() == true)
                         {
-                          dialog.Multiselect = false;
-                          if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                          {
-                            var upload = _conn.CreateUploadCommand();
-                            var query = upload.AddFile(Guid.NewGuid().ToString("N").ToUpperInvariant(),
-                              dialog.FileName);
-                            if (state == XmlState.Tag)
-                              query = query.TrimStart('<');
-                            return query;
-                          }
+                          var upload = _conn.CreateUploadCommand();
+                          var query = upload.AddFile(Guid.NewGuid().ToString("N").ToUpperInvariant(),
+                            dialog.FileName);
+                          if (state == XmlState.Tag)
+                            query = query.TrimStart('<');
+                          return query;
                         }
                         return string.Empty;
                       }

@@ -21,28 +21,26 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        using (var dialog = new OpenFileDialog())
+        var dialog = new Microsoft.Win32.OpenFileDialog();
+        dialog.Filter = "Innovator Package (.innpkg)|*.innpkg|Manifest (.mf)|*.mf";
+        if (dialog.ShowDialog() == true)
         {
-          dialog.Filter = "Innovator Package (.innpkg)|*.innpkg|Manifest (.mf)|*.mf";
-          if (dialog.ShowDialog() == DialogResult.OK)
+          if (Path.GetExtension(dialog.FileName) == ".innpkg")
           {
-            if (Path.GetExtension(dialog.FileName) == ".innpkg")
+            using (var pkg = Package.Create(dialog.FileName).Single())
             {
-              using (var pkg = Package.Create(dialog.FileName).Single())
-              {
-                _wizard.InstallScript = pkg.Read();
-              }
-              SetMetadata();
+              _wizard.InstallScript = pkg.Read();
             }
-            else
-            {
-              var pkg = new ManifestFolder(dialog.FileName);
-              string title;
-              var doc = pkg.Read(out title);
-              _createInstallScript = () => _wizard.InstallProcessor.ConvertManifestXml(doc, title);
-              lblName.Text = title;
-              _wizard.NextEnabled = true;
-            }
+            SetMetadata();
+          }
+          else
+          {
+            var pkg = new ManifestFolder(dialog.FileName);
+            string title;
+            var doc = pkg.Read(out title);
+            _createInstallScript = () => _wizard.InstallProcessor.ConvertManifestXml(doc, title);
+            lblName.Text = title;
+            _wizard.NextEnabled = true;
           }
         }
       }

@@ -1,5 +1,6 @@
 ﻿using Innovator.Client;
 using InnovatorAdmin.Controls;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -9,7 +10,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
-using System.Windows.Forms;
 using System.Windows.Media;
 using System.Windows.Navigation;
 
@@ -336,15 +336,13 @@ namespace InnovatorAdmin.Editor
       {
         if (_document != null)
         {
-          using (var saveFile = new SaveFileDialog())
+          var saveFile = new SaveFileDialog();
+          if (saveFile.ShowDialog() == true)
           {
-            if (saveFile.ShowDialog() == DialogResult.OK)
+            using (var writer = new StreamWriter(saveFile.FileName))
             {
-              using (var writer = new StreamWriter(saveFile.FileName))
-              {
-                var markdown = new Documentation.MarkdownVisitor(writer);
-                markdown.Visit(_document);
-              }
+              var markdown = new Documentation.MarkdownVisitor(writer);
+              markdown.Visit(_document);
             }
           }
         }

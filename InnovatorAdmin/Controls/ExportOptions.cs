@@ -69,40 +69,38 @@ namespace InnovatorAdmin.Controls
       {
         if (FlushMetadata())
         {
-          using (var dialog = new SaveFileDialog())
+          var dialog = new Microsoft.Win32.SaveFileDialog();
+          if (!string.IsNullOrEmpty(_wizard.InstallScript.Title))
           {
-            if (!string.IsNullOrEmpty(_wizard.InstallScript.Title))
+            dialog.FileName = _wizard.InstallScript.Title + ".innpkg";
+          }
+          dialog.Filter = "Innovator Package (Single file)|*.innpkg|Innovator Package (Multiple files: for development)|*.innpkg|Manifest (Backwards compatible)|*.mf";
+          if (dialog.ShowDialog() == true)
+          {
+            ProgressDialog.Display(this, (d) =>
             {
-              dialog.FileName = _wizard.InstallScript.Title + ".innpkg";
-            }
-            dialog.Filter = "Innovator Package (Single file)|*.innpkg|Innovator Package (Multiple files: for development)|*.innpkg|Manifest (Backwards compatible)|*.mf";
-            if (dialog.ShowDialog() == DialogResult.OK)
-            {
-              ProgressDialog.Display(this, (d) =>
+              switch (dialog.FilterIndex)
               {
-                switch (dialog.FilterIndex)
-                {
-                  case 2:
-                    var pkgFolder = new DirectoryPackage(dialog.FileName);
+                case 2:
+                  var pkgFolder = new DirectoryPackage(dialog.FileName);
+                  if (!_wizard.InstallScript.Created.HasValue) _wizard.InstallScript.Created = DateTime.Now;
+                  _wizard.InstallScript.Modified = DateTime.Now;
+                  pkgFolder.Write(_wizard.InstallScript);
+                  break;
+                case 3:
+                  var manifest = new ManifestFolder(dialog.FileName);
+                  manifest.Write(_wizard.InstallScript);
+                  break;
+                default:
+                  using (var pkgFile = new ZipPackage(dialog.FileName))
+                  {
                     if (!_wizard.InstallScript.Created.HasValue) _wizard.InstallScript.Created = DateTime.Now;
                     _wizard.InstallScript.Modified = DateTime.Now;
-                    pkgFolder.Write(_wizard.InstallScript);
-                    break;
-                  case 3:
-                    var manifest = new ManifestFolder(dialog.FileName);
-                    manifest.Write(_wizard.InstallScript);
-                    break;
-                  default:
-                    using (var pkgFile = new ZipPackage(dialog.FileName))
-                    {
-                      if (!_wizard.InstallScript.Created.HasValue) _wizard.InstallScript.Created = DateTime.Now;
-                      _wizard.InstallScript.Modified = DateTime.Now;
-                      pkgFile.Write(_wizard.InstallScript);
-                    }
-                    break;
-                }
-              });
-            }
+                    pkgFile.Write(_wizard.InstallScript);
+                  }
+                  break;
+              }
+            });
           }
         }
       }

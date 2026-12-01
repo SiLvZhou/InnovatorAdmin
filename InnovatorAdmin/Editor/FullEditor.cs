@@ -178,12 +178,10 @@ namespace InnovatorAdmin.Editor
     {
       if (forceFilePrompt || string.IsNullOrWhiteSpace(Document.FileName))
       {
-        using (var dialog = new SaveFileDialog())
-        {
-          if (dialog.ShowDialog() != DialogResult.OK)
-            return false;
-          Document.FileName = dialog.FileName;
-        }
+        var dialog = new Microsoft.Win32.SaveFileDialog();
+        if (dialog.ShowDialog() != true)
+          return false;
+        Document.FileName = dialog.FileName;
       }
 
       using (var stream = new FileStream(Document.FileName, FileMode.Create, FileAccess.Write))

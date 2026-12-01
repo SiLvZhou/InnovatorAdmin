@@ -53,12 +53,10 @@ namespace InnovatorAdmin.Editor
     {
       try
       {
-        using (var dialog = new OpenFileDialog())
+        var dialog = new Microsoft.Win32.OpenFileDialog();
+        if (dialog.ShowDialog() == true)
         {
-          if (dialog.ShowDialog() == DialogResult.OK)
-          {
-            this.Text = dialog.FileName;
-          }
+          this.Text = dialog.FileName;
         }
       }
       catch (Exception ex)

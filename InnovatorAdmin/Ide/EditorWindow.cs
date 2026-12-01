@@ -221,12 +221,10 @@ namespace InnovatorAdmin
       _commands.Add<Control>(mniNewWindow, e => e.KeyCode == Keys.N && e.Modifiers == (Keys.Control | Keys.Shift), c => NewWindow().Show());
       _commands.Add<Editor.FullEditor>(mniOpen, e => e.KeyCode == Keys.O && e.Modifiers == Keys.Control, c =>
       {
-        using (var dialog = new OpenFileDialog())
+        var dialog = new Microsoft.Win32.OpenFileDialog();
+        if (dialog.ShowDialog() == true)
         {
-          if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-          {
-            OpenFile(c, dialog.FileName);
-          }
+          OpenFile(c, dialog.FileName);
         }
       });
       _commands.Add<Editor.FullEditor>(mniSave, e => e.KeyCode == Keys.S && e.Modifiers == Keys.Control, c => Save(c, false));
@@ -1734,12 +1732,10 @@ namespace InnovatorAdmin
     {
       try
       {
-        using (var dialog = new SaveFileDialog())
+        var dialog = new Microsoft.Win32.SaveFileDialog();
+        if (dialog.ShowDialog() == true)
         {
-          if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-          {
-            System.IO.File.WriteAllText(dialog.FileName, GetTableChangeAml((DataTable)tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single().DataSource));
-          }
+          System.IO.File.WriteAllText(dialog.FileName, GetTableChangeAml((DataTable)tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single().DataSource));
         }
       }
       catch (Exception ex)
@@ -1752,37 +1748,35 @@ namespace InnovatorAdmin
     {
       try
       {
-        using (var dialog = new SaveFileDialog())
+        var dialog = new Microsoft.Win32.SaveFileDialog();
+        if (dialog.ShowDialog() == true)
         {
-          if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+          var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
+
+          int columnCount = grid.Columns.Count;
+          string columnNames = "";
+          string outputCsv = "";
+
+          using (System.IO.StreamWriter file =
+                new System.IO.StreamWriter(dialog.FileName))
           {
-            var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
-
-            int columnCount = grid.Columns.Count;
-            string columnNames = "";
-            string outputCsv = "";
-
-            using (System.IO.StreamWriter file =
-                  new System.IO.StreamWriter(dialog.FileName))
+            for (int i = 0; i < columnCount; i++)
             {
-              for (int i = 0; i < columnCount; i++)
+              columnNames += grid.Columns[i].HeaderText.ToString() + "\t";
+            }
+            outputCsv += columnNames;
+            file.WriteLine(outputCsv);
+            outputCsv = "";
+            for (int i = 1; (i - 1) < grid.Rows.Count; i++)
+            {
+              for (int j = 0; j < columnCount; j++)
               {
-                columnNames += grid.Columns[i].HeaderText.ToString() + "\t";
+                outputCsv += grid.Rows[i - 1].Cells[j].Value.ToString() + "\t";
               }
-              outputCsv += columnNames;
               file.WriteLine(outputCsv);
               outputCsv = "";
-              for (int i = 1; (i - 1) < grid.Rows.Count; i++)
-              {
-                for (int j = 0; j < columnCount; j++)
-                {
-                  outputCsv += grid.Rows[i - 1].Cells[j].Value.ToString() + "\t";
-                }
-                file.WriteLine(outputCsv);
-                outputCsv = "";
-              }
-
             }
+
           }
         }
       }
