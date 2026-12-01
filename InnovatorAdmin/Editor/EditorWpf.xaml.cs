@@ -39,7 +39,6 @@ namespace InnovatorAdmin.Editor
         this.editor.SyntaxHighlighting = value == null ? null : value.GetHighlighting();
       }
     }
-    public System.Windows.Forms.Control Host { get; set; }
 
     public void ResetFoldingManager()
     {

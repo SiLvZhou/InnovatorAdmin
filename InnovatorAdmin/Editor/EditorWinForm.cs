@@ -142,7 +142,6 @@ namespace InnovatorAdmin.Editor
       host.Dock = DockStyle.Fill;
 
       _extEditor = new ExtendedEditor();
-      _extEditor.Host = this;
       _extEditor.FileOpening += (s, e) =>
       {
         if (FileOpening != null)
