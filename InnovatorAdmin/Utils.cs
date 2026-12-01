@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -186,31 +187,25 @@ namespace InnovatorAdmin
 
       Logger.LogError(ex, null);
 
-      using (var dialog = new Dialog.MessageDialog())
+      if (ex is AggregateException agg && agg.Flatten().InnerExceptions.Count == 1)
+        ex = agg.Flatten().InnerExceptions[0];
+
+      var details = new StringBuilder(ex.ToString());
+      if (ex.Data.Count > 0)
       {
-        if (ex is AggregateException agg
-          && agg.Flatten().InnerExceptions.Count == 1)
-        {
-          ex = agg.Flatten().InnerExceptions[0];
-        }
-
-        dialog.Message = ex.Message;
-        dialog.Details = ex.ToString();
-
-        if (ex.Data.Count > 0)
-        {
-          dialog.Details += Environment.NewLine;
-          foreach (var key in ex.Data.Keys)
-          {
-            dialog.Details += Environment.NewLine + $"{key} = {ex.Data[key]}";
-          }
-        }
-
-        dialog.OkText = "&Keep Going";
-        dialog.Caption = "Oops, that error wasn't expected";
-        dialog.CaptionColor = System.Drawing.Color.Red;
-        dialog.ShowDialog();
+        details.AppendLine();
+        foreach (var key in ex.Data.Keys)
+          details.AppendLine().Append($"{key} = {ex.Data[key]}");
       }
+
+      void ShowError() => Dialog.MessageDialog.Show(ex.Message, "Oops, that error wasn't expected",
+        "&Keep Going", details: details.ToString(), captionColor: System.Windows.Media.Brushes.Red);
+
+      var dispatcher = Program.UiDispatcher;
+      if (dispatcher != null && !dispatcher.CheckAccess())
+        dispatcher.BeginInvoke((Action)ShowError);
+      else
+        ShowError();
     }
 
     //public static IEnumerable<Item> AsEnum(this Item item)

@@ -94,17 +94,11 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        using (var dialog = new FilterSelect<ItemReference>())
+        var selected = FilterSelect.Show(_availTypes, resources.Messages.ItemTypeSelect, Handle, item => item.KeyedName);
+        if (selected != null)
         {
-          dialog.DataSource = _availTypes;
-          dialog.DisplayMember = "KeyedName";
-          dialog.Message = resources.Messages.ItemTypeSelect;
-          if (dialog.ShowDialog(this, btnAddItemTypes.RectangleToScreen(btnAddItemTypes.Bounds)) == 
-            DialogResult.OK && dialog.SelectedItem != null)
-          {
-            _selectedTypes.Add(dialog.SelectedItem);
-            _availTypes.Remove(dialog.SelectedItem);
-          }
+          _selectedTypes.Add(selected);
+          _availTypes.Remove(selected);
         }
       }
       catch (Exception ex)

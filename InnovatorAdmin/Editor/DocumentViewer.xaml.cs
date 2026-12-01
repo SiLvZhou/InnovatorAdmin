@@ -284,14 +284,7 @@ namespace InnovatorAdmin.Editor
     {
       try
       {
-        var category = default(string);
-        using (var categoryDialog = new FilterSelect<string>())
-        {
-          categoryDialog.DataSource = _categories;
-          categoryDialog.Message = "Select a category";
-          if (categoryDialog.ShowDialog(System.Windows.Forms.Application.OpenForms[0]) == DialogResult.OK && categoryDialog.SelectedItem != null)
-            category = categoryDialog.SelectedItem;
-        }
+        var category = FilterSelect.Show(_categories, "Select a category");
 
         if (!string.IsNullOrEmpty(category))
           PromptName(category);
@@ -320,39 +313,19 @@ namespace InnovatorAdmin.Editor
       switch (category.ToUpperInvariant())
       {
         case "ITEMTYPE":
-          using (var nameDialog = new FilterSelect<ItemType>())
-          {
-            nameDialog.DataSource = _metadata.ItemTypes;
-            nameDialog.DisplayMember = "Name";
-            nameDialog.Message = "Select an item type";
-            if (nameDialog.ShowDialog(System.Windows.Forms.Application.OpenForms[0]) == DialogResult.OK && nameDialog.SelectedItem != null)
-            {
-              TryNavigate(category, nameDialog.SelectedItem.Name);
-            }
-          }
+          var itemType = FilterSelect.Show(_metadata.ItemTypes, "Select an item type", displayText: item => item.Name);
+          if (itemType != null)
+            TryNavigate(category, itemType.Name);
           break;
         case "METHOD":
-          using (var nameDialog = new FilterSelect<Method>())
-          {
-            nameDialog.DataSource = _metadata.Methods;
-            nameDialog.DisplayMember = "KeyedName";
-            nameDialog.Message = "Select a method";
-            if (nameDialog.ShowDialog(System.Windows.Forms.Application.OpenForms[0]) == DialogResult.OK && nameDialog.SelectedItem != null)
-            {
-              TryNavigate(category, nameDialog.SelectedItem.KeyedName);
-            }
-          }
+          var method = FilterSelect.Show(_metadata.Methods, "Select a method", displayText: item => item.KeyedName);
+          if (method != null)
+            TryNavigate(category, method.KeyedName);
           break;
-        default: // "General",
-          using (var nameDialog = new FilterSelect<string>())
-          {
-            nameDialog.DataSource = _topics.Keys;
-            nameDialog.Message = "Select a topic";
-            if (nameDialog.ShowDialog(System.Windows.Forms.Application.OpenForms[0]) == DialogResult.OK && nameDialog.SelectedItem != null)
-            {
-              TryNavigate(category, nameDialog.SelectedItem);
-            }
-          }
+        default:
+          var topic = FilterSelect.Show(_topics.Keys, "Select a topic");
+          if (topic != null)
+            TryNavigate(category, topic);
           break;
       }
     }

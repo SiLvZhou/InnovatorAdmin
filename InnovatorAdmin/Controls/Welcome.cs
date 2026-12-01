@@ -74,8 +74,7 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        var script = Scripts.ScriptManager.Instance.PromptForScript(this
-          , this.RectangleToScreen(btnScripts.Bounds));
+        var script = Scripts.ScriptManager.Instance.PromptForScript(TopLevelControl.Handle);
         if (script != null)
           new Scripts.ScriptWindow().WithScript(script).Show();
       }

@@ -176,41 +176,35 @@ namespace InnovatorAdmin.Controls
           refs.Add(ItemReference.FromFullItem(item, true));
         }
 
-        using (var dialog = new FilterSelect<ItemReference>())
+        var selected = FilterSelect.Show(refs, resources.Messages.PackageSelect, TopLevelControl.Handle, item => item.KeyedName);
+        if (selected != null)
         {
-          dialog.DataSource = refs;
-          dialog.DisplayMember = "KeyedName";
-          dialog.Message = resources.Messages.PackageSelect;
-          if (dialog.ShowDialog(this, btnDbPackage.RectangleToScreen(btnDbPackage.Bounds)) ==
-            DialogResult.OK && dialog.SelectedItem != null)
+          txtFind.Text = "";
+          _findAction = DefaultFindAction;
+          items = _conn.Apply(@"<Item type='PackageElement' action='get' select='element_id,element_type,name' orderBy='element_type,name,element_id'>
+                                  <source_id condition='in'>(select id
+                                    from innovator.PACKAGEGROUP
+                                    where SOURCE_ID = @0)</source_id>
+                                </Item>", selected.Unique).Items();
+          _availableRefs.Clear();
+          ItemReference newRef;
+          foreach (var item in items)
           {
-            txtFind.Text = "";
-            _findAction = DefaultFindAction;
-            items = _conn.Apply(@"<Item type='PackageElement' action='get' select='element_id,element_type,name' orderBy='element_type,name,element_id'>
-                                    <source_id condition='in'>(select id
-                                      from innovator.PACKAGEGROUP
-                                      where SOURCE_ID = @0)</source_id>
-                                  </Item>", dialog.SelectedItem.Unique).Items();
-            _availableRefs.Clear();
-            ItemReference newRef;
-            foreach (var item in items)
+            newRef = new ItemReference()
             {
-              newRef = new ItemReference()
-              {
-                Type = item.Property("element_type").AsString(""),
-                Unique = item.Property("element_id").AsString(""),
-                KeyedName = item.Property("name").AsString("")
-              };
-              if (!_selectedRefs.Contains(newRef)) _selectedRefs.Add(newRef);
-            }
-
-            _existingScript = _existingScript ?? new InstallScript();
-            _existingScript.Title = dialog.SelectedItem.KeyedName;
-
-            EnsureResultsTab();
-            tbcSearch.SelectedTab = pgResults;
-            txtFind.Focus();
+              Type = item.Property("element_type").AsString(""),
+              Unique = item.Property("element_id").AsString(""),
+              KeyedName = item.Property("name").AsString("")
+            };
+            if (!_selectedRefs.Contains(newRef)) _selectedRefs.Add(newRef);
           }
+
+          _existingScript = _existingScript ?? new InstallScript();
+          _existingScript.Title = selected.KeyedName;
+
+          EnsureResultsTab();
+          tbcSearch.SelectedTab = pgResults;
+          txtFind.Focus();
         }
       }
       catch (Exception ex)
@@ -249,39 +243,33 @@ namespace InnovatorAdmin.Controls
     {
       try
       {
-        using (var dialog = new FilterSelect<ItemReference>())
+        EnsureItemTypes();
+        var selected = FilterSelect.Show(_itemTypes, resources.Messages.ItemTypeSelect, TopLevelControl.Handle, item => item.KeyedName);
+        if (selected != null)
         {
-          EnsureItemTypes();
-          dialog.DataSource = _itemTypes;
-          dialog.DisplayMember = "KeyedName";
-          dialog.Message = resources.Messages.ItemTypeSelect;
-          if (dialog.ShowDialog(this, btnItem.RectangleToScreen(btnItem.Bounds)) ==
-            DialogResult.OK && dialog.SelectedItem != null)
-          {
-            _lastQuery = null;
-            txtFind.Text = "";
-            _availableRefs.Clear();
+          _lastQuery = null;
+          txtFind.Text = "";
+          _availableRefs.Clear();
 
-            var items = _conn.Apply("<Item type='@0' action='get' maxRecords='1000' orderBy='keyed_name' select='id,source_id,related_id' />", dialog.SelectedItem.KeyedName).Items();
-            if (items.Count() >= 1000)
-            {
-              _findAction = () => FindByItem(dialog.SelectedItem.KeyedName);
-              _availableRefs.Add(_searchMessage);
-            }
-            else
-            {
-              ItemReference newRef;
-              _findAction = DefaultFindAction;
-              foreach (var result in items)
-              {
-                newRef = ItemReference.FromFullItem(result, true);
-                if (!_selectedRefs.Contains(newRef)) _availableRefs.Add(newRef);
-              }
-            }
-            EnsureResultsTab();
-            tbcSearch.SelectedTab = pgResults;
-            txtFind.Focus();
+          var items = _conn.Apply("<Item type='@0' action='get' maxRecords='1000' orderBy='keyed_name' select='id,source_id,related_id' />", selected.KeyedName).Items();
+          if (items.Count() >= 1000)
+          {
+            _findAction = () => FindByItem(selected.KeyedName);
+            _availableRefs.Add(_searchMessage);
           }
+          else
+          {
+            ItemReference newRef;
+            _findAction = DefaultFindAction;
+            foreach (var result in items)
+            {
+              newRef = ItemReference.FromFullItem(result, true);
+              if (!_selectedRefs.Contains(newRef)) _availableRefs.Add(newRef);
+            }
+          }
+          EnsureResultsTab();
+          tbcSearch.SelectedTab = pgResults;
+          txtFind.Focus();
         }
       }
       catch (Exception ex)

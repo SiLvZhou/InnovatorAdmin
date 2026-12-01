@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using System.Windows.Threading;
 
 namespace InnovatorAdmin
 {
@@ -16,6 +17,8 @@ namespace InnovatorAdmin
   {
     private static int _serverPort;
     private static string _logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Innovator Admin", "logs");
+
+    internal static Dispatcher UiDispatcher { get; private set; }
 
     public static int PortNumber { get { return _serverPort; } }
 
@@ -51,6 +54,7 @@ namespace InnovatorAdmin
     [STAThread]
     static void Main(string[] args)
     {
+      UiDispatcher = Dispatcher.CurrentDispatcher;
       var resourceBuilder = ResourceBuilder.CreateDefault().AddService("InnovatorAdmin");
       var tags = new Dictionary<string, object>
       {

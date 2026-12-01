@@ -237,23 +237,22 @@ namespace InnovatorAdmin
       _commands.Add<Editor.FullEditor>(mniReplace, null, c => c.Replace());
       _commands.Add<Editor.FullEditor>(mniGoTo, e => e.KeyCode == Keys.G && e.Modifiers == Keys.Control, c =>
       {
-        using (var dialog = new InputBox())
+        var dialog = new InputBox
         {
-          dialog.Caption = "Go To Line";
-          dialog.Message = string.Format("Line Number (1 - {0}):", c.Editor.LineCount);
-          int line;
-          if (dialog.ShowDialog(this) == System.Windows.Forms.DialogResult.OK
-            && int.TryParse(dialog.Value, out line)
-            && line >= 1
-            && line <= c.Editor.LineCount)
-          {
-            var targetLine = c.Editor.TextArea.TextView.GetOrConstructVisualLine(c.Editor.Document.GetLineByNumber(line));
-            var docHeight = c.Editor.TextArea.TextView.DocumentHeight;
-            var winHeight = c.Editor.TextArea.TextView.ActualHeight;
-            var target = Math.Min(docHeight, Math.Max(0, (int)(targetLine.VisualTop - (winHeight - targetLine.Height) / 2.0)));
-            c.Editor.ScrollToVerticalOffset(target);
-            c.Editor.TextArea.Caret.Line = line;
-          }
+          Title = "Go To Line",
+          Message = $"Line Number (1 - {c.Editor.LineCount}):"
+        };
+        if (Dialog.ModalWindow.Show(dialog, Handle) == true
+          && int.TryParse(dialog.Value, out var line)
+          && line >= 1
+          && line <= c.Editor.LineCount)
+        {
+          var targetLine = c.Editor.TextArea.TextView.GetOrConstructVisualLine(c.Editor.Document.GetLineByNumber(line));
+          var docHeight = c.Editor.TextArea.TextView.DocumentHeight;
+          var winHeight = c.Editor.TextArea.TextView.ActualHeight;
+          var target = Math.Min(docHeight, Math.Max(0, (int)(targetLine.VisualTop - (winHeight - targetLine.Height) / 2.0)));
+          c.Editor.ScrollToVerticalOffset(target);
+          c.Editor.TextArea.Caret.Line = line;
         }
       });
       _commands.Add<Editor.FullEditor>(mniTidy, e => e.KeyCode == Keys.T && e.Modifiers == Keys.Control, c => TransformSelection(c, c.Helper.Format));
@@ -773,14 +772,8 @@ namespace InnovatorAdmin
 
           if (errors.Any())
           {
-            using (var dialog = new Dialog.MessageDialog())
-            {
-              dialog.Message = errors.GroupConcat(Environment.NewLine);
-              dialog.OkText = "&Keep Going";
-              dialog.Caption = "Validation Error";
-              dialog.CaptionColor = System.Drawing.Color.Red;
-              dialog.ShowDialog();
-            }
+            Dialog.MessageDialog.Show(errors.GroupConcat(Environment.NewLine), "Validation Error",
+              "&Keep Going", captionColor: System.Windows.Media.Brushes.Red, owner: Handle);
           }
 
           dgvItems.AutoGenerateColumns = false;
@@ -1341,7 +1334,7 @@ namespace InnovatorAdmin
       if (_proxy.ConnData != null && _proxy.ConnData.Confirm)
       {
         if (Dialog.MessageDialog.Show("Do you want to run this query on " + _proxy.ConnData.ConnectionName + "?", "Confirm Execution"
-          , "&Run Query", "&Cancel") != DialogResult.OK)
+          , "&Run Query", "&Cancel", owner: Handle) != System.Windows.MessageBoxResult.OK)
         {
           return null;
         }
@@ -1621,16 +1614,9 @@ namespace InnovatorAdmin
     {
       if (_proxy == null) return;
 
-      using (var dialog = new FilterSelect<string>())
-      {
-        dialog.DataSource = _proxy.GetActions();
-        dialog.Message = "Select an action to perform";
-        if (dialog.ShowDialog(this, menuStrip.RectangleToScreen(btnSoapAction.Bounds)) ==
-          DialogResult.OK && dialog.SelectedItem != null)
-        {
-          this.SoapAction = dialog.SelectedItem;
-        }
-      }
+      var action = FilterSelect.Show(_proxy.GetActions(), "Select an action to perform", Handle);
+      if (action != null)
+        this.SoapAction = action;
     }
     #region Copy Actions
 
@@ -1926,51 +1912,6 @@ namespace InnovatorAdmin
         Utils.HandleError(ex);
       }
     }
-
-    //private void mniTimeZone_Click(object sender, EventArgs e)
-    //{
-    //  try
-    //  {
-    //    using (var dialog = new FilterSelect<string>())
-    //    {
-    //      dialog.DataSource = TimeZoneInfo.GetSystemTimeZones().Select(t => t.Id).ToList();
-    //      dialog.Message = "Select a time zone";
-    //      if (dialog.ShowDialog(this) ==
-    //        DialogResult.OK && dialog.SelectedItem != null)
-    //      {
-    //        _timeZone = dialog.SelectedItem;
-    //        mniTimeZone.ShortcutKeyDisplayString = _timeZone;
-    //      }
-    //    }
-    //  }
-    //  catch (Exception ex)
-    //  {
-    //    Utils.HandleError(ex);
-    //  }
-    //}
-
-    //private void mniLocale_Click(object sender, EventArgs e)
-    //{
-    //  try
-    //  {
-    //    using (var dialog = new FilterSelect<string>())
-    //    {
-    //      dialog.DataSource = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
-    //        .Select(c => c.Name).ToList();
-    //      dialog.Message = "Select a locale";
-    //      if (dialog.ShowDialog(this) ==
-    //        DialogResult.OK && dialog.SelectedItem != null)
-    //      {
-    //        _locale = dialog.SelectedItem;
-    //        mniLocale.ShortcutKeyDisplayString = _locale;
-    //      }
-    //    }
-    //  }
-    //  catch (Exception ex)
-    //  {
-    //    Utils.HandleError(ex);
-    //  }
-    //}
 
     private void exploreButton_Click(object sender, EventArgs e)
     {

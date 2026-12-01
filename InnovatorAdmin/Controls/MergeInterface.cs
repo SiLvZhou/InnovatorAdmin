@@ -234,7 +234,7 @@ namespace InnovatorAdmin.Controls
         if (newChecksum == checksum)
         {
           if (Dialog.MessageDialog.Show("The merge file appears not to have changed.  Do you still want to mark it resolved anyway?",
-            "Merge Resolution", "Mark &Resolved", "&Ignore") == DialogResult.OK)
+            "Merge Resolution", "Mark &Resolved", "&Ignore", owner: TopLevelControl.Handle) == System.Windows.MessageBoxResult.OK)
             item.ResolutionStatus = MergeStatus.ResolvedConflict;
         }
         else
@@ -249,7 +249,7 @@ namespace InnovatorAdmin.Controls
           {
             // If the XML does not parse, then prompt first
             if (Dialog.MessageDialog.Show("The merge file does not appear to be valid XML.  In particular, " + ex.Message + ".  Do you still want to mark it resolved anyway?",
-              "Merge Resolution", "Mark &Resolved", "&Ignore") == DialogResult.OK)
+              "Merge Resolution", "Mark &Resolved", "&Ignore", owner: TopLevelControl.Handle) == System.Windows.MessageBoxResult.OK)
               item.ResolutionStatus = MergeStatus.ResolvedConflict;
           }
         }

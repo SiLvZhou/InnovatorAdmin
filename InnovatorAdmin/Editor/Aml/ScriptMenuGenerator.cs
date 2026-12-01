@@ -296,7 +296,7 @@ namespace InnovatorAdmin.Editor
 
                 if (needsSql)
                 {
-                  if (Dialog.MessageDialog.Show("To run this action, InnovatorAdmin needs to install the SQL WhereUsed_General into the database.  Do you want to install this?", "Install SQL", "Install", "Cancel") == System.Windows.Forms.DialogResult.OK)
+                  if (Dialog.MessageDialog.Show("To run this action, InnovatorAdmin needs to install the SQL WhereUsed_General into the database.  Do you want to install this?", "Install SQL", "Install", "Cancel") == System.Windows.MessageBoxResult.OK)
                   {
                     await Conn.ApplyAsync(_whereUsedSqlAml, true, false).ToTask();
                   }

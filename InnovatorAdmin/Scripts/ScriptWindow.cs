@@ -62,8 +62,7 @@ namespace InnovatorAdmin.Scripts
     {
       try
       {
-        var script = Scripts.ScriptManager.Instance.PromptForScript(this
-          , this.RectangleToScreen(menuStrip.Bounds));
+        var script = Scripts.ScriptManager.Instance.PromptForScript(Handle);
         if (script != null)
           new Scripts.ScriptWindow().WithScript(script).Show();
       }

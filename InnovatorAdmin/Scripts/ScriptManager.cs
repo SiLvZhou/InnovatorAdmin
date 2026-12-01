@@ -3,10 +3,8 @@ using InnovatorAdmin.Controls;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Drawing;
 using System.Linq;
 using System.Reflection;
-using System.Windows.Forms;
 
 namespace InnovatorAdmin.Scripts
 {
@@ -41,20 +39,10 @@ namespace InnovatorAdmin.Scripts
       return false;
     }
 
-    public IAsyncScript PromptForScript(IWin32Window owner, Rectangle bounds)
+    public IAsyncScript PromptForScript(IntPtr owner)
     {
-      using (var dialog = new FilterSelect<string>())
-      {
-        dialog.Message = "Select a script";
-        dialog.DataSource = _scripts.Keys;
-        IAsyncScript script;
-        if (dialog.ShowDialog(owner, bounds) == DialogResult.OK &&
-          TryGetNewScript(dialog.SelectedItem, out script))
-        {
-          return script;
-        }
-      }
-      return null;
+      var selected = FilterSelect.Show(_scripts.Keys, "Select a script", owner);
+      return selected != null && TryGetNewScript(selected, out var script) ? script : null;
     }
 
     private static ScriptManager _instance;
