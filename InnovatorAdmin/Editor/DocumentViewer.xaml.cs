@@ -88,6 +88,17 @@ namespace InnovatorAdmin.Editor
       return true;
     }
 
+    private static string CategoryLabel(string category)
+    {
+      return category.ToUpperInvariant() switch
+      {
+        "HELP" => "帮助",
+        "ITEMTYPE" => "项类型",
+        "METHOD" => "方法",
+        _ => category
+      };
+    }
+
     private void SetHistoryIndex(int index)
     {
       _historyIndex = index;
@@ -107,7 +118,7 @@ namespace InnovatorAdmin.Editor
 
     private async Task<bool> Navigate(DocumentUrl documentUrl)
     {
-      SetMessage("Loading...");
+      SetMessage("正在加载…");
       try
       {
         UpdateAddressBar(documentUrl);
@@ -142,11 +153,11 @@ namespace InnovatorAdmin.Editor
             }
             break;
         }
-        SetMessage("Can't load document");
+        SetMessage("无法加载文档");
       }
       catch (Exception ex)
       {
-        SetMessage("Can't load document\r\n" + ex.ToString());
+        SetMessage("无法加载文档\r\n" + ex.ToString());
       }
 
       return false;
@@ -160,7 +171,7 @@ namespace InnovatorAdmin.Editor
         return;
       }
 
-      CategoryButton.Content = documentUrl.Category;
+      CategoryButton.Content = CategoryLabel(documentUrl.Category);
       NameButton.Content = documentUrl.Name;
     }
 
@@ -284,7 +295,7 @@ namespace InnovatorAdmin.Editor
     {
       try
       {
-        var category = FilterSelect.Show(_categories, "Select a category");
+        var category = FilterSelect.Show(_categories, "请选择分类", displayText: CategoryLabel);
 
         if (!string.IsNullOrEmpty(category))
           PromptName(category);
@@ -313,17 +324,17 @@ namespace InnovatorAdmin.Editor
       switch (category.ToUpperInvariant())
       {
         case "ITEMTYPE":
-          var itemType = FilterSelect.Show(_metadata.ItemTypes, "Select an item type", displayText: item => item.Name);
+          var itemType = FilterSelect.Show(_metadata.ItemTypes, "请选择项类型", displayText: item => item.Name);
           if (itemType != null)
             TryNavigate(category, itemType.Name);
           break;
         case "METHOD":
-          var method = FilterSelect.Show(_metadata.Methods, "Select a method", displayText: item => item.KeyedName);
+          var method = FilterSelect.Show(_metadata.Methods, "请选择方法", displayText: item => item.KeyedName);
           if (method != null)
             TryNavigate(category, method.KeyedName);
           break;
         default:
-          var topic = FilterSelect.Show(_topics.Keys, "Select a topic");
+          var topic = FilterSelect.Show(_topics.Keys, "请选择主题");
           if (topic != null)
             TryNavigate(category, topic);
           break;
@@ -336,7 +347,7 @@ namespace InnovatorAdmin.Editor
       {
         if (_document != null)
         {
-          var saveFile = new SaveFileDialog();
+          var saveFile = new SaveFileDialog { Title = "保存 Markdown 文档" };
           if (saveFile.ShowDialog() == true)
           {
             using (var writer = new StreamWriter(saveFile.FileName))

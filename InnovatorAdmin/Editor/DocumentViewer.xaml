@@ -24,7 +24,7 @@
                     <ColumnDefinition />
                     <ColumnDefinition Width="120" />
                 </Grid.ColumnDefinitions>
-                <Button Grid.Row="0" Grid.Column="0" Name="BackButton" MinWidth="24" MinHeight="24" Background="Transparent" BorderThickness="0" Click="BackButton_Click" IsEnabled="False">
+                <Button Grid.Row="0" Grid.Column="0" Name="BackButton" ToolTip="后退" AutomationProperties.Name="后退" MinWidth="24" MinHeight="24" Background="Transparent" BorderThickness="0" Click="BackButton_Click" IsEnabled="False">
                     <Rectangle Width="16" Height="16">
                         <Rectangle.Fill>
                             <DrawingBrush>
@@ -51,7 +51,7 @@
                         </Style>
                     </Button.Style>
                 </Button>
-                <Button Grid.Row="0" Grid.Column="1" Name="ForwardButton" MinWidth="24" MinHeight="24" Background="Transparent" BorderThickness="0" Click="ForwardButton_Click" IsEnabled="False">
+                <Button Grid.Row="0" Grid.Column="1" Name="ForwardButton" ToolTip="前进" AutomationProperties.Name="前进" MinWidth="24" MinHeight="24" Background="Transparent" BorderThickness="0" Click="ForwardButton_Click" IsEnabled="False">
                     <Rectangle Width="16" Height="16">
                         <Rectangle.Fill>
                             <DrawingBrush>
@@ -79,12 +79,12 @@
                     </Button.Style>
                 </Button>
                 <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Margin="12,0">
-                    <Button Name="CategoryButton" VerticalAlignment="Center" BorderThickness="0" Margin="6,0" MinHeight="24" Background="Transparent" Click="CategoryButton_Click">ItemType</Button>
+                    <Button Name="CategoryButton" VerticalAlignment="Center" BorderThickness="0" Margin="6,0" MinHeight="24" Background="Transparent" Click="CategoryButton_Click">帮助</Button>
                     <TextBlock Text="›" VerticalAlignment="Center" />
-                    <Button Name="NameButton" VerticalAlignment="Top" BorderThickness="0" Margin="6,0" MinHeight="24" Background="Transparent" Click="NameButton_Click">ans_Data</Button>
+                    <Button Name="NameButton" VerticalAlignment="Top" BorderThickness="0" Margin="6,0" MinHeight="24" Background="Transparent" Click="NameButton_Click">快速入门</Button>
                 </StackPanel>
                 <Menu Grid.Row="0" Grid.Column="3" Background="Transparent">
-                    <MenuItem Header="Save Document As">
+                    <MenuItem Header="文档另存为">
                         <MenuItem Name="mniExportMarkdown" Header="Markdown" HorizontalAlignment="Left" Click="mniExportMarkdown_Click"/>
                     </MenuItem>
                 </Menu>

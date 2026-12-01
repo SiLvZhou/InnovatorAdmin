@@ -385,21 +385,21 @@ namespace InnovatorAdmin
           main.Show();
         });
 
-      _docViewer.AddTopic("Getting Started", () =>
+      _docViewer.AddTopic("快速入门", () =>
       {
         var document = _docViewer.CreateDocument();
-        document.Blocks.Add(new Paragraph(new Run("Getting Started") { FontSize = document.FontSize * 1.5 }));
+        document.Blocks.Add(new Paragraph(new Run("快速入门") { FontSize = document.FontSize * 1.5 }));
         document.Blocks.Add(new System.Windows.Documents.List
         {
           MarkerStyle = System.Windows.TextMarkerStyle.Decimal,
           ListItems =
           {
-            new ListItem(new Paragraph(new Run("Enter an AML query above ⬆"))),
-            new ListItem(new Paragraph(new Run("Run the query. The button is in the upper right corner ↗."))),
+            new ListItem(new Paragraph(new Run("在上方输入 AML 查询 ⬆"))),
+            new ListItem(new Paragraph(new Run("点击右上角的运行按钮执行查询 ↗。"))),
           }
         });
-        document.Blocks.Add(new Paragraph(new Run("Tools") { FontSize = document.FontSize * 1.5 }));
-        document.Blocks.Add(new Paragraph(new Run("The following tools can help with exporting solutions from one database and importing them into another (e.g. during staging to production migrations)")));
+        document.Blocks.Add(new Paragraph(new Run("工具") { FontSize = document.FontSize * 1.5 }));
+        document.Blocks.Add(new Paragraph(new Run("可使用以下工具在数据库之间迁移解决方案，例如从预发布环境迁移到生产环境。")));
         var grid = new System.Windows.Controls.Grid();
         grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition() { Width = System.Windows.GridLength.Auto });
         grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition() { Width = System.Windows.GridLength.Auto });
@@ -412,7 +412,7 @@ namespace InnovatorAdmin
         });
         return document;
       });
-      _docViewer.TryNavigate("Help", "Getting Started");
+      _docViewer.TryNavigate("Help", "快速入门");
     }
 
     protected override void OnSizeChanged(EventArgs e)

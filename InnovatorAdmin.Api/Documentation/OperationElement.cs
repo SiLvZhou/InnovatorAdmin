@@ -321,13 +321,13 @@ namespace InnovatorAdmin.Documentation
               yield return new Hyperlink((string)child.Attribute("href"), ParseDoc(child.Nodes()));
               break;
             case "example":
-              yield return new Section("Example", ParseDoc(child.Nodes()));
+              yield return new Section("示例", ParseDoc(child.Nodes()));
               break;
             case "remarks":
-              yield return new Section("Remarks", ParseDoc(child.Nodes()));
+              yield return new Section("备注", ParseDoc(child.Nodes()));
               break;
             case "exception":
-              yield return new Section("Exception", ParseDoc(child.Nodes()));
+              yield return new Section("异常", ParseDoc(child.Nodes()));
               break;
             case "list":
               yield return List.Parse(child);

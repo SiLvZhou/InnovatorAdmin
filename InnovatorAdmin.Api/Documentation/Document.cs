@@ -18,14 +18,14 @@ namespace InnovatorAdmin.Documentation
       var document = new Document()
       {
         Title = itemType.Name,
-        SubTitle = "ItemType"
+        SubTitle = "项类型"
       };
       if (itemType.IsPolymorphic)
-        document.SubTitle = "Poly ItemType";
+        document.SubTitle = "多态项类型";
       else if (itemType.IsFederated)
-        document.SubTitle = "Federated ItemType";
+        document.SubTitle = "联合项类型";
       else if (itemType.IsRelationship)
-        document.SubTitle = "RelationshipType";
+        document.SubTitle = "关系类型";
       var label = itemType.Label ?? itemType.TabLabel;
       if (!string.IsNullOrEmpty(label) && !string.Equals(label, itemType.Name, StringComparison.OrdinalIgnoreCase))
         document.Title += " (" + label + ")";
@@ -34,7 +34,7 @@ namespace InnovatorAdmin.Documentation
       if (!string.IsNullOrEmpty(itemType.Description))
         typeDescripPara.Children.Add(new TextRun(itemType.Description));
       if (itemType.IsVersionable)
-        typeDescripPara.Children.Add(new TextRun((typeDescripPara.Children.Count > 0 ? " " : "") + "Versionable.", RunStyle.Italic));
+        typeDescripPara.Children.Add(new TextRun((typeDescripPara.Children.Count > 0 ? " " : "") + "支持版本管理。", RunStyle.Italic));
 
       if (typeDescripPara.Children.Count > 0)
         document.Content.Add(typeDescripPara);
@@ -51,7 +51,7 @@ namespace InnovatorAdmin.Documentation
       {
         if (options.IncludeCrossReferenceLinks)
         {
-          var paragraph = new Paragraph(new TextRun("Inherits: "));
+          var paragraph = new Paragraph(new TextRun("继承自："));
           document.Content.Add(paragraph);
           for (var i = 0; i < inheritsFrom.Count; i++)
           {
@@ -62,7 +62,7 @@ namespace InnovatorAdmin.Documentation
         }
         else
         {
-          document.Content.Add(new Paragraph(new TextRun("Inherits: " + string.Join(", ", inheritsFrom.Select(i => i.Name)))));
+          document.Content.Add(new Paragraph(new TextRun("继承自：" + string.Join(", ", inheritsFrom.Select(i => i.Name)))));
         }
       }
 
@@ -70,7 +70,7 @@ namespace InnovatorAdmin.Documentation
       {
         if (options.IncludeCrossReferenceLinks)
         {
-          var paragraph = new Paragraph(new TextRun("Derived: "));
+          var paragraph = new Paragraph(new TextRun("派生类型："));
           document.Content.Add(paragraph);
           var derived = itemType.Morphae.ToList();
           for (var i = 0; i < derived.Count; i++)
@@ -82,14 +82,14 @@ namespace InnovatorAdmin.Documentation
         }
         else
         {
-          document.Content.Add(new Paragraph(new TextRun("Derived: " + string.Join(", ", itemType.Morphae))));
+          document.Content.Add(new Paragraph(new TextRun("派生类型：" + string.Join(", ", itemType.Morphae))));
         }
       }
 
       if (itemType.ClassPaths.Any())
         document.Content.Add(BuildClassList(itemType.ClassStructure));
 
-      var examples = new Section("Examples");
+      var examples = new Section("示例");
       document.Content.Add(examples);
 
       var aml = ElementFactory.Local;
@@ -124,18 +124,18 @@ namespace InnovatorAdmin.Documentation
         });
       }
 
-      document.Content.Add(new Section("Properties", itemType.Properties.Values
+      document.Content.Add(new Section("属性", itemType.Properties.Values
         .Where(p => IncludePropertyDocumentation(itemType, p, options))
         .GroupBy(p =>
         {
           if (!string.IsNullOrEmpty(p.ClassPath))
-            return "1:Defined for " + p.ClassPath;
+            return "1:定义范围：" + p.ClassPath;
           else if (p.Name.StartsWith("xp-"))
-            return "2:Extended";
+            return "2:扩展属性";
           else if (p.Core)
-            return "3:Core";
+            return "3:核心属性";
           else
-            return "0:Defined for All";
+            return "0:适用于所有项";
         })
         .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
         .Select(g =>
@@ -189,17 +189,17 @@ namespace InnovatorAdmin.Documentation
             }
 
             if (property.ReadOnly)
-              row.Description.Add(new TextRun((row.Description.Count > 0 ? " " : "") + "Read only.", RunStyle.Italic));
+              row.Description.Add(new TextRun((row.Description.Count > 0 ? " " : "") + "只读。", RunStyle.Italic));
             if (!string.IsNullOrEmpty(property.Description))
               row.Description.Add(new TextRun((row.Description.Count > 0 ? " " : "") + property.Description));
             if (!property.Core && inheritsFrom.Any(i => i.Properties.ContainsKey(property.Name)))
-              row.Description.Add(new TextRun($"{(row.Description.Count > 0 ? " " : "")}(Inherited from {string.Join(", ", inheritsFrom.Where(i => i.Properties.ContainsKey(property.Name)).Select(i => i.Name))})"));
+              row.Description.Add(new TextRun($"{(row.Description.Count > 0 ? " " : "")}（继承自 {string.Join(", ", inheritsFrom.Where(i => i.Properties.ContainsKey(property.Name)).Select(i => i.Name))}）"));
             if (property.Type != PropertyType.date && !string.IsNullOrEmpty(property.Pattern))
-              row.Description.Add(new TextRun($"{(row.Description.Count > 0 ? " " : "")}Pattern: {property.Pattern}", RunStyle.Italic));
+              row.Description.Add(new TextRun($"{(row.Description.Count > 0 ? " " : "")}模式：{property.Pattern}", RunStyle.Italic));
             if (property.DefaultValue != null)
-              row.Description.Add(new TextRun($"{(row.Description.Count > 0 ? " " : "")}Default: {property.DefaultValue}", RunStyle.Italic));
+              row.Description.Add(new TextRun($"{(row.Description.Count > 0 ? " " : "")}默认值：{property.DefaultValue}", RunStyle.Italic));
             else if (property.Type == PropertyType.boolean && !property.Core)
-              row.Description.Add(new TextRun((row.Description.Count > 0 ? " " : "") + "Default: 0", RunStyle.Italic));
+              row.Description.Add(new TextRun((row.Description.Count > 0 ? " " : "") + "默认值：0", RunStyle.Italic));
 
             table.Children.Add(row);
           }
@@ -214,7 +214,7 @@ namespace InnovatorAdmin.Documentation
           Type = ListType.Bullet
         };
         relList.Children.AddRange(itemType.Relationships.Where(i => !i.IsUiOnly).Select(r => ItemTypeListItem(r, options)));
-        document.Content.Add(new Section("Relationships", new[] { relList }));
+        document.Content.Add(new Section("关系", new[] { relList }));
       }
 
       var methodTable = new List()
@@ -284,14 +284,14 @@ namespace InnovatorAdmin.Documentation
 
               var inherit = inheritsFrom.FirstOrDefault(i => i.ServerEvents.Contains(e));
               if (inherit != null)
-                eventItem.Description.Add(new TextRun($"{separator}(Inherited from {inherit.Name})"));
+                eventItem.Description.Add(new TextRun($"{separator}（继承自 {inherit.Name}）"));
               return eventItem;
             }));
           result.Description.Add(list);
           return result;
         }));
       if (methodTable.Children.Count > 0)
-        document.Content.Add(new Section("Methods", new[] { methodTable }));
+        document.Content.Add(new Section("方法", new[] { methodTable }));
       
       return document;
     }
@@ -330,7 +330,7 @@ namespace InnovatorAdmin.Documentation
 
       if (!string.IsNullOrEmpty(itemType.RelatedTypeName))
       {
-        result.Description.Add(new TextRun(separator + "Relationship to "));
+        result.Description.Add(new TextRun(separator + "关联到："));
         if (options.IncludeCrossReferenceLinks)
           result.Description.Add(new DocLink()
           {
@@ -447,7 +447,7 @@ namespace InnovatorAdmin.Documentation
       var document = new Document()
       {
         Title = method.KeyedName,
-        SubTitle = "Method"
+        SubTitle = "方法"
       };
 
       if (method.Documentation != null)
@@ -471,7 +471,7 @@ namespace InnovatorAdmin.Documentation
           .ToList();
         if (parameters.Count > 0)
         {
-          var paramSection = new Section("Parameters");
+          var paramSection = new Section("参数");
           foreach (var parameter in parameters)
           {
             paramSection.Children.Add(new Paragraph(new TextRun(parameter.OriginalXPath, RunStyle.Code)));

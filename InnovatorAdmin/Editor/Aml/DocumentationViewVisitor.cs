@@ -49,14 +49,14 @@ namespace InnovatorAdmin.Editor
         if (list.Header?.Term.Count > 0)
           termHeader.Blocks.AddRange(GetBlocks(list.Header?.Term.Select(e => e.Visit(this))));
         else
-          termHeader.Blocks.Add(new System.Windows.Documents.Paragraph(new Run("Term") { FontWeight = FontWeight.FromOpenTypeWeight(700) }));
+          termHeader.Blocks.Add(new System.Windows.Documents.Paragraph(new Run("术语") { FontWeight = FontWeight.FromOpenTypeWeight(700) }));
         header.Cells.Add(termHeader);
 
         var descripHeader = new TableCell();
         if (list.Header?.Description.Count > 0)
           descripHeader.Blocks.AddRange(GetBlocks(list.Header?.Description.Select(e => e.Visit(this))));
         else
-          descripHeader.Blocks.Add(new System.Windows.Documents.Paragraph(new Run("Description") { FontWeight = FontWeight.FromOpenTypeWeight(700) }));
+          descripHeader.Blocks.Add(new System.Windows.Documents.Paragraph(new Run("说明") { FontWeight = FontWeight.FromOpenTypeWeight(700) }));
         header.Cells.Add(descripHeader);
         result.RowGroups[0].Rows.Add(header);
 

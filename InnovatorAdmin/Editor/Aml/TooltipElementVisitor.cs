@@ -28,7 +28,7 @@ namespace InnovatorAdmin.Editor
         if (list.Header?.Term.Count > 0)
           termHeader = GetBlock(list.Header?.Term.Select(e => e.Visit(this)));
         else
-          termHeader = new TextBlock(new Run("Term")) { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.FromOpenTypeWeight(700) };
+          termHeader = new TextBlock(new Run("术语")) { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.FromOpenTypeWeight(700) };
         termHeader = WithMargin(termHeader);
         Grid.SetRow(termHeader, 0);
         Grid.SetColumn(termHeader, 0);
@@ -38,7 +38,7 @@ namespace InnovatorAdmin.Editor
         if (list.Header?.Description.Count > 0)
           descripHeader = GetBlock(list.Header?.Description.Select(e => e.Visit(this)));
         else
-          descripHeader = new TextBlock(new Run("Description")) { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.FromOpenTypeWeight(700) };
+          descripHeader = new TextBlock(new Run("说明")) { TextWrapping = TextWrapping.Wrap, FontWeight = FontWeight.FromOpenTypeWeight(700) };
         descripHeader = WithMargin(descripHeader);
         Grid.SetRow(descripHeader, 0);
         Grid.SetColumn(descripHeader, 1);
