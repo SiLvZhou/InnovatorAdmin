@@ -136,19 +136,6 @@
       this.pgHtml = new System.Windows.Forms.TabPage();
       this.browser = new System.Windows.Forms.WebBrowser();
       this.pgTableOutput = new System.Windows.Forms.TabPage();
-      this.dgvItems = new InnovatorAdmin.Controls.DataGrid();
-      this.conTable = new System.Windows.Forms.ContextMenuStrip(this.components);
-      this.mniColumns = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniSaveTableEdits = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniSaveTableToFile = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniScriptEdits = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniTableEditsToClipboard = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniTableEditsToFile = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniTableEditsToQueryEditor = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniTableCopyActions = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniTableCopyWithoutHeader = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniTableCopyWithHeader = new System.Windows.Forms.ToolStripMenuItem();
-      this.mniResetChanges = new System.Windows.Forms.ToolStripMenuItem();
       this.btnOk = new InnovatorAdmin.Controls.FlatButton();
       this.btnCancel = new InnovatorAdmin.Controls.FlatButton();
       this.pnlTopLeft = new System.Windows.Forms.Panel();
@@ -187,8 +174,6 @@
       this.pgTextOutput.SuspendLayout();
       this.pgHtml.SuspendLayout();
       this.pgTableOutput.SuspendLayout();
-      ((System.ComponentModel.ISupportInitialize)(this.dgvItems)).BeginInit();
-      this.conTable.SuspendLayout();
       this.SuspendLayout();
       // 
       // tblMain
@@ -1259,126 +1244,13 @@
       // 
       // pgTableOutput
       // 
-      this.pgTableOutput.Controls.Add(this.dgvItems);
       this.pgTableOutput.Location = new System.Drawing.Point(4, 29);
       this.pgTableOutput.Margin = new System.Windows.Forms.Padding(0);
       this.pgTableOutput.Name = "pgTableOutput";
       this.pgTableOutput.Size = new System.Drawing.Size(758, 378);
       this.pgTableOutput.TabIndex = 1;
-      this.pgTableOutput.Text = "Table";
+      this.pgTableOutput.Text = "表格";
       this.pgTableOutput.UseVisualStyleBackColor = true;
-      // 
-      // dgvItems
-      // 
-      this.dgvItems.BackgroundColor = System.Drawing.Color.White;
-      this.dgvItems.BorderStyle = System.Windows.Forms.BorderStyle.None;
-      this.dgvItems.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-      this.dgvItems.ContextMenuStrip = this.conTable;
-      this.dgvItems.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.dgvItems.Location = new System.Drawing.Point(0, 0);
-      this.dgvItems.Margin = new System.Windows.Forms.Padding(0);
-      this.dgvItems.Name = "dgvItems";
-      this.dgvItems.RowHeadersWidth = 51;
-      this.dgvItems.Size = new System.Drawing.Size(758, 378);
-      this.dgvItems.TabIndex = 0;
-      this.dgvItems.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.Grid_MouseDoubleClick);
-      // 
-      // conTable
-      // 
-      this.conTable.ImageScalingSize = new System.Drawing.Size(32, 32);
-      this.conTable.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.mniColumns,
-            this.mniSaveTableEdits,
-            this.mniSaveTableToFile,
-            this.mniScriptEdits,
-            this.mniTableCopyActions,
-            this.mniResetChanges});
-      this.conTable.Name = "conTable";
-      this.conTable.Size = new System.Drawing.Size(196, 148);
-      this.conTable.Opening += new System.ComponentModel.CancelEventHandler(this.conTable_Opening);
-      // 
-      // mniColumns
-      // 
-      this.mniColumns.Name = "mniColumns";
-      this.mniColumns.Size = new System.Drawing.Size(195, 24);
-      this.mniColumns.Text = "Columns...";
-      this.mniColumns.Click += new System.EventHandler(this.mniColumns_Click);
-      // 
-      // mniSaveTableEdits
-      // 
-      this.mniSaveTableEdits.Name = "mniSaveTableEdits";
-      this.mniSaveTableEdits.Size = new System.Drawing.Size(195, 24);
-      this.mniSaveTableEdits.Text = "Save Edits";
-      this.mniSaveTableEdits.Click += new System.EventHandler(this.mniSave_Click);
-      // 
-      // mniSaveTableToFile
-      // 
-      this.mniSaveTableToFile.Name = "mniSaveTableToFile";
-      this.mniSaveTableToFile.Size = new System.Drawing.Size(195, 24);
-      this.mniSaveTableToFile.Text = "Save Table To File";
-      this.mniSaveTableToFile.Click += new System.EventHandler(this.mniTableToFile_Click);
-      // 
-      // mniScriptEdits
-      // 
-      this.mniScriptEdits.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.mniTableEditsToClipboard,
-            this.mniTableEditsToFile,
-            this.mniTableEditsToQueryEditor});
-      this.mniScriptEdits.Name = "mniScriptEdits";
-      this.mniScriptEdits.Size = new System.Drawing.Size(195, 24);
-      this.mniScriptEdits.Text = "Save Edits To";
-      // 
-      // mniTableEditsToClipboard
-      // 
-      this.mniTableEditsToClipboard.Name = "mniTableEditsToClipboard";
-      this.mniTableEditsToClipboard.Size = new System.Drawing.Size(175, 26);
-      this.mniTableEditsToClipboard.Text = "Clipboard";
-      this.mniTableEditsToClipboard.Click += new System.EventHandler(this.mniTableEditsToClipboard_Click);
-      // 
-      // mniTableEditsToFile
-      // 
-      this.mniTableEditsToFile.Name = "mniTableEditsToFile";
-      this.mniTableEditsToFile.Size = new System.Drawing.Size(175, 26);
-      this.mniTableEditsToFile.Text = "File...";
-      this.mniTableEditsToFile.Click += new System.EventHandler(this.mniTableEditsToFile_Click);
-      // 
-      // mniTableEditsToQueryEditor
-      // 
-      this.mniTableEditsToQueryEditor.Name = "mniTableEditsToQueryEditor";
-      this.mniTableEditsToQueryEditor.Size = new System.Drawing.Size(175, 26);
-      this.mniTableEditsToQueryEditor.Text = "Query Editor";
-      this.mniTableEditsToQueryEditor.Click += new System.EventHandler(this.mniTableEditsToQueryEditor_Click);
-      // 
-      // mniTableCopyActions
-      // 
-      this.mniTableCopyActions.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.mniTableCopyWithoutHeader,
-            this.mniTableCopyWithHeader});
-      this.mniTableCopyActions.Name = "mniTableCopyActions";
-      this.mniTableCopyActions.Size = new System.Drawing.Size(195, 24);
-      this.mniTableCopyActions.Text = "Copy ...";
-      // 
-      // mniTableCopyWithoutHeader
-      // 
-      this.mniTableCopyWithoutHeader.Name = "mniTableCopyWithoutHeader";
-      this.mniTableCopyWithoutHeader.ShortcutKeyDisplayString = "Ctrl+C";
-      this.mniTableCopyWithoutHeader.Size = new System.Drawing.Size(249, 26);
-      this.mniTableCopyWithoutHeader.Text = "Without Header";
-      this.mniTableCopyWithoutHeader.Click += new System.EventHandler(this.mniTableCopyWithoutHeader_Click);
-      // 
-      // mniTableCopyWithHeader
-      // 
-      this.mniTableCopyWithHeader.Name = "mniTableCopyWithHeader";
-      this.mniTableCopyWithHeader.Size = new System.Drawing.Size(249, 26);
-      this.mniTableCopyWithHeader.Text = "With Header";
-      this.mniTableCopyWithHeader.Click += new System.EventHandler(this.mniTableCopyWithHeader_Click);
-      // 
-      // mniResetChanges
-      // 
-      this.mniResetChanges.Name = "mniResetChanges";
-      this.mniResetChanges.Size = new System.Drawing.Size(195, 24);
-      this.mniResetChanges.Text = "Reset Changes";
-      this.mniResetChanges.Click += new System.EventHandler(this.mniResetChanges_Click);
       // 
       // btnOk
       // 
@@ -1613,8 +1485,6 @@
       this.pgTextOutput.ResumeLayout(false);
       this.pgHtml.ResumeLayout(false);
       this.pgTableOutput.ResumeLayout(false);
-      ((System.ComponentModel.ISupportInitialize)(this.dgvItems)).EndInit();
-      this.conTable.ResumeLayout(false);
       this.ResumeLayout(false);
 
     }
@@ -1626,15 +1496,6 @@
     private Controls.FlatButton btnOk;
     private Controls.FlatButton btnCancel;
     private System.Windows.Forms.Label lblProgress;
-    private System.Windows.Forms.ContextMenuStrip conTable;
-    private System.Windows.Forms.ToolStripMenuItem mniScriptEdits;
-    private System.Windows.Forms.ToolStripMenuItem mniTableEditsToQueryEditor;
-    private System.Windows.Forms.ToolStripMenuItem mniTableCopyActions;
-    private System.Windows.Forms.ToolStripMenuItem mniTableCopyWithHeader;
-    private System.Windows.Forms.ToolStripMenuItem mniTableCopyWithoutHeader;
-    private System.Windows.Forms.ToolStripMenuItem mniTableEditsToClipboard;
-    private System.Windows.Forms.ToolStripMenuItem mniTableEditsToFile;
-    private System.Windows.Forms.ToolStripMenuItem mniResetChanges;
     private System.Windows.Forms.ToolStrip menuStrip;
     private System.Windows.Forms.ToolStripButton btnEditConnections;
     private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
@@ -1658,7 +1519,6 @@
     private System.Windows.Forms.TabPage pgTextOutput;
     private Editor.FullEditor outputEditor;
     private System.Windows.Forms.TabPage pgTableOutput;
-    private Controls.DataGrid dgvItems;
     private TreeListView treeItems;
     private BrightIdeasSoftware.OLVColumn colName;
     private BrightIdeasSoftware.OLVColumn colDescription;
@@ -1693,7 +1553,6 @@
     private System.Windows.Forms.Label lblSelection;
     private System.Windows.Forms.TabPage pgHtml;
     private System.Windows.Forms.TabPage pgTools;
-    private System.Windows.Forms.ToolStripMenuItem mniColumns;
     private System.Windows.Forms.ToolStripDropDownButton toolStripDropDownButton4;
     private System.Windows.Forms.ToolStripMenuItem mniFind;
     private System.Windows.Forms.ToolStripMenuItem mniFindNext;
@@ -1726,8 +1585,6 @@
     private System.Windows.Forms.Panel pnlLeftTop;
     private System.Windows.Forms.Panel pnlRightTop;
     private DropShadow pnlConnectionShadow;
-    private System.Windows.Forms.ToolStripMenuItem mniSaveTableEdits;
-    private System.Windows.Forms.ToolStripMenuItem mniSaveTableToFile;
     private System.Windows.Forms.ToolStripMenuItem mniOpen;
     private System.Windows.Forms.ToolStripMenuItem mniSave;
     private System.Windows.Forms.Label lblClock;

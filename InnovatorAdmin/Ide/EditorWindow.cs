@@ -33,6 +33,8 @@ namespace InnovatorAdmin
     private Editor.AmlLinkElementGenerator _linkGenerator;
     private bool _loadingConnection = false;
     private DataSet _outputSet;
+    private bool _selectResultItems;
+    private Action _finishResultSave;
     private bool _outputTextSet = false;
     private bool _panelCollapsed;
     private Dictionary<string, QueryParameter> _paramCache = new Dictionary<string, QueryParameter>();
@@ -556,25 +558,21 @@ namespace InnovatorAdmin
     {
       using (var dialog = new EditorWindow())
       {
-        dialog.dgvItems.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        dialog._selectResultItems = true;
         dialog.tbcOutputView.TabsVisible = false;
         dialog.tbcOutputView.SelectedTab = dialog.pgTableOutput;
         dialog.PreferredMode = OutputType.Table;
         setConn(dialog);
         if (dialog.ShowDialog() == DialogResult.OK
-          && dialog._outputSet != null
-          && dialog._outputSet.Tables.Count > 0
-          && dialog._outputSet.Tables[0].Columns.Contains(Extensions.AmlTable_TypeName)
-          && dialog._outputSet.Tables[0].Columns.Contains("id"))
+          && GetResultGrid(dialog.tbcOutputView.SelectedTab) is ResultGrid grid)
         {
-          return dialog.dgvItems.SelectedRows
-                       .OfType<DataGridViewRow>()
-                       .Where(r => r.Index != r.DataGridView.NewRowIndex)
-                       .Select(r => ((DataRowView)r.DataBoundItem).Row)
-                       .Select(r => new ItemReference((string)r[Extensions.AmlTable_TypeName], (string)r["id"])
-                       {
-                         KeyedName = dialog._outputSet.Tables[0].Columns.Contains("keyed_name") ? (string)r["keyed_name"] : null
-                       }).ToList();
+          return grid.SelectedResultRows()
+            .Where(row => row.Table.Columns.Contains(Extensions.AmlTable_TypeName) && row.Table.Columns.Contains("id"))
+            .Where(row => row[Extensions.AmlTable_TypeName] is string && row["id"] is string)
+            .Select(row => new ItemReference((string)row[Extensions.AmlTable_TypeName], (string)row["id"])
+            {
+              KeyedName = row.Table.Columns.Contains("keyed_name") ? row["keyed_name"] as string : null
+            }).ToList();
         }
         return Enumerable.Empty<ItemReference>();
       }
@@ -763,55 +761,25 @@ namespace InnovatorAdmin
             }))
             .GroupBy(e => e.Message)
             .Select(g => g.Key
-              + " in tables: "
+              + "，涉及表格："
               + g.GroupBy(t => t.Table)
-                .Select(t => t.Key + " (" + t.Count() + " row(s))")
+                .Select(t => t.Key + " (" + t.Count() + " 行)")
                 .GroupConcat(", "));
 
           if (errors.Any())
           {
-            Dialog.MessageDialog.Show(errors.GroupConcat(Environment.NewLine), "Validation Error",
-              "&Keep Going", captionColor: System.Windows.Media.Brushes.Red, owner: Handle);
+            Dialog.MessageDialog.Show(errors.GroupConcat(Environment.NewLine), "校验错误",
+              "继续(&K)", captionColor: System.Windows.Media.Brushes.Red, owner: Handle);
           }
 
-          dgvItems.AutoGenerateColumns = false;
-          dgvItems.DataSource = _outputSet.Tables[0];
-          FormatDataGrid(dgvItems);
-          pgTableOutput.Text = _outputSet.Tables[0].TableName;
-
-          var i = 1;
-          foreach (var tbl in _outputSet.Tables.OfType<DataTable>().Skip(1))
+          ShowResultTable(pgTableOutput, _outputSet.Tables[0]);
+          for (var i = 1; i < _outputSet.Tables.Count; i++)
           {
-            var pg = new TabPage(tbl.TableName);
-            pg.Name = GeneratedPage + i.ToString();
-            var grid = new Controls.DataGrid();
-            grid.AutoGenerateColumns = false;
-            grid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            grid.ContextMenuStrip = this.conTable;
-            grid.DataSource = tbl;
-            grid.Dock = System.Windows.Forms.DockStyle.Fill;
-            grid.Location = new System.Drawing.Point(0, 0);
-            grid.Margin = new System.Windows.Forms.Padding(0);
-            grid.TabIndex = 0;
-            grid.MouseDoubleClick += Grid_MouseDoubleClick;
-            pg.Controls.Add(grid);
-            tbcOutputView.TabPages.Add(pg);
-            FormatDataGrid(grid);
-            i++;
+            var table = _outputSet.Tables[i];
+            var page = new TabPage { Name = GeneratedPage + i };
+            tbcOutputView.TabPages.Add(page);
+            ShowResultTable(page, table);
           }
-        }
-      }
-    }
-
-    private void Grid_MouseDoubleClick(object sender, MouseEventArgs e)
-    {
-      if (this.Modal)
-      {
-        var grid = (DataGridView)sender;
-        if (grid.HitTest(e.X, e.Y).RowIndex >= 0)
-        {
-          this.DialogResult = DialogResult.OK;
-          this.Close();
         }
       }
     }
@@ -830,122 +798,6 @@ namespace InnovatorAdmin
           outputEditor.CollapseAll();
         }
       }
-    }
-
-    private void FormatDataGrid(DataGridView grid)
-    {
-      var tbl = (DataTable)grid.DataSource;
-      grid.RowTemplate.Height = (int)(DpiScale * 22);
-
-      var metadata = _proxy is ArasEditorProxy arasProxy ? ArasMetadataProvider.Cached(arasProxy.Connection) : null;
-      
-      grid.Columns.Clear();
-      foreach (var dataCol in tbl.Columns.OfType<DataColumn>())
-      {
-        DataGridViewColumn col;
-        if (dataCol.DataType == typeof(bool))
-        {
-          col = new DataGridViewCheckBoxColumn();
-        }
-        else if (dataCol.DataType == typeof(DateTime))
-        {
-          col = new Controls.DataGridViewCalendarColumn();
-        }
-        else
-        {
-          var prop = dataCol.PropMetadata();
-          if (prop != null && metadata != null
-            && string.Equals(prop.TypeName, "list", StringComparison.OrdinalIgnoreCase))
-          {
-            var combo = new DataGridViewListColumn();
-            combo.DisplayMember = "Label";
-            combo.ValueMember = "Value";
-            metadata.ListValues(prop.DataSource)
-              .Done(v => combo.DataSource = v.ToArray());
-            col = combo;
-          }
-          else
-          {
-            col = new DataGridViewTextBoxColumn();
-          }
-        }
-
-        col.DataPropertyName = dataCol.ColumnName;
-        col.ValueType = dataCol.DataType;
-        col.HeaderText = dataCol.Caption;
-        col.Visible = dataCol.IsUiVisible();
-        grid.Columns.Add(col);
-      }
-
-      grid.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.DisplayedCellsExceptHeader);
-      var minWidths = grid.Columns.OfType<DataGridViewColumn>().Select(c => c.Width).ToArray();
-      grid.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.DisplayedCells);
-      var maxWidths = grid.Columns.OfType<DataGridViewColumn>().Select(c => c.Width).ToArray();
-      var maxWidth = (int)(grid.Width * 0.8);
-
-      //DataColumn boundColumn;
-      for (var i = 0; i < grid.Columns.Count; i++)
-      {
-        grid.Columns[i].Width = Math.Min(maxWidths[i] < 100 ? maxWidths[i] :
-            (maxWidths[i] < minWidths[i] + 60 ? maxWidths[i] : minWidths[i] + 60)
-          , maxWidth);
-        grid.Columns[i].DefaultCellStyle.Alignment =
-          (IsNumericType(grid.Columns[i].ValueType)
-            ? DataGridViewContentAlignment.TopRight
-            : DataGridViewContentAlignment.TopLeft);
-        //boundColumn = ((DataTable)grid.DataSource).Columns[grid.Columns[i].DataPropertyName];
-        //grid.Columns[i].HeaderText = boundColumn.Caption;
-        //grid.Columns[i].Visible = boundColumn.IsUiVisible();
-      }
-
-      if (!grid.Columns.OfType<DataGridViewColumn>().Any(c => c.Visible))
-      {
-        foreach (var col in grid.Columns.OfType<DataGridViewColumn>())
-        {
-          col.Visible = true;
-        }
-      }
-
-      var orderedColumns = grid.Columns.OfType<DataGridViewColumn>()
-        .Select(c => new
-        {
-          Column = c,
-          SortOrder = GetSortOrder(c)
-        })
-        .OrderBy(c => c.SortOrder)
-        .ThenBy(c => c.Column.HeaderText)
-        .Select((c, i) => new { Column = c.Column, Index = i })
-        .ToArray();
-      foreach (var col in orderedColumns)
-      {
-        col.Column.DisplayIndex = col.Index;
-      }
-
-      if (this.Modal)
-      {
-        grid.AllowUserToAddRows = false;
-        grid.AllowUserToDeleteRows = false;
-        grid.ReadOnly = true;
-        grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-      }
-      else
-      {
-        grid.AllowUserToAddRows = _outputSet != null
-          && ((DataTable)grid.DataSource).Columns.Contains("id")
-          && ((DataTable)grid.DataSource).Columns.Contains(Extensions.AmlTable_TypeName);
-        grid.AllowUserToDeleteRows = grid.AllowUserToAddRows;
-        grid.ReadOnly = !grid.AllowUserToAddRows;
-        grid.SelectionMode = DataGridViewSelectionMode.RowHeaderSelect;
-      }
-    }
-
-    private int GetSortOrder(DataGridViewColumn c)
-    {
-      var col = ((DataTable)c.DataGridView.DataSource).Columns[c.DataPropertyName];
-      var prop = col.PropMetadata();
-      if (prop == null)
-        return col.Ordinal;
-      return prop.SortOrder;
     }
 
     private string GetUid()
@@ -971,16 +823,6 @@ namespace InnovatorAdmin
       {
         remote.DefaultSettings(ConfigureRequest);
       }
-    }
-
-    private bool IsNumericType(Type type)
-    {
-      return type == typeof(byte)
-        || type == typeof(short) || type == typeof(ushort)
-        || type == typeof(int) || type == typeof(uint)
-        || type == typeof(long) || type == typeof(ulong)
-        || type == typeof(float) || type == typeof(double)
-        || type == typeof(decimal);
     }
 
     private void LineComment(Editor.FullEditor editor)
@@ -1314,18 +1156,27 @@ namespace InnovatorAdmin
       return window;
     }
 
-    private IPromise<IResultObject> Submit(string query, OutputType preferred = OutputType.Any, int batchSize = 0, int concurrentCount = 0)
+    private IPromise<IResultObject> Submit(string query, OutputType preferred = OutputType.Any, int batchSize = 0,
+      int concurrentCount = 0, Action<IResultObject> afterResult = null)
     {
       if (_currentQuery != null)
       {
         outputEditor.Text = "";
-        _currentQuery.Cancel();
+        var pending = _currentQuery;
         _currentQuery = null;
+        try
+        {
+          pending.Cancel();
+        }
+        finally
+        {
+          _finishResultSave?.Invoke();
+        }
         lblClock.Text = "";
         progQuery.Visible = false;
         _clock.Enabled = false;
-        btnSubmit.Text = "► Run";
-        lblProgress.Text = "Canceled";
+        btnSubmit.Text = "► 运行";
+        lblProgress.Text = "已取消";
         return null;
       }
 
@@ -1396,21 +1247,26 @@ namespace InnovatorAdmin
         }
 
         var st = Stopwatch.StartNew();
-        _currentQuery = _proxy
+        var request = _proxy
           .Process(cmd, true, (p, m) => this.UiThreadInvoke(() =>
           {
             lblProgress.Text = m;
             progQuery.Value = p;
           }))
-          .UiPromise(this)
+          .UiPromise(this);
+        _currentQuery = request;
+        request
           .Done(result =>
           {
+            if (!ReferenceEquals(_currentQuery, request))
+              return;
             try
             {
               var milliseconds = st.ElapsedMilliseconds;
               _clock.Enabled = false;
 
               SetResult(result, milliseconds, preferred);
+              afterResult?.Invoke(result);
             }
             catch (Exception ex)
             {
@@ -1418,22 +1274,24 @@ namespace InnovatorAdmin
             }
           }).Fail(ex =>
           {
+            if (!ReferenceEquals(_currentQuery, request))
+              return;
             outputEditor.Text = ex.Message;
             tbcOutputView.SelectedTab = pgTextOutput;
-            lblProgress.Text = "Error";
+            lblProgress.Text = "错误";
           })
           .Always(() =>
           {
+            if (!ReferenceEquals(_currentQuery, request))
+              return;
             lblClock.Text = "";
             _clock.Enabled = false;
             _currentQuery = null;
             progQuery.Visible = false;
-            btnSubmit.Text = "► Run";
+            btnSubmit.Text = "► 运行";
           });
 
-        // Handle the synchronous option
-        if (!_clock.Enabled)
-          _currentQuery = null;
+        return request;
       }
       catch (Exception err)
       {
@@ -1442,11 +1300,11 @@ namespace InnovatorAdmin
         _clock.Enabled = false;
         progQuery.Visible = false;
         lblClock.Text = "";
-        lblProgress.Text = "Error";
+        lblProgress.Text = "错误";
         _currentQuery = null;
-        btnSubmit.Text = "► Run";
+        btnSubmit.Text = "► 运行";
       }
-      return _currentQuery;
+      return null;
     }
 
     private void CleanupGrids()
@@ -1455,18 +1313,17 @@ namespace InnovatorAdmin
                   .Where(p => p.Name.StartsWith(GeneratedPage)).ToArray();
       foreach (var page in pagesToRemove)
       {
-        var grid = page.Controls.OfType<DataGridView>().FirstOrDefault();
-        if (grid != null)
-          grid.MouseDoubleClick -= Grid_MouseDoubleClick;
         tbcOutputView.TabPages.Remove(page);
+        page.Dispose();
       }
-      pgTableOutput.Text = "Table";
-      dgvItems.DataSource = null;
+      foreach (var host in pgTableOutput.Controls.OfType<System.Windows.Forms.Integration.ElementHost>().ToArray())
+        host.Dispose();
+      pgTableOutput.Text = "表格";
     }
 
     private void SetResult(IResultObject result, long milliseconds, OutputType preferred = OutputType.Any)
     {
-      var mode = this.PreferredMode;
+      var mode = preferred == OutputType.None ? OutputType.None : this.PreferredMode;
       if (mode == OutputType.Any)
         mode = preferred;
       if (mode == OutputType.Any)
@@ -1475,17 +1332,18 @@ namespace InnovatorAdmin
 
       if (result.ItemCount > 0)
       {
-        lblProgress.Text = string.Format("{0} item(s) found in {1} ms.", result.ItemCount, milliseconds);
+        lblProgress.Text = string.Format("找到 {0} 个项，用时 {1} 毫秒。", result.ItemCount, milliseconds);
       }
       else
       {
-        lblProgress.Text = string.Format("No items found in {0} ms.", milliseconds);
+        lblProgress.Text = string.Format("未找到项，用时 {0} 毫秒。", milliseconds);
       }
 
       if (mode != OutputType.None)
       {
         _outputTextSet = false;
-        dgvItems.DataSource = null;
+        _result = null;
+        CleanupGrids();
         _outputSet = null;
         _result = result;
         if (mode == OutputType.Table && result.ItemCount > 0)
@@ -1616,190 +1474,7 @@ namespace InnovatorAdmin
       if (action != null)
         this.SoapAction = action;
     }
-    #region Copy Actions
-
-    private void mniTableCopyWithoutHeader_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
-        DataGridViewClipboardCopyMode oldMode = grid.ClipboardCopyMode;
-        grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithoutHeaderText;
-        Clipboard.SetDataObject(grid.GetClipboardContent());
-        grid.ClipboardCopyMode = oldMode;
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniTableCopyWithHeader_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
-        DataGridViewClipboardCopyMode oldMode = grid.ClipboardCopyMode;
-        bool oldHeaders = grid.RowHeadersVisible;
-        grid.RowHeadersVisible = false;
-        grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
-        Clipboard.SetDataObject(grid.GetClipboardContent());
-        grid.ClipboardCopyMode = oldMode;
-        grid.RowHeadersVisible = oldHeaders;
-
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    #endregion
-
     #region Table Handling
-
-    private void mniResetChanges_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        _outputSet.RejectChanges();
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniSave_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
-        this.Validate();
-        var aml = GetTableChangeAml((DataTable)grid.DataSource);
-        if (!string.IsNullOrEmpty(aml))
-        {
-          this.SoapAction = "ApplyAML";
-          var result = Submit(aml, OutputType.None);
-          if (result != null)
-            result.Done(r =>
-            {
-              try
-              {
-                using (var reader = r.GetTextSource().CreateReader())
-                using (var xml = XmlReader.Create(reader))
-                {
-                  while (xml.Read())
-                  {
-                    if (xml.NodeType == XmlNodeType.Element)
-                    {
-                      if (xml.LocalName == "Fault" && xml.Prefix == "SOAP-ENV")
-                        return;
-                      if (xml.LocalName == "Result" || xml.LocalName == "Item")
-                        break;
-                    }
-                  }
-                }
-              }
-              catch (XmlException) { }
-              ((DataTable)grid.DataSource).AcceptChanges();
-            });
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniTableEditsToClipboard_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
-        this.Validate();
-        var aml = GetTableChangeAml((DataTable)grid.DataSource);
-        if (!string.IsNullOrEmpty(aml))
-          Clipboard.SetText(aml);
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniTableEditsToFile_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var dialog = new Microsoft.Win32.SaveFileDialog();
-        if (dialog.ShowDialog() == true)
-        {
-          System.IO.File.WriteAllText(dialog.FileName, GetTableChangeAml((DataTable)tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single().DataSource));
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniTableToFile_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var dialog = new Microsoft.Win32.SaveFileDialog();
-        if (dialog.ShowDialog() == true)
-        {
-          var grid = tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single();
-
-          int columnCount = grid.Columns.Count;
-          string columnNames = "";
-          string outputCsv = "";
-
-          using (System.IO.StreamWriter file =
-                new System.IO.StreamWriter(dialog.FileName))
-          {
-            for (int i = 0; i < columnCount; i++)
-            {
-              columnNames += grid.Columns[i].HeaderText.ToString() + "\t";
-            }
-            outputCsv += columnNames;
-            file.WriteLine(outputCsv);
-            outputCsv = "";
-            for (int i = 1; (i - 1) < grid.Rows.Count; i++)
-            {
-              for (int j = 0; j < columnCount; j++)
-              {
-                outputCsv += grid.Rows[i - 1].Cells[j].Value.ToString() + "\t";
-              }
-              file.WriteLine(outputCsv);
-              outputCsv = "";
-            }
-
-          }
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniTableEditsToQueryEditor_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var window = NewWindow();
-        window.inputEditor.Text = GetTableChangeAml((DataTable)tbcOutputView.SelectedTab.Controls.OfType<DataGridView>().Single().DataSource);
-        window.SoapAction = this.SoapAction;
-        window.Show();
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
 
     private string GetTableChangeAml(DataTable table)
     {
@@ -2019,23 +1694,6 @@ namespace InnovatorAdmin
 
     }
 
-    private void mniColumns_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        using (var dialog = new Dialog.ColumnSelect())
-        {
-          var source = ((ContextMenuStrip)((ToolStripMenuItem)sender).GetCurrentParent()).SourceControl;
-          dialog.DataSource = (DataGridView)source;
-          dialog.ShowDialog(this);
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
     public async Task GetResponse(HttpListenerRequest request, HttpListenerResponse response)
     {
       if (!string.Equals(request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase) || _result == null)
@@ -2076,45 +1734,6 @@ namespace InnovatorAdmin
     private Uri GetReportUri()
     {
       return new Uri("http://localhost:" + Program.PortNumber + "/" + Uid + "/Client/Scripts/report.html");
-    }
-
-    private void conTable_Opening(object sender, System.ComponentModel.CancelEventArgs e)
-    {
-      try
-      {
-        if (_proxy == null)
-          return;
-
-        var grid = (DataGridView)((ContextMenuStrip)sender).SourceControl;
-        var sel = new DataGridViewSelection(grid);
-
-        var dataRows = sel.Rows.Where(r => r.DataBoundItem is DataRowView)
-          .Select(r => ((DataRowView)r.DataBoundItem).Row)
-          .OfType<DataRow>()
-          .Concat(sel.Rows.Where(r => r.IsNewRow)
-            .Select(r => ((DataTable)r.DataGridView.DataSource).NewRow()))
-          .ToArray();
-        var scripts = _proxy.GetHelper().GetScripts(dataRows, sel.ColumnPropertyName);
-
-        conTable.Items.Clear();
-        EditorScript.BuildMenu(conTable.Items, scripts, Execute);
-        if (scripts.Any())
-          conTable.Items.Add(new ToolStripSeparator());
-        conTable.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-          this.mniColumns,
-          new ToolStripSeparator(),
-          this.mniTableCopyActions,
-          new ToolStripSeparator(),
-          this.mniSaveTableToFile,
-          new ToolStripSeparator(),
-          this.mniSaveTableEdits,
-          this.mniScriptEdits,
-          this.mniResetChanges});
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
     }
 
     private void mniRunBatch_Click(object sender, EventArgs e)
