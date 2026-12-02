@@ -12,6 +12,10 @@ namespace InnovatorAdmin
     public AppContext()
     {
       ShutdownMode = ShutdownMode.OnLastWindowClose;
+      Resources.MergedDictionaries.Add(new ResourceDictionary
+      {
+        Source = new Uri("pack://application:,,,/InnovatorAdmin;component/themes/BlueWhite.xaml")
+      });
     }
 
     protected override void OnStartup(StartupEventArgs e)

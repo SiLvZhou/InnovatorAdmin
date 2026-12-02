@@ -178,5 +178,17 @@ namespace InnovatorAdmin.Properties {
                 this["LastEditorSplitOrientation"] = value;
             }
         }
+
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool ReduceWelcomeMotion {
+            get {
+                return ((bool)(this["ReduceWelcomeMotion"]));
+            }
+            set {
+                this["ReduceWelcomeMotion"] = value;
+            }
+        }
     }
 }

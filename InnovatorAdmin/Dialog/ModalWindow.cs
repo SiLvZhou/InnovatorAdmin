@@ -19,7 +19,23 @@ namespace InnovatorAdmin.Dialog
       if (owner != IntPtr.Zero)
         new WindowInteropHelper(dialog).Owner = owner;
 
-      return dialog.ShowDialog();
+      void EnterContent(object sender, EventArgs e)
+      {
+        dialog.ContentRendered -= EnterContent;
+        var body = dialog.Template?.FindName("dialogBody", dialog) as UIElement ?? dialog.Content as UIElement;
+        if (body != null)
+          WorkspaceMotion.Enter(body);
+      }
+
+      dialog.ContentRendered += EnterContent;
+      try
+      {
+        return dialog.ShowDialog();
+      }
+      finally
+      {
+        dialog.ContentRendered -= EnterContent;
+      }
     }
   }
 }
