@@ -9,21 +9,13 @@
     <Authors>erdomke</Authors>
     <Version>23.081.35095</Version>
     <ApplicationIcon>InnovatorAdmin.ico</ApplicationIcon>
-    <!--
-    <PublishSingleFile>true</PublishSingleFile>
-    <PublishTrimmed>true</PublishTrimmed>
-    <PublishReadyToRun>true</PublishReadyToRun>
-    -->
   </PropertyGroup>
 
   <ItemGroup>
     <None Remove="Editor\xslt.xsd" />
     <None Remove="resources\Aml.xshd" />
-    <None Remove="resources\FilePath.xshd" />
-    <None Remove="resources\fontawesome-webfont.ttf" />
     <None Remove="resources\Regex.xshd" />
     <None Remove="resources\RegexReplace.xshd" />
-    <None Remove="resources\Sql.xshd" />
     <None Remove="resources\StringLiteral.xshd" />
   </ItemGroup>
 
@@ -31,11 +23,8 @@
     <Resource Include="resources\icons\logo-black-opaque.png" />
     <EmbeddedResource Include="Editor\xslt.xsd" />
     <EmbeddedResource Include="resources\Aml.xshd" />
-    <EmbeddedResource Include="resources\FilePath.xshd" />
-    <EmbeddedResource Include="resources\fontawesome-webfont.ttf" />
     <EmbeddedResource Include="resources\Regex.xshd" />
     <EmbeddedResource Include="resources\RegexReplace.xshd" />
-    <EmbeddedResource Include="resources\Sql.xshd" />
     <EmbeddedResource Include="resources\StringLiteral.xshd" />
   </ItemGroup>
 

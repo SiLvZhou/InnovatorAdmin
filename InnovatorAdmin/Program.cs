@@ -124,13 +124,5 @@ namespace InnovatorAdmin
       return ConnectionManager.Current.Library.Connections.FirstOrDefault(c =>
         string.Equals(c.ConnectionName, name, StringComparison.OrdinalIgnoreCase));
     }
-
-    public static string AssemblyPath
-    {
-      get
-      {
-        return Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory);
-      }
-    }
   }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Text;
 
 namespace InnovatorAdmin.ColorTheory
 {
@@ -501,7 +500,7 @@ namespace InnovatorAdmin.ColorTheory
 		/// <param name="blue">Blue value, must be in [0,255].</param>
 		public static HSL RGBtoHSL(int red, int green, int blue)
 		{
-			double h=0, s=0, l=0;
+			double h=0, s=0;
 
 			// normalizes red-green-blue values
 			double nRed = (double)red/255.0;
@@ -534,7 +533,7 @@ namespace InnovatorAdmin.ColorTheory
 			}
 
 			// luminance
-			l = (max+min)/2.0;
+			double l = (max+min)/2.0;
 
 			// saturation
 			if(l == 0 || max == min)

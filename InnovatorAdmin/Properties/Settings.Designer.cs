@@ -49,18 +49,6 @@ namespace InnovatorAdmin.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0, 0")]
-        public global::System.Drawing.Point FindReplace_Location {
-            get {
-                return ((global::System.Drawing.Point)(this["FindReplace_Location"]));
-            }
-            set {
-                this["FindReplace_Location"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string FindReplace_LastMode {
             get {
@@ -140,18 +128,6 @@ namespace InnovatorAdmin.Properties {
             }
             set {
                 this["ThreadCount"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("1")]
-        public float LastDpiScale {
-            get {
-                return ((float)(this["LastDpiScale"]));
-            }
-            set {
-                this["LastDpiScale"] = value;
             }
         }
         

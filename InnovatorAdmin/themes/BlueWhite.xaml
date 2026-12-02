@@ -28,7 +28,6 @@
     <GradientStop Color="#BACFF0" Offset="0.55" />
     <GradientStop Color="#CCC0F0" Offset="1" />
   </LinearGradientBrush>
-  <SolidColorBrush x:Key="WorkspaceHeaderDivider" Color="#BACFF0" />
   <SolidColorBrush x:Key="WorkspaceHeaderText" Color="#4A6383" />
   <SolidColorBrush x:Key="WorkspaceConnectionReady" Color="#238157" />
   <SolidColorBrush x:Key="WorkspaceConnectionPending" Color="#AA641A" />

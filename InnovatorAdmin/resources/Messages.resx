@@ -117,20 +117,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="DatabaseUnavailable" xml:space="preserve">
-    <value>所选数据库不可用。</value>
-  </data>
-  <data name="InvalidCredentials" xml:space="preserve">
-    <value>用户名或密码不正确。</value>
-  </data>
   <data name="ItemTypeSelect" xml:space="preserve">
     <value>请选择要搜索的项类型。</value>
-  </data>
-  <data name="LoginFailed" xml:space="preserve">
-    <value>登录失败：{0}</value>
-  </data>
-  <data name="LoginSuccess" xml:space="preserve">
-    <value>登录成功。</value>
   </data>
   <data name="NoConnectionSelected" xml:space="preserve">
     <value>请先选择连接再继续。</value>
@@ -140,8 +128,5 @@
   </data>
   <data name="SelectItemsExport" xml:space="preserve">
     <value>请选择一个或多个要导出的项。</value>
-  </data>
-  <data name="UrlNotSpecified" xml:space="preserve">
-    <value>请输入 URL。</value>
   </data>
 </root>

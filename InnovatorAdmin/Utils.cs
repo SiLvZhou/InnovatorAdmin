@@ -186,14 +186,6 @@ namespace InnovatorAdmin
         ShowError();
     }
 
-    //public static IEnumerable<Item> AsEnum(this Item item)
-    //{
-    //  for (var i = 0; i < item.getItemCount(); i++)
-    //  {
-    //    yield return item.getItemByIndex(i);
-    //  }
-    //}
-
     public static string FormatXml(XmlNode node)
     {
       var settings = new XmlWriterSettings

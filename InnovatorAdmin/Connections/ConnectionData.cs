@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
 using System.Text;
 using System.Xml.Serialization;
-using InnovatorAdmin;
 using System.Security.Cryptography;
-using Innovator.Client;
 using System.Drawing;
 
 namespace InnovatorAdmin.Connections
@@ -114,7 +111,7 @@ namespace InnovatorAdmin.Connections
           case "Password":
             var encrypted = reader.ReadElementString(reader.LocalName);
             string password;
-            var success = TryDecryptWindows(encrypted, out password)
+            _ = TryDecryptWindows(encrypted, out password)
               || TryDecryptStatic(encrypted, out password);
             this.Password = password;
             break;

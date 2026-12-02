@@ -61,47 +61,11 @@ namespace InnovatorAdmin.resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The selected database is not available..
-        /// </summary>
-        internal static string DatabaseUnavailable {
-            get {
-                return ResourceManager.GetString("DatabaseUnavailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Invalid user name or password..
-        /// </summary>
-        internal static string InvalidCredentials {
-            get {
-                return ResourceManager.GetString("InvalidCredentials", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Please select an item type to seach..
         /// </summary>
         internal static string ItemTypeSelect {
             get {
                 return ResourceManager.GetString("ItemTypeSelect", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Login failed: {0}.
-        /// </summary>
-        internal static string LoginFailed {
-            get {
-                return ResourceManager.GetString("LoginFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Login successful..
-        /// </summary>
-        internal static string LoginSuccess {
-            get {
-                return ResourceManager.GetString("LoginSuccess", resourceCulture);
             }
         }
         
@@ -132,13 +96,5 @@ namespace InnovatorAdmin.resources {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to A URL was not specified.  Please enter one..
-        /// </summary>
-        internal static string UrlNotSpecified {
-            get {
-                return ResourceManager.GetString("UrlNotSpecified", resourceCulture);
-            }
-        }
     }
 }

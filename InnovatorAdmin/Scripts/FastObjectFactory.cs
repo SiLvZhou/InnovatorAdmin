@@ -1,11 +1,6 @@
-﻿using Microsoft.VisualBasic;
-using System;
-using System.Collections;
+﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Diagnostics;
 using System.Reflection.Emit;
-using System.Reflection;
 
 namespace InnovatorAdmin.Scripts
 {
@@ -21,14 +16,13 @@ namespace InnovatorAdmin.Scripts
 
     public static T CreateObject<T>(Type concreteType)
     {
-      Func<T> func = null;
-      Delegate del = null;
+      Func<T> func;
       var abstractType = typeof(T);
 
       if (!concreteType.Equals(abstractType) && !abstractType.IsAssignableFrom(concreteType))
         throw new ArgumentException("Type mismatch");
 
-      if (_creatorCache.TryGetValue(concreteType.AssemblyQualifiedName, out del))
+      if (_creatorCache.TryGetValue(concreteType.AssemblyQualifiedName, out var del))
       {
         func = (Func<T>)del;
       }
@@ -50,12 +44,11 @@ namespace InnovatorAdmin.Scripts
 
     public static T CreateObject<T, S>(S arg) where T : class
     {
-      Func<S, T> func = null;
-      Delegate del = null;
+      Func<S, T> func;
       var type = typeof(T);
       var argTypes = new System.Type[] { typeof(S) };
 
-      if (_creatorCache.TryGetValue(type.AssemblyQualifiedName + argTypes[0].AssemblyQualifiedName, out del))
+      if (_creatorCache.TryGetValue(type.AssemblyQualifiedName + argTypes[0].AssemblyQualifiedName, out var del))
       {
         func = (Func<S, T>)del;
       }
