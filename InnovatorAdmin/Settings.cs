@@ -21,7 +21,9 @@ namespace InnovatorAdmin
     [DisplayName("合并工具"), ParamControl(typeof(Editor.FilePathControl), "Base|Local|Remote|Merge")]
     public string MergeToolCommand { get; set; }
 
-    public string PromptMergeTool()
+    public string PromptMergeTool() => PromptMergeTool(IntPtr.Zero);
+
+    internal string PromptMergeTool(IntPtr owner)
     {
       while (string.IsNullOrEmpty(this.MergeToolCommand)
         || this.MergeToolCommand.IndexOf("$(base)", StringComparison.OrdinalIgnoreCase) < 0
@@ -34,9 +36,10 @@ namespace InnovatorAdmin
           dialog.Filter.Add(s => s.MergeToolCommand);
           dialog.DataSource = this;
           dialog.Message = string.IsNullOrWhiteSpace(this.MergeToolCommand)
-            ? "Please specify a merge command. Use the macros '$(base)', '$(local)', '$(remote)' and '$(merge)' to specify where these paths should be placed."
-            : "The macros '$(base)', '$(local)', '$(remote)' and/or '$(merge)' are missing from the merge command; please add them";
-          if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+            ? "请输入合并工具命令，并用 $(base)、$(local)、$(remote) 和 $(merge) 指定文件路径。"
+            : "请在合并工具命令中补齐 $(base)、$(local)、$(remote) 和 $(merge)。";
+          if ((owner == IntPtr.Zero ? dialog.ShowDialog() : dialog.ShowDialog(new Dialog.FileDialogControlBase.WindowWrapper(owner)))
+            != System.Windows.Forms.DialogResult.OK)
             return null;
           this.Save();
           //Properties.Settings.Default.MergeToolCommand = this.MergeToolCommand;
@@ -52,8 +55,14 @@ namespace InnovatorAdmin
       return PerformDiff(baseName, s => WriteTextSource(s, baseSource)
         , compareName, s => WriteTextSource(s, compareSource));
     }
-    public async Task PerformDiff(string baseName, Func<Stream, Task> baseWriter
+    public Task PerformDiff(string baseName, Func<Stream, Task> baseWriter
       , string compareName, Func<Stream, Task> compareWriter)
+    {
+      return PerformDiff(baseName, baseWriter, compareName, compareWriter, IntPtr.Zero);
+    }
+
+    internal async Task PerformDiff(string baseName, Func<Stream, Task> baseWriter
+      , string compareName, Func<Stream, Task> compareWriter, IntPtr owner)
     {
       while (string.IsNullOrEmpty(this.DiffToolCommand)
         || this.DiffToolCommand.IndexOf("$(base)", StringComparison.OrdinalIgnoreCase) < 0
@@ -64,9 +73,10 @@ namespace InnovatorAdmin
           dialog.Filter.Add(s => s.DiffToolCommand);
           dialog.DataSource = this;
           dialog.Message = string.IsNullOrWhiteSpace(this.DiffToolCommand)
-            ? "Please specify a diff command. Use the macros '$(base)' and '$(compare)' to specify where these paths should be placed."
-            : "The macros '$(base)' and/or '$(compare)' are missing from the diff command; please add them";
-          if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+            ? "请输入比较工具命令，并用 $(base) 和 $(compare) 指定文件路径。"
+            : "请在比较工具命令中补齐 $(base) 和 $(compare)。";
+          if ((owner == IntPtr.Zero ? dialog.ShowDialog() : dialog.ShowDialog(new Dialog.FileDialogControlBase.WindowWrapper(owner)))
+            != System.Windows.Forms.DialogResult.OK)
             return;
           this.Save();
         }
@@ -78,8 +88,23 @@ namespace InnovatorAdmin
       var cmd = GetFilePathAndArguments(this.DiffToolCommand
         .Replace("$(base)", "\"" + (await basePath) + "\"", StringComparison.OrdinalIgnoreCase)
         .Replace("$(compare)", "\"" + (await comparePath) + "\"", StringComparison.OrdinalIgnoreCase));
-      Process.Start(cmd.Item1, cmd.Item2);
+      using var process = Process.Start(cmd.Item1, cmd.Item2);
     }
+
+    internal void RunMergeTool(string command, MergeFilePaths paths)
+    {
+      var expanded = command
+        .Replace("$(base)", QuotePath(paths.Base), StringComparison.OrdinalIgnoreCase)
+        .Replace("$(local)", QuotePath(paths.Local), StringComparison.OrdinalIgnoreCase)
+        .Replace("$(remote)", QuotePath(paths.Remote), StringComparison.OrdinalIgnoreCase)
+        .Replace("$(merge)", QuotePath(paths.Merged), StringComparison.OrdinalIgnoreCase);
+      var arguments = GetFilePathAndArguments(expanded);
+      using var process = Process.Start(arguments.Item1, arguments.Item2)
+        ?? throw new InvalidOperationException("无法启动合并工具。");
+      process.WaitForExit();
+    }
+
+    private static string QuotePath(string path) => "\"" + path + "\"";
 
     private Tuple<string, string> GetFilePathAndArguments(string path)
     {
@@ -107,7 +132,8 @@ namespace InnovatorAdmin
 
     private async Task<string> WriteTempFile(string name, Func<Stream, Task> writer)
     {
-      var path = Path.Combine(Path.GetTempPath(), SnippetManager.CleanFileName(name) + ".txt");
+      var path = Path.Combine(Path.GetTempPath(),
+        SnippetManager.CleanFileName(name) + "-" + Path.GetFileNameWithoutExtension(Path.GetRandomFileName()) + ".txt");
       using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write))
       {
         await writer.Invoke(stream);

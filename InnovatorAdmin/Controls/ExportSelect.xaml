@@ -1,0 +1,81 @@
+<UserControl x:Class="InnovatorAdmin.Controls.ExportSelect"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="IsReadOnly" Value="True" />
+      <Setter Property="AutoGenerateColumns" Value="False" />
+      <Setter Property="CanUserAddRows" Value="False" />
+      <Setter Property="SelectionMode" Value="Extended" />
+      <Setter Property="SelectionUnit" Value="FullRow" />
+      <Setter Property="HeadersVisibility" Value="Column" />
+    </Style>
+  </UserControl.Resources>
+  <Grid Margin="12">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <WrapPanel Grid.ColumnSpan="3">
+      <Button Content="搜索数据库…" Click="FindType_Click" />
+      <Button Content="数据库包定义…" Click="DatabasePackage_Click" />
+      <Button Content="打开 Innovator 包…" Click="PackageFile_Click" />
+      <Button Content="最近修改…" Click="RecentlyModified_Click" />
+      <Button Content="高级搜索…" Click="AdvancedSearch_Click" />
+    </WrapPanel>
+    <TextBlock Grid.Row="1" Text="可选项" Margin="0,4,0,6" />
+    <TextBlock Grid.Row="1" Grid.Column="2" Text="已选待导出项" Margin="0,4,0,6" />
+    <DockPanel Grid.Row="2">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <Button DockPanel.Dock="Right" Content="查找" Margin="6,0,0,0" Click="Find_Click" />
+        <TextBox x:Name="findText" Padding="5,3" AutomationProperties.Name="查找可选项"
+                 TextChanged="Find_TextChanged" PreviewKeyDown="Find_PreviewKeyDown"/>
+      </DockPanel>
+      <TextBlock x:Name="searchNotice" DockPanel.Dock="Top" TextWrapping="Wrap"
+                 Margin="0,0,0,6" Visibility="Collapsed" />
+      <DataGrid x:Name="availableGrid" AutomationProperties.Name="可选项"
+                MouseDoubleClick="Available_DoubleClick" PreviewKeyDown="Available_PreviewKeyDown"
+                PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+                ContextMenuOpening="Grid_ContextMenuOpening">
+        <DataGrid.ContextMenu><ContextMenu /></DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="类型" Binding="{Binding Type}" Width="*" />
+          <DataGridTextColumn Header="名称" Binding="{Binding KeyedName}" Width="2*" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+    <StackPanel Grid.Row="2" Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+      <Button x:Name="addItems" Content="添加 →" Margin="0,0,0,6" Click="Add_Click" />
+      <Button x:Name="addAllItems" Content="全部添加 →" Margin="0,0,0,6" Click="AddAll_Click" />
+      <Button x:Name="removeItems" Content="← 移除" Margin="0,0,0,6" Click="Remove_Click" />
+      <Button x:Name="removeAllItems" Content="← 全部移除" Margin="0" Click="RemoveAll_Click" />
+    </StackPanel>
+    <DockPanel Grid.Row="2" Grid.Column="2">
+      <WrapPanel DockPanel.Dock="Top">
+        <Button x:Name="advancedButton" Content="导出设置 ▾" Click="Options_Click" />
+        <CheckBox x:Name="checkDependencies" Content="检查依赖项" IsChecked="True"
+                  Visibility="Collapsed" Margin="4,0,0,6" VerticalAlignment="Center" />
+      </WrapPanel>
+      <DataGrid x:Name="selectedGrid" AutomationProperties.Name="已选待导出项"
+                MouseDoubleClick="Selected_DoubleClick" PreviewKeyDown="Selected_PreviewKeyDown"
+                PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+                ContextMenuOpening="Grid_ContextMenuOpening">
+        <DataGrid.ContextMenu><ContextMenu /></DataGrid.ContextMenu>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="类型" Binding="{Binding Type}" Width="*" />
+          <DataGridTextColumn Header="名称" Binding="{Binding KeyedName}" Width="2*" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </DockPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,32 @@
+<UserControl x:Class="InnovatorAdmin.Controls.ExportResolve"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel Margin="12">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button x:Name="actionsButton" DockPanel.Dock="Right" Content="操作 ▾" MinWidth="76"
+              Padding="9,4" Margin="8,0,0,0" Click="Actions_Click" />
+      <Label Content="筛选" Target="{Binding ElementName=filterText}" Padding="0,0,8,0" VerticalAlignment="Center" />
+      <TextBox x:Name="filterText" Padding="5,3" TextChanged="Filter_TextChanged" />
+    </DockPanel>
+    <DataGrid x:Name="resolveGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+              SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column"
+              AutomationProperties.Name="导出依赖项" PreviewMouseRightButtonDown="Grid_PreviewMouseRightButtonDown"
+              ContextMenuOpening="Grid_ContextMenuOpening">
+      <DataGrid.ContextMenu><ContextMenu /></DataGrid.ContextMenu>
+      <DataGrid.RowStyle>
+        <Style TargetType="DataGridRow">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding NeedsReview}" Value="True">
+              <Setter Property="Background" Value="LightYellow" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </DataGrid.RowStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="2*" />
+        <DataGridTextColumn Header="来源" Binding="{Binding Origin}" Width="*" />
+        <DataGridTextColumn Header="类型" Binding="{Binding TypeName}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

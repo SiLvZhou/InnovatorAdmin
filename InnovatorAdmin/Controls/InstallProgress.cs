@@ -1,153 +1,171 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
+﻿using Innovator.Client;
+using InnovatorAdmin.Connections;
+using System;
 using System.Linq;
-using System.Threading;
-using System.Windows.Forms;
-using System.Xml;
+using System.Threading.Tasks;
+using System.Windows.Controls;
 
 namespace InnovatorAdmin.Controls
 {
-  public partial class InstallProgress : UserControl, IWizardStep, IProgessStep
+  public class InstallProgress : UserControl, IWizardStep, IProgessStep
   {
-    private IWizard _wizard;
-    private System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer();
-    private Exception _ex;
-    private List<Connections.ConnectionData> _connections;
-    private System.Windows.Forms.Timer _clock = new System.Windows.Forms.Timer();
-    private DateTime _start = DateTime.UtcNow;
+    private readonly ProgressView _view = new ProgressView();
+    private readonly Func<ConnectionData, IAsyncConnection> _login;
+    private bool _started;
+    private volatile bool _disposed;
 
-    public InstallProgress()
+    public InstallProgress() : this(connection => connection.ArasLogin())
     {
-      InitializeComponent();
-
-      _timer.Interval = 50;
-      _timer.Tick += _timer_Tick;
-
-      _clock.Interval = 250;
-      _clock.Tick += _clock_Tick;
-      _clock.Enabled = true;
-
-      GlobalProgress.Instance.Start();
     }
 
-    void _clock_Tick(object sender, EventArgs e)
+    internal InstallProgress(Func<ConnectionData, IAsyncConnection> login)
     {
-      lblTime.Text = (DateTime.UtcNow - _start).ToString(@"hh\:mm\:ss");
-    }
-
-    void _timer_Tick(object sender, EventArgs e)
-    {
-      try
-      {
-        GlobalProgress.Instance.Stop();
-        if (_ex == null)
-        {
-          _connections.RemoveAt(0);
-          if (!StartInstall(false)) _wizard.GoToStep(new InstallComplete());
-        }
-        else
-        {
-          Utils.HandleError(_ex);
-        }
-        _timer.Enabled = false;
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    protected override void OnLoad(EventArgs e)
-    {
-      base.OnLoad(e);
+      _login = login;
+      Content = _view;
     }
 
     public void Configure(IWizard wizard)
     {
-      _wizard = wizard;
-      _wizard.NextEnabled = false;
-      Link();
+      wizard.NextEnabled = false;
+      if (_started || _disposed)
+        return;
 
-      _connections = _wizard.ConnectionInfo.ToList();
-      StartInstall(true);
+      _started = true;
+      Dispatcher.InvokeAsync(() => { _ = RunAsync(wizard); });
     }
 
-    private bool StartInstall(bool isLoggedIn)
+    private async Task RunAsync(IWizard wizard)
     {
-      if (_connections.Any())
+      if (_disposed)
+        return;
+
+      _view.Start("正在准备安装…");
+      try
       {
-        if (!isLoggedIn)
+        var targets = wizard.ConnectionInfo.ToArray();
+        if (targets.Length == 0)
+          throw new InvalidOperationException("请至少选择一个安装目标。");
+
+        var script = wizard.InstallScript;
+        var connection = wizard.Connection;
+        var processor = wizard.InstallProcessor;
+        for (var index = 0; index < targets.Length && !_disposed; index++)
         {
-          var conn = _connections.First().ArasLogin();
-          UnLink();
-          _wizard.Connection = conn;
-          Link();
+          var target = targets[index];
+          var label = $"{target.ConnectionName}（{index + 1}/{targets.Length}）";
+          Dispatcher.Invoke(() =>
+          {
+            if (!_disposed)
+              _view.Report(0, $"正在准备安装到 {label}…");
+          });
+
+          if (index > 0)
+          {
+            connection = await Task.Run(() => _login(target)).ConfigureAwait(false);
+            processor = Dispatcher.Invoke(() =>
+            {
+              if (_disposed)
+                return null;
+
+              wizard.Connection = connection;
+              return wizard.InstallProcessor;
+            });
+            if (processor == null)
+              return;
+          }
+
+          var outcome = await Task.Run(() => InstallTargetAsync(processor, connection, script, label)).ConfigureAwait(false);
+          if (outcome.Aborted)
+          {
+            Dispatcher.Invoke(() =>
+            {
+              if (!_disposed)
+                _view.Stop($"已中止安装到 {label}。");
+            });
+            return;
+          }
+
+          if (outcome.Error != null)
+            throw new InvalidOperationException($"安装到 {label} 失败。", outcome.Error);
         }
 
-        _ex = null;
-        var thread = new Thread(o =>
+        Dispatcher.Invoke(() =>
         {
-          _wizard.InstallProcessor.Initialize(_wizard.InstallScript)
-            .ContinueWith(t => _wizard.InstallProcessor.Install());
+          if (_disposed)
+            return;
+
+          _view.Report(100, "安装完成。");
+          _view.Stop();
+          wizard.GoToStep(new InstallComplete());
         });
-        thread.Start();
-        return true;
       }
-      return false;
+      catch (Exception ex)
+      {
+        Dispatcher.Invoke(() =>
+        {
+          if (_disposed)
+            return;
+
+          _view.Stop($"安装失败。{ex.Message}", failed: true);
+          Utils.HandleError(ex);
+        });
+      }
     }
 
-    private void Link()
+    private async Task<(Exception Error, bool Aborted)> InstallTargetAsync(
+      InstallProcessor processor, IAsyncConnection connection, InstallScript script, string label)
     {
-      var xmlPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Innovator Admin", "InstallLog_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss") + ".xml");
-      Directory.CreateDirectory(Path.GetDirectoryName(xmlPath));
-      _wizard.InstallProcessor.ActionComplete += InstallProcessor_ActionComplete;
-      _wizard.InstallProcessor.ErrorRaised += InstallProcessor_ErrorRaised;
-      _wizard.InstallProcessor.ProgressChanged += InstallProcessor_ProgressChanged;
+      Exception error = null;
+      var aborted = false;
+
+      void Complete(object sender, ActionCompleteEventArgs e) => error = e.Exception;
+      void Report(object sender, ProgressChangedEventArgs e) => Dispatcher.Invoke(() =>
+      {
+        if (!_disposed)
+          _view.Report(e.Progress, e.Message == null ? null : $"{label}　{e.Message}");
+      });
+      void Recover(object sender, RecoverableErrorEventArgs e) => Dispatcher.Invoke(() =>
+      {
+        if (_disposed)
+        {
+          e.RecoveryOption = RecoveryOption.Abort;
+        }
+        else
+        {
+          GlobalProgress.Instance.Error();
+          ErrorWindow.HandleEvent(e, connection, Dialog.ModalWindow.OwnerHandle(this));
+          GlobalProgress.Instance.Start();
+        }
+        aborted = e.RecoveryOption == RecoveryOption.Abort;
+      });
+
+      processor.ActionComplete += Complete;
+      processor.ProgressChanged += Report;
+      processor.ErrorRaised += Recover;
+      try
+      {
+        await processor.Initialize(script).ConfigureAwait(false);
+        if (!_disposed)
+          processor.Install();
+        return (error, aborted);
+      }
+      finally
+      {
+        processor.ActionComplete -= Complete;
+        processor.ProgressChanged -= Report;
+        processor.ErrorRaised -= Recover;
+      }
     }
 
-    private void UnLink()
+    public void GoNext() => throw new NotSupportedException("无法手动进入下一步。");
+
+    public void Dispose()
     {
-      if (this.IsDisposed)
+      if (_disposed)
         return;
-      _wizard.InstallProcessor.ActionComplete -= InstallProcessor_ActionComplete;
-      _wizard.InstallProcessor.ErrorRaised -= InstallProcessor_ErrorRaised;
-      _wizard.InstallProcessor.ProgressChanged -= InstallProcessor_ProgressChanged;
-    }
 
-    void InstallProcessor_ActionComplete(object sender, ActionCompleteEventArgs e)
-    {
-      this.UiThreadInvoke(() =>
-      {
-        _timer.Enabled = true;
-        if (e.Exception != null)
-          Utils.HandleError(e.Exception);
-      });
-    }
-
-    void InstallProcessor_ErrorRaised(object sender, RecoverableErrorEventArgs e)
-    {
-      this.UiThreadInvoke(() =>
-      {
-        GlobalProgress.Instance.Error();
-        ErrorWindow.HandleEvent(e, _wizard.Connection);
-        GlobalProgress.Instance.Start();
-      });
-    }
-
-    void InstallProcessor_ProgressChanged(object sender, ProgressChangedEventArgs e)
-    {
-      this.UiThreadInvoke(() =>
-      {
-        progBar.Value = e.Progress;
-        lblMessage.Text = _wizard.Connection.Database + ": " + (e.Message ?? lblMessage.Text);
-        GlobalProgress.Instance.Value(e.Progress);
-      });
-    }
-
-    public void GoNext()
-    {
-      throw new NotSupportedException("无法手动进入下一步。");
+      _disposed = true;
+      _view.Stop();
     }
   }
 }

@@ -556,6 +556,11 @@ namespace InnovatorAdmin
     }
     public static IEnumerable<ItemReference> GetItems(Action<EditorWindow> setConn)
     {
+      return GetItems(setConn, null);
+    }
+
+    internal static IEnumerable<ItemReference> GetItems(Action<EditorWindow> setConn, IWin32Window owner)
+    {
       using (var dialog = new EditorWindow())
       {
         dialog._selectResultItems = true;
@@ -563,7 +568,7 @@ namespace InnovatorAdmin
         dialog.tbcOutputView.SelectedTab = dialog.pgTableOutput;
         dialog.PreferredMode = OutputType.Table;
         setConn(dialog);
-        if (dialog.ShowDialog() == DialogResult.OK
+        if ((owner == null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == DialogResult.OK
           && GetResultGrid(dialog.tbcOutputView.SelectedTab) is ResultGrid grid)
         {
           return grid.SelectedResultRows()
@@ -1939,12 +1944,21 @@ namespace InnovatorAdmin
           dialog.DataSource = settings;
           if (dialog.ShowDialog() == DialogResult.OK)
           {
-            var mergeOp = new GitRepo(settings.RepoPath).GetMerge(settings.LocalBranch, settings.RemoteBranch);
-            var main = new Main();
-            var step = new MergeInterface();
-            step.ContinueLastMerge = settings.ContinueLast;
-            main.GoToStep(step.Initialize(mergeOp));
-            main.Show();
+            var repo = new GitRepo(settings.RepoPath);
+            try
+            {
+              var mergeOp = repo.GetMerge(settings.LocalBranch, settings.RemoteBranch);
+              var main = new Main();
+              var step = new MergeInterface { ContinueLastMerge = settings.ContinueLast };
+              main.GoToStep(step.Initialize(mergeOp));
+              main.FormClosed += (_, _) => repo.Dispose();
+              main.Show();
+            }
+            catch
+            {
+              repo.Dispose();
+              throw;
+            }
           }
         }
       }
@@ -1977,16 +1991,16 @@ namespace InnovatorAdmin
           dialog.DataSource = settings;
           if (dialog.ShowDialog() == DialogResult.OK)
           {
-            var repo = new GitRepo(settings.RepoPath);
+            using var repo = new GitRepo(settings.RepoPath);
             var initDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.InitCommit });
             var destDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.DestCommit });
 
             var manifestPath = Path.Combine(settings.SaveDirectory, "MergeScript.innpkg");
             var pkg = new DirectoryPackage(manifestPath);
-            ProgressDialog.Display(this, d =>
+            ProgressDialog.Display(Handle, "生成补丁", "正在比较版本…", d =>
             {
               var processor = new DiffProcessor();
-              processor.ProgressChanged += (s, ev) => d.SetProgress(ev.Progress);
+              processor.ProgressChanged += (s, ev) => d.SetProgress(ev.Progress, ev.Message);
               var script = processor.Diff(initDir, destDir);
               pkg.Write(script);
             });

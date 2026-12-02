@@ -500,7 +500,7 @@ namespace InnovatorAdmin.Editor
         wizard.InstallScript.ExportUri = new Uri(wizard.ConnectionInfo.First().Url);
         wizard.InstallScript.ExportDb = wizard.ConnectionInfo.First().Database;
         wizard.InstallScript.Lines = Enumerable.Empty<InstallItem>();
-        e.Export(wizard.InstallScript, selectedRefs, true);
+        return e.Export(wizard.InstallScript, selectedRefs, true);
       };
       prog.GoNextAction = () => wizard.GoToStep(new Controls.ExportResolve());
       main.Show();
