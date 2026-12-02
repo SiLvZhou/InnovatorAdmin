@@ -52,8 +52,6 @@ namespace InnovatorAdmin.Cmd
       {
         var logger = loggerFactory.CreateLogger("InnovatorAdmin.Cmd");
 
-
-        //var parser = new Parser(with => with.IgnoreUnknownArguments = false);
         var commands = new[]
         {
           typeof(ExportCommand),
@@ -89,7 +87,7 @@ namespace InnovatorAdmin.Cmd
 
     private static Task<int> TryParseArasFormat(NotParsed<object> result, string[] args, ILogger logger)
     {
-      var opts = default(SharedOptions);
+      SharedOptions opts;
       if (result.TypeInfo.Choices.Any())
       {
         opts = new ExportCommand();
