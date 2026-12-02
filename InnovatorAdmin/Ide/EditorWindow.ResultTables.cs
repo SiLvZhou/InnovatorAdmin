@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Forms.Integration;
 using System.Windows.Input;
 using System.Xml;
 
@@ -16,19 +15,19 @@ namespace InnovatorAdmin
   {
     private bool CanEditResultTable(DataTable table)
     {
-      return !Modal && !_selectResultItems && table.Columns.Contains("id") && table.Columns.Contains(Extensions.AmlTable_TypeName);
+      return !_isModal && !_selectResultItems && table.Columns.Contains("id") && table.Columns.Contains(Extensions.AmlTable_TypeName);
     }
 
-    private static ResultGrid GetResultGrid(System.Windows.Forms.TabPage page)
+    private static ResultGrid GetResultGrid(TabItem page)
     {
-      return page?.Controls.OfType<ElementHost>().Select(host => host.Child).OfType<ResultGrid>().FirstOrDefault();
+      return page?.Content as ResultGrid;
     }
 
-    private void ShowResultTable(System.Windows.Forms.TabPage page, DataTable table)
+    private void ShowResultTable(TabItem page, DataTable table)
     {
-      page.Text = table.TableName;
+      page.Header = new TextBlock { Text = table.TableName };
       var metadata = _proxy is Editor.ArasEditorProxy arasProxy ? ArasMetadataProvider.Cached(arasProxy.Connection) : null;
-      var grid = new ResultGrid(table, metadata, Modal || _selectResultItems, CanEditResultTable(table));
+      var grid = new ResultGrid(table, metadata, _isModal || _selectResultItems, CanEditResultTable(table));
       grid.ContextMenu = new ContextMenu();
       grid.ContextMenuOpening += (_, e) =>
       {
@@ -37,15 +36,33 @@ namespace InnovatorAdmin
       };
       grid.MouseDoubleClick += (_, e) =>
       {
-        if (Modal && e.ChangedButton == MouseButton.Left && grid.IsResultRow(e.OriginalSource as DependencyObject))
+        if (_isModal && e.ChangedButton == MouseButton.Left
+          && grid.IsResultRow(e.OriginalSource as DependencyObject)
+          && (!_selectResultItems || SelectableResultRows(grid).Any()))
         {
-          DialogResult = System.Windows.Forms.DialogResult.OK;
-          Close();
+          DialogResult = true;
+          e.Handled = true;
         }
       };
-      var host = new ElementHost { Dock = System.Windows.Forms.DockStyle.Fill, Child = grid };
-      page.Controls.Add(host);
-      host.BringToFront();
+      if (_selectResultItems)
+        grid.SelectionChanged += (_, _) => UpdateSelectionConfirmation();
+      page.Content = grid;
+      UpdateSelectionConfirmation();
+    }
+
+    private static IEnumerable<DataRow> SelectableResultRows(ResultGrid grid)
+    {
+      if (grid == null || !grid.Table.Columns.Contains(Extensions.AmlTable_TypeName)
+        || !grid.Table.Columns.Contains("id"))
+        return Enumerable.Empty<DataRow>();
+      return grid.SelectedResultRows()
+        .Where(row => row[Extensions.AmlTable_TypeName] is string && row["id"] is string);
+    }
+
+    private void UpdateSelectionConfirmation()
+    {
+      if (_selectResultItems)
+        btnOk.IsEnabled = SelectableResultRows(GetResultGrid(tbcOutputView.SelectedItem as TabItem)).Any();
     }
 
     private void BuildResultMenu(ResultGrid grid, bool includeScripts)
@@ -78,7 +95,7 @@ namespace InnovatorAdmin
         if (!grid.CommitPendingEdits())
           return;
         var dialog = new Microsoft.Win32.SaveFileDialog { Title = "保存表格" };
-        if (dialog.ShowDialog() == true)
+        if (dialog.ShowDialog(this) == true)
         {
           using var writer = new StreamWriter(dialog.FileName);
           grid.WriteTsv(writer);
@@ -111,7 +128,7 @@ namespace InnovatorAdmin
         if (!grid.CommitPendingEdits())
           return;
         var dialog = new Microsoft.Win32.SaveFileDialog { Title = "保存表格编辑" };
-        if (dialog.ShowDialog() == true)
+        if (dialog.ShowDialog(this) == true)
           File.WriteAllText(dialog.FileName, GetTableChangeAml(grid.Table));
       }));
       export.Items.Add(ResultMenuItem("查询编辑器", () =>
@@ -135,7 +152,7 @@ namespace InnovatorAdmin
       if (_finishResultSave != null || _outputSet == null)
         return;
 
-      foreach (var page in tbcOutputView.TabPages.Cast<System.Windows.Forms.TabPage>())
+      foreach (var page in tbcOutputView.Items.Cast<TabItem>())
         GetResultGrid(page)?.CancelPendingEdits();
 
       _outputSet.RejectChanges();

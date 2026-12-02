@@ -8,7 +8,6 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -97,27 +96,6 @@ namespace InnovatorAdmin
         cnt = await reader.ReadAsync(buffer, 0, buffer.Length);
       }
     }
-    public static Control FindFocusedControl(this IContainerControl container)
-    {
-      Control control = null;
-      while (container != null)
-      {
-        control = container.ActiveControl;
-        container = control as IContainerControl;
-      }
-      return control;
-    }
-
-    public static IEnumerable<Control> ParentsAndSelf(this Control control)
-    {
-      var parent = control;
-      while (parent != null)
-      {
-        yield return parent;
-        parent = parent.Parent;
-      }
-    }
-
     public static string IndentXml(string xml)
     {
       string result;
@@ -216,18 +194,6 @@ namespace InnovatorAdmin
     //  }
     //}
 
-    public static void UiThreadInvoke(this Control control, Action code)
-    {
-      if (control.InvokeRequired && (control.Parent != null || control is Form))
-      {
-        control.Invoke(code);
-      }
-      else
-      {
-        code.Invoke();
-      }
-    }
-
     public static string FormatXml(XmlNode node)
     {
       var settings = new XmlWriterSettings
@@ -277,13 +243,15 @@ namespace InnovatorAdmin
     }
 
 
-    public static IPromise<T> UiPromise<T>(this IPromise<T> promise, Control ctrl)
+    public static IPromise<T> UiPromise<T>(this IPromise<T> promise, System.Windows.Threading.DispatcherObject control)
     {
-      return promise.WithInvoker((d, a) => {
-        if (ctrl.InvokeRequired)
-          ctrl.Invoke(d, a);
-        else
-          d.DynamicInvoke(a);
+      var dispatcher = control.Dispatcher;
+      return promise.WithInvoker((callback, args) =>
+      {
+        if (dispatcher.CheckAccess())
+          callback.DynamicInvoke(args);
+        else if (!dispatcher.HasShutdownStarted)
+          dispatcher.Invoke(() => callback.DynamicInvoke(args));
       });
     }
 
@@ -325,34 +293,5 @@ namespace InnovatorAdmin
         return true;
       }
     }
-
-    public static string PathEllipse(string path)
-    {
-      return Ellipsis(path, 400, new System.Drawing.Font("Arial", 9), TextFormatFlags.PathEllipsis);
-    }
-    public static string Ellipsis(string path, int width, float fontSize, TextFormatFlags FormatFlags)
-    {
-      return Ellipsis(path, width, new System.Drawing.Font("Arial", fontSize), FormatFlags);
-    }
-    public static string Ellipsis(string path, int width, System.Drawing.Font Font, TextFormatFlags formatFlags)
-    {
-      var result = string.Copy(path);
-      TextRenderer.MeasureText(result, Font, new System.Drawing.Size(width, 0), formatFlags | TextFormatFlags.ModifyString);
-
-      for (int index = 0; index <= result.Length - 1; index++)
-      {
-        if (result[index] == '\0')
-        {
-          return result.Substring(0, index);
-        }
-      }
-
-      return result;
-    }
-    public static string URLEllipse(string path)
-    {
-      return Ellipsis(path.Replace('/', '\\'), 300, new System.Drawing.Font("Arial", 9), TextFormatFlags.PathEllipsis).Replace('\\', '/');
-    }
-
   }
 }

@@ -51,14 +51,8 @@ namespace InnovatorAdmin.Editor
 
     public static T Invoke<T>(Func<T> factory)
     {
-      if (System.Windows.Forms.Application.OpenForms[0].InvokeRequired)
-      {
-        return (T)System.Windows.Forms.Application.OpenForms[0].Invoke(factory);
-      }
-      else
-      {
-        return factory.Invoke();
-      }
+      var dispatcher = Program.UiDispatcher ?? System.Windows.Application.Current?.Dispatcher;
+      return dispatcher != null && !dispatcher.CheckAccess() ? dispatcher.Invoke(factory) : factory();
     }
   }
 }

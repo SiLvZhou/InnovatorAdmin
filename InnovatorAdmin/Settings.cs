@@ -25,26 +25,18 @@ namespace InnovatorAdmin
 
     internal string PromptMergeTool(IntPtr owner)
     {
-      while (string.IsNullOrEmpty(this.MergeToolCommand)
-        || this.MergeToolCommand.IndexOf("$(base)", StringComparison.OrdinalIgnoreCase) < 0
-        || this.MergeToolCommand.IndexOf("$(local)", StringComparison.OrdinalIgnoreCase) < 0
-        || this.MergeToolCommand.IndexOf("$(remote)", StringComparison.OrdinalIgnoreCase) < 0
-        || this.MergeToolCommand.IndexOf("$(merge)", StringComparison.OrdinalIgnoreCase) < 0)
+      while (!HasToolMacros(MergeToolCommand, "base", "local", "remote", "merge"))
       {
-        using (var dialog = new Dialog.SettingsDialog())
+        var dialog = new Dialog.SettingsDialog
         {
-          dialog.Filter.Add(s => s.MergeToolCommand);
-          dialog.DataSource = this;
-          dialog.Message = string.IsNullOrWhiteSpace(this.MergeToolCommand)
+          DataSource = this,
+          Message = string.IsNullOrWhiteSpace(MergeToolCommand)
             ? "请输入合并工具命令，并用 $(base)、$(local)、$(remote) 和 $(merge) 指定文件路径。"
-            : "请在合并工具命令中补齐 $(base)、$(local)、$(remote) 和 $(merge)。";
-          if ((owner == IntPtr.Zero ? dialog.ShowDialog() : dialog.ShowDialog(new Dialog.FileDialogControlBase.WindowWrapper(owner)))
-            != System.Windows.Forms.DialogResult.OK)
-            return null;
-          this.Save();
-          //Properties.Settings.Default.MergeToolCommand = this.MergeToolCommand;
-
-        }
+            : "请在合并工具命令中补齐 $(base)、$(local)、$(remote) 和 $(merge)。"
+        };
+        dialog.Filter.Add(s => s.MergeToolCommand);
+        if (dialog.ShowDialog(owner) != true)
+          return null;
       }
       return this.MergeToolCommand;
     }
@@ -64,22 +56,18 @@ namespace InnovatorAdmin
     internal async Task PerformDiff(string baseName, Func<Stream, Task> baseWriter
       , string compareName, Func<Stream, Task> compareWriter, IntPtr owner)
     {
-      while (string.IsNullOrEmpty(this.DiffToolCommand)
-        || this.DiffToolCommand.IndexOf("$(base)", StringComparison.OrdinalIgnoreCase) < 0
-        || this.DiffToolCommand.IndexOf("$(compare)", StringComparison.OrdinalIgnoreCase) < 0)
+      while (!HasToolMacros(DiffToolCommand, "base", "compare"))
       {
-        using (var dialog = new Dialog.SettingsDialog())
+        var dialog = new Dialog.SettingsDialog
         {
-          dialog.Filter.Add(s => s.DiffToolCommand);
-          dialog.DataSource = this;
-          dialog.Message = string.IsNullOrWhiteSpace(this.DiffToolCommand)
+          DataSource = this,
+          Message = string.IsNullOrWhiteSpace(DiffToolCommand)
             ? "请输入比较工具命令，并用 $(base) 和 $(compare) 指定文件路径。"
-            : "请在比较工具命令中补齐 $(base) 和 $(compare)。";
-          if ((owner == IntPtr.Zero ? dialog.ShowDialog() : dialog.ShowDialog(new Dialog.FileDialogControlBase.WindowWrapper(owner)))
-            != System.Windows.Forms.DialogResult.OK)
-            return;
-          this.Save();
-        }
+            : "请在比较工具命令中补齐 $(base) 和 $(compare)。"
+        };
+        dialog.Filter.Add(s => s.DiffToolCommand);
+        if (dialog.ShowDialog(owner) != true)
+          return;
       }
 
       var basePath = WriteTempFile(baseName, baseWriter);
@@ -106,7 +94,11 @@ namespace InnovatorAdmin
 
     private static string QuotePath(string path) => "\"" + path + "\"";
 
-    private Tuple<string, string> GetFilePathAndArguments(string path)
+    internal static bool HasToolMacros(string command, params string[] names) =>
+      !string.IsNullOrWhiteSpace(command)
+      && names.All(name => command.Contains("$(" + name + ")", StringComparison.OrdinalIgnoreCase));
+
+    internal static Tuple<string, string> GetFilePathAndArguments(string path)
     {
       path = path.Trim();
       if (path.StartsWith("\""))
@@ -150,13 +142,27 @@ namespace InnovatorAdmin
       }
     }
 
-    public void Save()
+    public void Save() => Save(null);
+
+    internal void Save(IPropertyFilter filter)
     {
-      Properties.Settings.Default.DiffToolCommand = this.DiffToolCommand;
-      Properties.Settings.Default.MergeToolCommand = this.MergeToolCommand;
-      Properties.Settings.Default.BatchCount = this.BatchSize;
-      Properties.Settings.Default.ThreadCount = this.ThreadCount;
-      Properties.Settings.Default.Save();
+      var properties = TypeDescriptor.GetProperties(this);
+      bool Includes(string name) => filter == null || filter.Contains(properties[name]);
+      var stored = Properties.Settings.Default;
+      var previous = (stored.DiffToolCommand, stored.MergeToolCommand, stored.BatchCount, stored.ThreadCount);
+      try
+      {
+        if (Includes(nameof(DiffToolCommand))) stored.DiffToolCommand = DiffToolCommand;
+        if (Includes(nameof(MergeToolCommand))) stored.MergeToolCommand = MergeToolCommand;
+        if (Includes(nameof(BatchSize))) stored.BatchCount = BatchSize;
+        if (Includes(nameof(ThreadCount))) stored.ThreadCount = ThreadCount;
+        stored.Save();
+      }
+      catch
+      {
+        (stored.DiffToolCommand, stored.MergeToolCommand, stored.BatchCount, stored.ThreadCount) = previous;
+        throw;
+      }
     }
 
     public static Settings Current

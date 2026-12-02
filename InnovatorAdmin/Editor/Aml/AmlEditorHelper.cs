@@ -23,7 +23,7 @@ namespace InnovatorAdmin.Editor
       _sql = new SqlCompletionHelper(this);
     }
 
-    public override void HandleTextEntered(EditorWinForm control, string insertText)
+    public override void HandleTextEntered(StudioTextEditor control, string insertText)
     {
       if (_isInitialized)
       {
@@ -72,7 +72,7 @@ namespace InnovatorAdmin.Editor
       }
     }
 
-    public override IPromise<CompletionContext> ShowCompletions(EditorWinForm control)
+    public override IPromise<CompletionContext> ShowCompletions(StudioTextEditor control)
     {
       var length = control.Editor.Document.TextLength;
       var caret = control.Editor.CaretOffset;

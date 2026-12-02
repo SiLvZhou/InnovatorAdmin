@@ -101,10 +101,8 @@ namespace InnovatorAdmin
     {
       try
       {
-        using var studio = new EditorWindow();
-        studio.SetConnection(_connection);
-        var owner = new FileDialogControlBase.WindowWrapper(new WindowInteropHelper(this).Handle);
-        studio.ShowDialog(owner);
+        var studio = new EditorWindow();
+        studio.ShowEditorDialog(new WindowInteropHelper(this).Handle, window => window.SetConnection(_connection));
       }
       catch (Exception ex)
       {

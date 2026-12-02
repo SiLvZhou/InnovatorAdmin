@@ -1,47 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing;
-using System.Drawing.Imaging;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using DrawingColor = System.Drawing.Color;
 
 namespace InnovatorAdmin
 {
-  public class Logo
+  internal static class Logo
   {
-    private Icon _icon;
-    private Bitmap _image;
+    internal static BitmapSource Neutral { get; } = LoadNeutral();
 
-    public Icon Icon { get { return _icon; } }
-    public Image Image { get { return _image; } }
-
-    public Logo(Color value)
+    internal static BitmapSource Tint(DrawingColor color)
     {
-      var existing = Properties.Resources.logo_black_opaque;
-      _image = new Bitmap(existing.Width, existing.Height);
-      using (var g = Graphics.FromImage(_image))
+      var source = Neutral;
+      var stride = source.PixelWidth * 4;
+      var pixels = new byte[stride * source.PixelHeight];
+      source.CopyPixels(pixels, stride, 0);
+
+      for (var i = 0; i < pixels.Length; i += 4)
       {
-        var attr = new ImageAttributes();
+        pixels[i] = (byte)Math.Min(255, pixels[i] + color.B);
+        pixels[i + 1] = (byte)Math.Min(255, pixels[i + 1] + color.G);
+        pixels[i + 2] = (byte)Math.Min(255, pixels[i + 2] + color.R);
+      }
 
-        float[][] colorMatrixElements = {
-            new float[] {1,  0,  0,  0, 0},        // red scaling factor of 1
-            new float[] {0,  1,  0,  0, 0},        // green scaling factor of 1
-            new float[] {0,  0,  1,  0, 0},        // blue scaling factor of 1
-            new float[] {0,  0,  0,  1, 0},        // alpha scaling factor of 1
-            new float[] {value.R / 255.0f, value.G / 255.0f, value.B / 255.0f, 0, 1}};    // three translations
+      var image = BitmapSource.Create(source.PixelWidth, source.PixelHeight, source.DpiX, source.DpiY,
+        PixelFormats.Bgra32, null, pixels, stride);
+      image.Freeze();
+      return image;
+    }
 
-        var colorMatrix = new ColorMatrix(colorMatrixElements);
-
-        attr.SetColorMatrix(
-           colorMatrix,
-           ColorMatrixFlag.Default,
-           ColorAdjustType.Bitmap);
-
-        var rect = new Rectangle(0, 0, _image.Width, _image.Height);
-        g.DrawImage(existing, rect, 0, 0, rect.Width, rect.Height, GraphicsUnit.Pixel, attr);
-      };
-      _icon = Icon.FromHandle(_image.GetHicon());
+    private static BitmapSource LoadNeutral()
+    {
+      var uri = new Uri("pack://application:,,,/InnovatorAdmin;component/resources/icons/logo-black-opaque.png");
+      var source = new FormatConvertedBitmap(new BitmapImage(uri), PixelFormats.Bgra32, null, 0);
+      source.Freeze();
+      return source;
     }
   }
 }

@@ -1,26 +1,33 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
 
 namespace InnovatorAdmin.Dialog
 {
   public class SettingsDialog : ConfigDialog<Settings>
   {
-    protected override void OnLoad(EventArgs e)
+    public SettingsDialog()
     {
-      base.OnLoad(e);
-      if (this.DataSource == null)
-      {
-        this.DataSource = Settings.Current;
-      }
+      DataSource = Settings.Current;
+      Message = "配置 Innovator Admin。";
     }
 
     protected override void OnOk()
     {
-      base.OnOk();
-      this.DataSource.Save();
+      var properties = TypeDescriptor.GetProperties(DataSource);
+      if (Filter.Contains(properties[nameof(Settings.BatchSize)]) && DataSource.BatchSize <= 0)
+        throw new InvalidOperationException("每批数量必须为正整数。");
+      if (Filter.Contains(properties[nameof(Settings.ThreadCount)]) && DataSource.ThreadCount <= 0)
+        throw new InvalidOperationException("线程数必须为正整数。");
+      if (Filter.Contains(properties[nameof(Settings.DiffToolCommand)])
+        && !string.IsNullOrWhiteSpace(DataSource.DiffToolCommand)
+        && !Settings.HasToolMacros(DataSource.DiffToolCommand, "base", "compare"))
+        throw new InvalidOperationException("比较工具命令需要包含 $(base) 和 $(compare)。");
+      if (Filter.Contains(properties[nameof(Settings.MergeToolCommand)])
+        && !string.IsNullOrWhiteSpace(DataSource.MergeToolCommand)
+        && !Settings.HasToolMacros(DataSource.MergeToolCommand, "base", "local", "remote", "merge"))
+        throw new InvalidOperationException("合并工具命令需要包含 $(base)、$(local)、$(remote) 和 $(merge)。");
+
+      DataSource.Save(Filter);
     }
   }
 }

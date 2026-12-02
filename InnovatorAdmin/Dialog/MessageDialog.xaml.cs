@@ -41,7 +41,7 @@ namespace InnovatorAdmin.Dialog
       return ModalWindow.Show(dialog, owner) == true ? MessageBoxResult.OK : MessageBoxResult.Cancel;
     }
 
-    private static string AccessText(string value, string fallback)
+    internal static string AccessText(string value, string fallback)
     {
       if (string.IsNullOrEmpty(value))
         return fallback;

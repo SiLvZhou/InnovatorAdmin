@@ -1,0 +1,713 @@
+﻿using ICSharpCode.AvalonEdit;
+using ICSharpCode.AvalonEdit.CodeCompletion;
+using ICSharpCode.AvalonEdit.Document;
+using ICSharpCode.AvalonEdit.Editing;
+using ICSharpCode.AvalonEdit.Rendering;
+using ICSharpCode.AvalonEdit.Utils;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Xml;
+
+namespace InnovatorAdmin.Editor
+{
+  public class StudioTextEditor : UserControl, IDisposable
+  {
+    private static System.Windows.Media.FontFamily _fixedWidth = new System.Windows.Media.FontFamily("Consolas");
+    private static System.Windows.Media.FontFamily _sansSerif = new System.Windows.Media.FontFamily("Helvetica");
+
+    private System.Windows.Controls.ToolTip _toolTip;
+    private ExtendedEditor _extEditor;
+    private bool _singleLine;
+
+    public event EventHandler TextChanged;
+    public event EventHandler<FileOpeningEventArgs> FileOpening;
+    public event EventHandler<RunRequestedEventArgs> RunRequested;
+    public event EventHandler<SelectionChangedEventArgs> SelectionChanged;
+
+    public IEditorHelper Helper
+    {
+      get { return _extEditor.Helper; }
+      set { _extEditor.Helper = value; }
+    }
+    public ICSharpCode.AvalonEdit.TextEditor Editor { get { return _extEditor.Editor; } }
+    public TextDocument Document
+    {
+      get { return _extEditor.Editor.Document; }
+      set
+      {
+        _extEditor.Editor.Document = value;
+        _extEditor.ResetFoldingManager();
+      }
+    }
+    public bool ShowLineNumbers
+    {
+      get { return _extEditor.Editor.ShowLineNumbers; }
+      set
+      {
+        _extEditor.Editor.ShowLineNumbers = value;
+        if (!value)
+          _extEditor.Editor.TextArea.LeftMargins.Clear();
+      }
+    }
+    public bool ShowScrollbars
+    {
+      get { return _extEditor.Editor.HorizontalScrollBarVisibility != System.Windows.Controls.ScrollBarVisibility.Hidden; }
+      set
+      {
+        _extEditor.editor.HorizontalScrollBarVisibility = value
+          ? System.Windows.Controls.ScrollBarVisibility.Auto
+          : System.Windows.Controls.ScrollBarVisibility.Hidden;
+        _extEditor.editor.VerticalScrollBarVisibility = _extEditor.editor.HorizontalScrollBarVisibility;
+      }
+    }
+    public bool SingleLine
+    {
+      get { return _singleLine; }
+      set
+      {
+        _singleLine = value;
+        Editor.FontFamily = _singleLine
+          ? _sansSerif
+          : _fixedWidth;
+      }
+    }
+    public bool ReadOnly
+    {
+      get { return Editor.IsReadOnly; }
+      set { Editor.IsReadOnly = value; }
+    }
+    public string Text
+    {
+      get { return Editor.Text; }
+      set
+      {
+        Editor.Document.Text = (value ?? string.Empty);
+        Editor.CaretOffset = 0;
+      }
+    }
+
+    public StudioTextEditor()
+    {
+      _extEditor = new ExtendedEditor();
+      _extEditor.FileOpening += (s, e) =>
+      {
+        if (FileOpening != null)
+          FileOpening.Invoke(this, e);
+      };
+
+      var editor = _extEditor.editor;
+      editor.FontFamily = _fixedWidth;
+      editor.FontSize = 12.0;
+      editor.Options.ConvertTabsToSpaces = true;
+      editor.Options.EnableRectangularSelection = true;
+      editor.Options.IndentationSize = 2;
+      editor.ShowLineNumbers = true;
+      editor.TextArea.PreviewKeyDown += TextArea_PreviewKeyDown;
+      editor.TextArea.TextEntering += TextArea_TextEntering;
+      editor.TextArea.TextEntered += TextArea_TextEntered;
+      editor.TextArea.KeyDown += TextArea_KeyDown;
+      editor.TextArea.TextView.MouseHover += TextView_MouseHover;
+      editor.TextArea.TextView.MouseHoverStopped += TextView_MouseHoverStopped;
+      editor.TextArea.TextView.VisualLinesChanged += TextView_VisualLinesChanged;
+      editor.TextArea.SelectionChanged += TextArea_SelectionChanged;
+      editor.TextArea.Caret.PositionChanged += Caret_PositionChanged;
+      editor.TextChanged += editor_TextChanged;
+
+      editor.TextArea.IndentationStrategy = new ICSharpCode.AvalonEdit.Indentation.DefaultIndentationStrategy();
+      Content = _extEditor;
+      editor.ContextMenu = new ContextMenu();
+      editor.ContextMenu.Opened += (_, _) =>
+      {
+        try { BuildContextMenu(); }
+        catch (Exception ex) { Utils.HandleError(ex); }
+      };
+    }
+
+    private void BuildContextMenu()
+    {
+      var menu = Editor.ContextMenu;
+      menu.Items.Clear();
+      AddEditCommand(menu, "剪切", ApplicationCommands.Cut);
+      AddEditCommand(menu, "复制", ApplicationCommands.Copy);
+      AddEditCommand(menu, "粘贴", ApplicationCommands.Paste);
+
+      if (SingleLine)
+        return;
+
+      menu.Items.Add(new Separator());
+      menu.Items.Add(MenuAction("全部折叠", _extEditor.CollapseAll));
+      menu.Items.Add(MenuAction("全部展开", _extEditor.ExpandAll));
+      menu.Items.Add(new Separator());
+      menu.Items.Add(MenuAction("打开方式…", OpenWith));
+
+      if (Window.GetWindow(this) is not EditorWindow studio)
+        return;
+
+      var compare = new MenuItem { Header = "比较…" };
+      var current = studio.InputEditor.Editor == Editor ? studio.InputEditor : studio.OutputEditor;
+      var isInput = current == studio.InputEditor;
+      var currentName = isInput ? "输入" : "输出";
+      foreach (var window in EditorWindow.OpenWindows.OrderBy(window => window != studio))
+      {
+        AddComparison(window, window.InputEditor, "输入");
+        AddComparison(window, window.OutputEditor, "输出");
+      }
+      if (compare.HasItems)
+        menu.Items.Add(compare);
+
+      if (Helper != null)
+      {
+        var scripts = Helper.GetScripts(Document, Editor.CaretOffset, Editor.IsReadOnly).ToArray();
+        if (scripts.Length > 0)
+        {
+          menu.Items.Add(new Separator());
+          EditorScript.BuildMenu(menu.Items, scripts, studio.Execute);
+        }
+      }
+
+      void AddComparison(EditorWindow window, FullEditor target, string caption)
+      {
+        if (target == current || (target == window.OutputEditor && !window.AllowRun))
+          return;
+        var name = window == studio ? caption : caption + " · " + window.Title;
+        compare.Items.Add(MenuAction(name, () =>
+        {
+          if (!isInput && target == window.InputEditor)
+            Settings.Current.PerformDiff(name, target.Document, currentName, Document);
+          else
+            Settings.Current.PerformDiff(currentName, Document, name, target.Document);
+        }));
+      }
+    }
+
+    private void AddEditCommand(ContextMenu menu, string caption, RoutedCommand command)
+    {
+      menu.Items.Add(new MenuItem { Header = caption, Command = command, CommandTarget = Editor.TextArea });
+    }
+
+    private static MenuItem MenuAction(string caption, Action action)
+    {
+      var item = new MenuItem { Header = new TextBlock { Text = caption } };
+      item.Click += (_, _) =>
+      {
+        try { action(); }
+        catch (Exception ex) { Utils.HandleError(ex); }
+      };
+      return item;
+    }
+
+    private void OpenWith()
+    {
+      var file = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".xml");
+      File.WriteAllText(file, Editor.Text);
+      var window = Window.GetWindow(this);
+      if (window != null)
+        ShellHelper.OpenAs(new WindowInteropHelper(window).Handle, file);
+    }
+
+    void editor_TextChanged(object sender, EventArgs e)
+    {
+      TextChanged?.Invoke(this, e);
+    }
+
+    void TextArea_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+      try
+      {
+        if (e.Key == System.Windows.Input.Key.Enter && this.SingleLine
+          && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.None)
+        {
+          OnRunRequested(new RunRequestedEventArgs(this.Text));
+          e.Handled = true;
+        }
+        else if (e.Key == System.Windows.Input.Key.Tab && this.SingleLine &&
+          (e.KeyboardDevice.Modifiers & ~(System.Windows.Input.ModifierKeys.Shift)) == System.Windows.Input.ModifierKeys.None)
+        {
+          e.Handled = true;
+          MoveFocus(new TraversalRequest(e.KeyboardDevice.Modifiers == ModifierKeys.Shift
+            ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next));
+        }
+      }
+      catch (Exception ex)
+      {
+        Utils.HandleError(ex);
+      }
+    }
+
+    void Caret_PositionChanged(object sender, EventArgs e)
+    {
+      if (SelectionChanged != null)
+        SelectionChanged.Invoke(sender, new SelectionChangedEventArgs(_extEditor.Editor.TextArea));
+    }
+
+    void TextArea_SelectionChanged(object sender, EventArgs e)
+    {
+      if (SelectionChanged != null)
+        SelectionChanged.Invoke(sender, new SelectionChangedEventArgs(_extEditor.Editor.TextArea));
+    }
+
+    void TextView_VisualLinesChanged(object sender, EventArgs e)
+    {
+      if (_toolTip != null)
+      {
+        _toolTip.IsOpen = false;
+      }
+    }
+
+    void TextView_MouseHoverStopped(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+      if (_toolTip != null)
+      {
+        _toolTip.IsOpen = false;
+        e.Handled = true;
+      }
+    }
+
+    public new bool Focus() => Editor.Focus();
+
+    void TextView_MouseHover(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+      try
+      {
+        var pos = _extEditor.Editor.GetPositionFromPoint(e.GetPosition(_extEditor.Editor));
+        if (pos.HasValue)
+        {
+          var visLine = _extEditor.Editor.TextArea.TextView.GetVisualLine(pos.Value.Line);
+          if (visLine != null)
+          {
+            var link = visLine.Elements.OfType<VisualLineLinkText>()
+              .FirstOrDefault(l => l.VisualColumn <= pos.Value.VisualColumn
+                && pos.Value.VisualColumn < (l.VisualColumn + l.VisualLength));
+            if (link != null && _toolTip == null)
+            {
+              _toolTip = new System.Windows.Controls.ToolTip();
+              _toolTip.Closed += _toolTip_Closed;
+              _toolTip.PlacementTarget = _extEditor.Editor;
+              _toolTip.Content = "按住 Ctrl 并单击可打开链接";
+              _toolTip.IsOpen = true;
+              e.Handled = true;
+            }
+          }
+        }
+      }
+      catch (Exception ex)
+      {
+        Utils.HandleError(ex);
+      }
+    }
+
+    void _toolTip_Closed(object sender, System.Windows.RoutedEventArgs e)
+    {
+      _toolTip.Closed -= _toolTip_Closed;
+      _toolTip = null;
+    }
+
+    public IList<VisualLineElementGenerator> ElementGenerators
+    {
+      get { return _extEditor.Editor.TextArea.TextView.ElementGenerators; }
+    }
+
+    public void CollapseAll()
+    {
+      _extEditor.CollapseAll();
+    }
+
+    protected virtual void OnRunRequested(RunRequestedEventArgs e)
+    {
+      if (RunRequested != null) RunRequested.Invoke(this, e);
+    }
+
+    private string GetCurrentQuery()
+    {
+      if (Editor.TextArea.Selection.IsEmpty)
+      {
+        var query = Helper?.GetCurrentQuery(Editor.Document, Editor.CaretOffset);
+        return string.IsNullOrEmpty(query) ? Editor.Text : query;
+      }
+      var doc = Editor.Document;
+      var start = doc.GetOffset(Editor.TextArea.Selection.StartPosition.Location);
+      var end = doc.GetOffset(Editor.TextArea.Selection.EndPosition.Location);
+      if (end < start)
+      {
+        var buffer = end;
+        end = start;
+        start = buffer;
+      }
+      return doc.GetText(start, end - start);
+    }
+
+    void TextArea_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+      try
+      {
+        var key = (e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key);
+
+        // F5 or F9
+        if ((key == System.Windows.Input.Key.F9 || key == System.Windows.Input.Key.F5)
+          && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.None)
+        {
+          OnRunRequested(new RunRequestedEventArgs(Editor.Text));
+          e.Handled = true;
+        }
+        // Ctrl+Enter or Ctrl+Shift+E
+        else if ((key == System.Windows.Input.Key.Enter && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.Control)
+          || (key == System.Windows.Input.Key.E
+            && e.KeyboardDevice.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift)))
+        {
+          OnRunRequested(new RunRequestedEventArgs(GetCurrentQuery()));
+          e.Handled = true;
+        }
+        // Ctrl+Shift+Up
+        else if (!SingleLine
+          && ((key == System.Windows.Input.Key.Up
+              && e.KeyboardDevice.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
+            || (key == System.Windows.Input.Key.Up && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.Alt)))
+        {
+          MoveLineUp();
+          e.Handled = true;
+        }
+        // Ctrl+Shift+Down
+        else if (!SingleLine
+          && ((key == System.Windows.Input.Key.Down
+              && e.KeyboardDevice.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
+            || (key == System.Windows.Input.Key.Down && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.Alt)))
+        {
+          MoveLineDown();
+          e.Handled = true;
+        }
+        // Ctrl+Shift+U
+        else if (key == System.Windows.Input.Key.U
+          && e.KeyboardDevice.Modifiers == (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
+        {
+          TransformUppercase();
+          e.Handled = true;
+        }
+        // Ctrl+U
+        else if (key == System.Windows.Input.Key.U && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.Control)
+        {
+          TransformLowercase();
+          e.Handled = true;
+        }
+        // Ctrl+Space
+        else if (key == System.Windows.Input.Key.Space && e.KeyboardDevice.Modifiers == System.Windows.Input.ModifierKeys.Control && Helper != null)
+        {
+          Helper.ShowCompletions(this);
+          e.Handled = true;
+        }
+
+
+      }
+      catch (Exception ex)
+      {
+        Utils.HandleError(ex);
+      }
+    }
+
+    public void ReplaceSelectionSegments(Func<string, string> insert)
+    {
+      if (Editor.IsReadOnly) return;
+
+      if (Editor.TextArea.Selection is RectangleSelection)
+      {
+        var doc = Editor.Document;
+        using (doc.RunUpdate())
+        {
+          var sel = Editor.TextArea.Selection;
+          var segs = sel.Segments.Select(s => Tuple.Create(s.StartOffset, s.Length)).ToArray();
+          var start = sel.StartPosition;
+          var end = sel.EndPosition.Location;
+          var delta = 0;
+          var lastDiff = 0;
+          string replacement;
+          foreach (var seg in segs)
+          {
+            replacement = insert.Invoke(doc.GetText(seg.Item1 + delta, seg.Item2));
+            doc.Replace(seg.Item1 + delta, seg.Item2, replacement);
+            lastDiff = replacement.Length - seg.Item2;
+            delta += lastDiff;
+          }
+          Editor.TextArea.Selection = new RectangleSelection(Editor.TextArea, start,
+            new TextViewPosition(end.Line, end.Column + lastDiff));
+        }
+      }
+      else if (Editor.TextArea.Selection.IsEmpty)
+      {
+        Editor.Document.Insert(Editor.CaretOffset, insert.Invoke(string.Empty));
+      }
+      else
+      {
+        Editor.SelectedText = insert.Invoke(Editor.SelectedText);
+      }
+    }
+
+    private void OffsetLines(int offset)
+    {
+      offset = Math.Sign(offset);
+      if (offset == 0) return;
+
+      var loc = Editor.TextArea.Caret.Location;
+      var start = Editor.TextArea.Selection.IsEmpty ? loc : Editor.TextArea.Selection.StartPosition.Location;
+      var end = Editor.TextArea.Selection.IsEmpty ? loc : Editor.TextArea.Selection.EndPosition.Location;
+      var isRectangle = Editor.TextArea.Selection is RectangleSelection;
+      var doc = Editor.Document;
+
+      if ((offset < 0 && start.Line > 1)
+        || (offset > 0 && start.Line < doc.LineCount))
+      {
+        using (doc.RunUpdate())
+        {
+          var firstLine = doc.GetLineByNumber(start.Line);
+          var lastLine = end.Line == start.Line
+            ? firstLine
+            : (end.Line == start.Line + 1
+              ? firstLine.NextLine
+              : doc.GetLineByNumber(end.Line));
+          var text = doc.GetText(firstLine.Offset, (lastLine.Offset + lastLine.TotalLength) - firstLine.Offset);
+
+          if (offset > 0)
+          {
+            var nextLine = lastLine.NextLine;
+            doc.Remove(firstLine.Offset, text.Length);
+            doc.Insert(firstLine.Offset + nextLine.TotalLength, text);
+          }
+          else
+          {
+            var prevLine = firstLine.PreviousLine;
+            doc.Remove(firstLine.Offset, text.Length);
+            doc.Insert(prevLine.Offset, text);
+          }
+
+          if (!start.Equals(end))
+          {
+            if (isRectangle)
+            {
+              Editor.TextArea.Selection = new RectangleSelection(Editor.TextArea
+                , new TextViewPosition(start.Line + offset, start.Column)
+                , new TextViewPosition(end.Line + offset, end.Column));
+            }
+            else
+            {
+              var startOffset = doc.GetOffset(start.Line + offset, start.Column);
+              var endOffset = doc.GetOffset(end.Line + offset, end.Column);
+              Editor.SelectionStart = startOffset;
+              Editor.SelectionLength = endOffset - startOffset;
+            }
+          }
+          Editor.TextArea.Caret.Location = new TextLocation(loc.Line + offset, loc.Column);
+        }
+      }
+    }
+
+    public void MoveLineDown()
+    {
+      OffsetLines(1);
+    }
+
+    public void MoveLineUp()
+    {
+      OffsetLines(-1);
+    }
+
+
+
+    public void TransformUppercase()
+    {
+      ReplaceSelectionSegments(t => t.ToUpperInvariant());
+    }
+    public void TransformLowercase()
+    {
+      ReplaceSelectionSegments(t => t.ToLowerInvariant());
+    }
+
+    CompletionWindowEx completionWindow;
+
+    public void ShowCompletionWindow(IEnumerable<ICompletionData> completionItems, int overlap)
+    {
+      if (completionItems.Any())
+      {
+        HideCompletionWindow();
+
+        completionWindow = new CompletionWindowEx(Editor.TextArea);
+        completionWindow.StartOffset -= overlap;
+        IList<ICompletionData> data = completionWindow.CompletionList.CompletionData;
+        foreach (var item in completionItems)
+        {
+          data.Add(item);
+        }
+        completionWindow.Show();
+        completionWindow.AutoGrow();
+        completionWindow.CompletionList.IsFiltering = false;
+        completionWindow.CompletionList.SelectItem(completionItems.First().Text);
+        completionWindow.CompletionList.IsFiltering = true;
+        completionWindow.Closed += delegate
+        {
+          completionWindow = null;
+        };
+      }
+    }
+    public void HideCompletionWindow()
+    {
+      if (completionWindow != null)
+        completionWindow.Close();
+    }
+
+    void TextArea_TextEntered(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+      try
+      {
+        if (this.Helper != null) this.Helper.HandleTextEntered(this, e.Text);
+      }
+      // hide this exception as a problem in completions should cause the use issues
+      catch (Exception) { }
+    }
+
+
+    void TextArea_TextEntering(object sender, System.Windows.Input.TextCompositionEventArgs e)
+    {
+      if (e.Text.Length > 0 && completionWindow != null)
+      {
+        if (!completionWindow.CompletionList.CompletionData.OfType<SqlGeneralCompletionData>().Any())
+        {
+          switch (e.Text[0])
+          {
+            case '"':
+            case '\'':
+              // Whenever a non-letter is typed while the completion window is open,
+              // insert the currently selected element.
+              completionWindow.CompletionList.RequestInsertion(e);
+              break;
+            case '>':
+              if (Editor.CaretOffset > 0)
+              {
+                var prev = Editor.Document.GetCharAt(Editor.CaretOffset - 1);
+                if (prev != ' ')
+                  completionWindow.CompletionList.RequestInsertion(e);
+              }
+              break;
+            case ' ':
+              if (!completionWindow.CompletionList.CompletionData.Any(d => d.Text.IndexOf(' ') >= 0))
+                completionWindow.CompletionList.RequestInsertion(e);
+              break;
+          }
+        }
+      }
+      // Do not set e.Handled=true.
+      // We still want to insert the character that was typed.
+    }
+
+    public void Dispose()
+    {
+      HideCompletionWindow();
+      if (_toolTip != null)
+        _toolTip.IsOpen = false;
+      _extEditor.Dispose();
+    }
+
+    private class CompletionWindowEx : ICSharpCode.AvalonEdit.CodeCompletion.CompletionWindow
+    {
+      private bool _allowEnter = false;
+      
+      public CompletionWindowEx(TextArea textArea) : base(textArea) { }
+
+      protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+      {
+        switch (e.Key)
+        {
+          case System.Windows.Input.Key.Prior:
+          case System.Windows.Input.Key.Next:
+          case System.Windows.Input.Key.Up:
+          case System.Windows.Input.Key.Down:
+            _allowEnter = true;
+            break;
+        }
+
+        if (!_allowEnter &&
+          (e.Key == System.Windows.Input.Key.Enter
+          || e.Key == System.Windows.Input.Key.End
+          || e.Key == System.Windows.Input.Key.Home))
+        {
+          this.Close();
+        }
+        else
+        {
+          base.OnKeyDown(e);
+        }
+        AutoGrow();
+      }
+
+      public void AutoGrow()
+      {
+        if (null == this.CompletionList.ScrollViewer) return;
+        var addition = this.CompletionList.ScrollViewer.ExtentWidth - this.CompletionList.ScrollViewer.ViewportWidth;
+        var client = this.TextArea.PointFromScreen(new System.Windows.Point(this.Left, this.Top));
+        addition = Math.Max(0, Math.Min(addition, this.TextArea.ActualWidth - this.Width - client.X));
+        this.Width += addition;
+      }
+    }
+
+  }
+
+  public class RunRequestedEventArgs : EventArgs
+  {
+    private string _query;
+    public string Query
+    {
+      get { return _query; }
+    }
+
+    public RunRequestedEventArgs(string query)
+    {
+      _query = query;
+    }
+  }
+
+  public class SelectionChangedEventArgs : EventArgs
+  {
+    private TextArea _area;
+
+    public int CaretLine
+    {
+      get { return _area.Caret.Line; }
+    }
+    public int CaretColumn
+    {
+      get { return _area.Caret.Column; }
+    }
+    public int SelectionLength
+    {
+      get { return _area.Selection.Length; }
+    }
+    public string GetText(int length = -1)
+    {
+      if (length < 0)
+        return _area.Selection.GetText();
+      if (!_area.Selection.Segments.Any())
+        return string.Empty;
+
+      var ch = new char[length];
+      var i = 0;
+      foreach (var segment in _area.Selection.Segments)
+      {
+        using (var reader = _area.Document.CreateReader(segment.StartOffset, segment.Length))
+        {
+          i += reader.Read(ch, i, length - i);
+          if (i >= length)
+            return new string(ch, 0, i);
+        }
+      }
+
+      return new string(ch, 0, i);
+    }
+
+    public SelectionChangedEventArgs(TextArea area)
+    {
+      _area = area;
+    }
+  }
+}

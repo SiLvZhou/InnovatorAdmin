@@ -139,10 +139,9 @@ namespace InnovatorAdmin.Controls
 
     private void Edit(ResolveRow row)
     {
-      using var editor = new EditorWindow { AllowRun = false, Script = Utils.FormatXml(row.Item.Script) };
-      editor.SetConnection(_wizard.Connection, _wizard.ConnectionInfo.First().ConnectionName);
-      var owner = new FileDialogControlBase.WindowWrapper(ModalWindow.OwnerHandle(this));
-      if (editor.ShowDialog(owner) == System.Windows.Forms.DialogResult.OK)
+      var editor = new EditorWindow { AllowRun = false, Script = Utils.FormatXml(row.Item.Script) };
+      if (editor.ShowEditorDialog(ModalWindow.OwnerHandle(this),
+        window => window.SetConnection(_wizard.Connection, _wizard.ConnectionInfo.First().ConnectionName)) == true)
         row.Item.SetScript(editor.Script);
     }
 

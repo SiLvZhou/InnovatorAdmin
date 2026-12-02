@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Windows.Forms;
+using System.Windows;
 using System.Windows.Threading;
 
 namespace InnovatorAdmin
@@ -97,30 +97,13 @@ namespace InnovatorAdmin
         CleanupOldLogs();
         try
         {
-          Application.EnableVisualStyles();
-          Application.SetCompatibleTextRenderingDefault(false);
-
-          var amlStudioStart = args.FirstOrDefault(a =>
-            a.StartsWith("/amlstudio:", StringComparison.OrdinalIgnoreCase));
+          var connection = ResolveStartupConnection(args);
+          var app = new AppContext();
 
           _serverPort = FreeTcpPort();
-          using (var server = new WebServer(new[] { "http://localhost:" + _serverPort.ToString() + "/" }))
-          {
-            server.Run();
-            if (string.IsNullOrEmpty(amlStudioStart))
-            {
-              Application.Run(new AppContext(new EditorWindow()));
-            }
-            else
-            {
-              var connName = amlStudioStart.Substring(11);
-              var conn = ConnectionManager.Current.Library.Connections.FirstOrDefault(c =>
-                c.ConnectionName.Equals(connName, StringComparison.OrdinalIgnoreCase));
-              var win = new EditorWindow();
-              if (conn != null) win.SetConnection(conn);
-              Application.Run(new AppContext(win));
-            }
-          }
+          using var server = new WebServer(new[] { $"http://localhost:{_serverPort}/" });
+          server.Run();
+          app.Run(new EditorWindow { StartupConnection = connection });
         }
         catch (Exception ex)
         {
@@ -128,6 +111,18 @@ namespace InnovatorAdmin
           MessageBox.Show(ex.ToString(), "Innovator Admin：程序错误");
         }
       }
+    }
+
+    internal static Connections.ConnectionData ResolveStartupConnection(string[] args)
+    {
+      const string prefix = "/amlstudio:";
+      var argument = args.FirstOrDefault(a => a.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+      if (argument == null)
+        return null;
+
+      var name = argument.Substring(prefix.Length);
+      return ConnectionManager.Current.Library.Connections.FirstOrDefault(c =>
+        string.Equals(c.ConnectionName, name, StringComparison.OrdinalIgnoreCase));
     }
 
     public static string AssemblyPath

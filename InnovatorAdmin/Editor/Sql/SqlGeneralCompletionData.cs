@@ -9,9 +9,9 @@ namespace InnovatorAdmin.Editor
   public class SqlGeneralCompletionData : BasicCompletionData, IContextCompletions
   {
     private IEditorHelper _parent;
-    private EditorWinForm _control;
+    private StudioTextEditor _control;
 
-    public void SetContext(IEditorHelper parent, EditorWinForm control)
+    public void SetContext(IEditorHelper parent, StudioTextEditor control)
     {
       _parent = parent;
       _control = control;

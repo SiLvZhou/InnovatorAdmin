@@ -21,9 +21,9 @@ namespace InnovatorAdmin.Editor
     IHighlightingDefinition GetHighlighting();
     IEnumerable<string> GetParameterNames(string query);
     IFoldingStrategy FoldingStrategy { get; }
-    void HandleTextEntered(EditorWinForm control, string insertText);
+    void HandleTextEntered(StudioTextEditor control, string insertText);
     string GetCurrentQuery(ITextSource text, int offset);
-    IPromise<CompletionContext> ShowCompletions(EditorWinForm control);
+    IPromise<CompletionContext> ShowCompletions(StudioTextEditor control);
     IEnumerable<IEditorScript> GetScripts(ITextSource text, int offset, bool readOnly);
     IEnumerable<IEditorScript> GetScripts(IEnumerable<DataRow> rows, string column);
   }

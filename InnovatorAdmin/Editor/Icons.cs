@@ -1,17 +1,12 @@
-﻿using System.Collections.Generic;
-using System.IO;
-using System.Text;
+﻿using System.IO;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Xml;
 
 namespace InnovatorAdmin.Editor
 {
   public static class Icons
   {
-    public static IEnumerable<IconInfo> All { get; private set; }
-
     public static IconInfo AbstractClass16 { get; } = new IconInfo("abstract-class-16", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
   <DrawingGroup.Children>
     <GeometryDrawing Brush='#00FFFFFF' Geometry='F1M16,16L0,16 0,0 16,0z' />
@@ -194,43 +189,6 @@ namespace InnovatorAdmin.Editor
   </DrawingGroup.Children>
 </DrawingGroup>");
 
-    static Icons()
-    {
-      All = new IconInfo[] {
-        AbstractClass16,
-        Assembly16,
-        Attribute16,
-        Class16,
-        ClassCollection16,
-        ClassMoved16,
-        DatabaseMethod16,
-        EnumValue16,
-        Event16,
-        Field16,
-        Folder16,
-        FolderSpecial16,
-        Method16,
-        MethodFriend16,
-        MethodPrivate16,
-        Namespace16,
-        Operator16,
-        Property16,
-        XmlTag16
-      };
-    }
-
-    public static BitmapImage ToWpf(this System.Drawing.Image img)
-    {
-      var ms = new MemoryStream();
-      img.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-      var result = new BitmapImage();
-      result.BeginInit();
-      ms.Seek(0, SeekOrigin.Begin);
-      result.StreamSource = ms;
-      result.EndInit();
-      return result;
-    }
-
     public static IconInfo ForItemType(ItemType itemType)
     {
       if (itemType.IsPolymorphic)
@@ -257,52 +215,23 @@ namespace InnovatorAdmin.Editor
       using (var xml = XmlReader.Create(reader))
       {
         var drawing = (Drawing)XamlReader.Load(xml);
-        return new DrawingImage(drawing);
+        var image = new DrawingImage(drawing);
+        image.Freeze();
+        return image;
       }
     }
 
-    public static System.Drawing.Bitmap ToGdi(this DrawingImage image)
-    {
-      var visual = new DrawingVisual();
-      using (var dc = visual.RenderOpen())
-      {
-        dc.DrawDrawing(image.Drawing);
-        dc.Close();
-      }
-      var target = new RenderTargetBitmap((int)visual.Drawing.Bounds.Right, (int)visual.Drawing.Bounds.Bottom, 96.0, 96.0, PixelFormats.Pbgra32);
-      target.Render(visual);
-
-      using (var stream = new MemoryStream())
-      {
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(target));
-        encoder.Save(stream);
-        stream.Position = 0;
-        return new System.Drawing.Bitmap(stream);
-      }
-    }
   }
-
 
   public struct IconInfo
   {
-    public System.Drawing.Image Gdi { get; set; }
     public string Key { get; set; }
     public ImageSource Wpf { get; set; }
 
     public IconInfo(string key, string xamlDrawing)
     {
-      var drawingImage = Icons.DrawingStringToImage(xamlDrawing);
-      Wpf = drawingImage;
       Key = key;
-      Gdi = drawingImage.ToGdi();
-    }
-
-    public IconInfo(string key, System.Drawing.Image img)
-    {
-      Gdi = img;
-      Key = key;
-      Wpf = img.ToWpf();
+      Wpf = Icons.DrawingStringToImage(xamlDrawing);
     }
   }
 }

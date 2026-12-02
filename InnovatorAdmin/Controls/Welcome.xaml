@@ -1,0 +1,18 @@
+<UserControl x:Class="InnovatorAdmin.Controls.Welcome"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Margin" Value="5" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="MinHeight" Value="48" />
+    </Style>
+  </UserControl.Resources>
+  <UniformGrid Columns="2" VerticalAlignment="Top" MaxWidth="580" Margin="14,12">
+    <Button x:Name="installButton" Content="安装包(_I)" Click="Install_Click" />
+    <Button x:Name="createButton" Content="创建包(_E)" Click="Create_Click" />
+    <Button x:Name="compareButton" Content="比较包(_D)" Click="Compare_Click" />
+    <Button x:Name="studioButton" Content="AML Studio(_A)" Click="Studio_Click" />
+    <Button x:Name="scriptsButton" Content="脚本(_S)…" Click="Scripts_Click" />
+  </UniformGrid>
+</UserControl>

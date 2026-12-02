@@ -1,95 +1,99 @@
-﻿using Microsoft.WindowsAPICodePack.Shell;
-using Microsoft.WindowsAPICodePack.Taskbar;
+using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Shell;
 
 namespace InnovatorAdmin
 {
-  class AppContext : ApplicationContext
+  internal sealed class AppContext : Application
   {
-    public AppContext(Form mainForm) : base(mainForm)
+    public AppContext()
     {
-      GenerateBatFile();
-      this.MainForm.Shown += MainForm_Shown;
-      AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+      ShutdownMode = ShutdownMode.OnLastWindowClose;
     }
 
-    private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+    protected override void OnStartup(StartupEventArgs e)
+    {
+      GenerateBatFile();
+      AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+      if (MainWindow != null)
+        MainWindow.ContentRendered += MainWindow_ContentRendered;
+      base.OnStartup(e);
+    }
+
+    private static void MainWindow_ContentRendered(object sender, EventArgs e)
+    {
+      ((Window)sender).ContentRendered -= MainWindow_ContentRendered;
+      UpdateJumpList();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+      AppDomain.CurrentDomain.UnhandledException -= CurrentDomain_UnhandledException;
+      GenerateBatFile();
+      base.OnExit(e);
+    }
+
+    private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
       Utils.HandleError(e.ExceptionObject as Exception);
     }
 
-    void MainForm_Shown(object sender, EventArgs e)
-    {
-      this.MainForm.Shown -= MainForm_Shown;
-      UpdateJumpList();
-    }
-
-    protected override void OnMainFormClosed(object sender, EventArgs e)
-    {
-      if (Application.OpenForms.Count > 0)
-      {
-        this.MainForm = Application.OpenForms[0];
-      }
-      else
-      {
-        try
-        {
-          GenerateBatFile();
-          base.OnMainFormClosed(sender, e);
-        }
-        catch (Exception) {}  // Eat the error for now
-      }
-    }
-
     public static void UpdateJumpList()
     {
-      // Create a Jump List for AML Studio connections
+      if (Current is not AppContext app)
+        return;
+
       try
       {
-        var list = JumpList.CreateJumpList();
-        var currPath = Program.AssemblyPath;
-        JumpListLink link;
-        var links = new List<IJumpListItem>();
-
+        var executable = ExecutablePath();
+        var list = new JumpList();
         foreach (var conn in ConnectionManager.Current.Library.Connections)
         {
-          link = new JumpListLink(currPath, conn.ConnectionName);
-          link.Arguments = "\"/amlstudio:" + conn.ConnectionName + "\"";
-          link.IconReference = new IconReference(currPath, 1);
-          links.Add(link);
+          list.JumpItems.Add(new JumpTask
+          {
+            ApplicationPath = executable,
+            IconResourcePath = executable,
+            Arguments = "\"/amlstudio:" + conn.ConnectionName + "\"",
+            Title = conn.ConnectionName,
+            CustomCategory = "AML Studio"
+          });
         }
-
-        var amlStudioCat = new JumpListCustomCategory("AML Studio");
-        amlStudioCat.AddJumpListItems(links.ToArray());
-        list.AddCustomCategories(amlStudioCat);
-        list.Refresh();
-      }
-      catch (Exception) { }
-    }
-
-    private void GenerateBatFile()
-    {
-      try
-      {
-        var parentDir = Path.GetDirectoryName(Program.AssemblyPath);
-        var fileName = Path.GetFileName(Program.AssemblyPath);
-        var search = Path.GetFileName(parentDir);
-        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
-        if (search.EndsWith(version))
-          search = search.Substring(0, search.Length - version.Length) + "*";
-
-        var dir = Directory.GetParent(parentDir);
-        var latestDir = dir.GetDirectories(search).OrderByDescending(n => n.Name).First();
-        File.WriteAllText(Path.Combine(dir.FullName, "run.bat"),
-          string.Format("start \"\" \"{0}\\{1}\" %*", latestDir.FullName, fileName));
+        JumpList.SetJumpList(app, list);
       }
       catch (Exception ex)
       {
-        MessageBox.Show(ex.Message);
+        Utils.Logger?.LogWarning(ex, "无法更新 AML Studio 连接跳转列表。");
+      }
+    }
+
+    private static string ExecutablePath() => Path.ChangeExtension(typeof(Program).Assembly.Location, ".exe");
+
+    private static void GenerateBatFile()
+    {
+      try
+      {
+        var executable = new FileInfo(ExecutablePath());
+        var current = executable.Directory;
+        if (!executable.Exists || current?.Parent == null)
+          return;
+
+        var version = typeof(Program).Assembly.GetName().Version.ToString();
+        var search = current.Name.EndsWith(version, StringComparison.Ordinal)
+          ? current.Name.Substring(0, current.Name.Length - version.Length) + "*"
+          : current.Name;
+        var latest = current.Parent.GetDirectories(search)
+          .OrderByDescending(dir => dir.Name)
+          .Select(dir => Path.Combine(dir.FullName, executable.Name))
+          .FirstOrDefault(File.Exists);
+        if (latest != null)
+          File.WriteAllText(Path.Combine(current.Parent.FullName, "run.bat"), $"start \"\" \"{latest}\" %*");
+      }
+      catch (Exception ex)
+      {
+        Utils.Logger?.LogWarning(ex, "无法更新 AML Studio 启动脚本。");
       }
     }
   }

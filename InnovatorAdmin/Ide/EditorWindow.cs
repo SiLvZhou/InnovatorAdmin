@@ -3,12 +3,14 @@ using Innovator.Client;
 using InnovatorAdmin.Connections;
 using InnovatorAdmin.Controls;
 using InnovatorAdmin.Editor;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
-using System.Drawing;
+using DrawingColor = System.Drawing.Color;
+using DrawingRectangle = System.Drawing.Rectangle;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -17,19 +19,30 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Documents;
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
 using System.Xml;
 
 namespace InnovatorAdmin
 {
-  public partial class EditorWindow : FormBase
+  public partial class EditorWindow : Window
   {
     private const string GeneratedPage = "__GeneratedPage_";
 
-    private Timer _clock = new Timer();
-    private UiCommandManager _commands;
+    private readonly DispatcherTimer _clock = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly Dictionary<(Key, ModifierKeys), Action> _shortcuts = new();
+    private FullEditor _activeEditor;
+    private bool _allowRun = true;
+    private bool _isModal;
+    private bool _closed;
+    private bool _started;
+    private DrawingRectangle _normalBounds;
     private IPromise<IResultObject> _currentQuery;
-    private bool _disposeProxy = true;
+    private SharedProxy _ownedProxy;
     private Editor.AmlLinkElementGenerator _linkGenerator;
     private bool _loadingConnection = false;
     private DataSet _outputSet;
@@ -37,21 +50,32 @@ namespace InnovatorAdmin
     private Action _finishResultSave;
     private bool _outputTextSet = false;
     private bool _panelCollapsed;
+    private bool _splitVertically;
+    private GridLength _catalogWidth = new GridLength(220);
     private Dictionary<string, QueryParameter> _paramCache = new Dictionary<string, QueryParameter>();
     private IEditorProxy _proxy;
     private IResultObject _result;
     private string _soapAction;
     private DateTime _start = DateTime.UtcNow;
-    private string _uid;
-    private bool _updateCheckComplete = false;
-    private HttpClient _webService = new HttpClient();
+    private readonly string _reportId = CreateReportId();
+    private readonly HttpClient _webService = new HttpClient();
     private ConnectionType _oldConnType = ConnectionType.Innovator;
-    private DocumentViewer _docViewer = new DocumentViewer();
+    private WebBrowser _browser;
+    internal ConnectionData StartupConnection { get; set; }
+    internal static IEnumerable<EditorWindow> OpenWindows =>
+      Application.Current?.Windows.OfType<EditorWindow>() ?? Enumerable.Empty<EditorWindow>();
+
+    private IntPtr Handle => new WindowInteropHelper(this).Handle;
 
     public bool AllowRun
     {
-      get { return !splitEditors.Panel2Collapsed; }
-      set { splitEditors.Panel2Collapsed = !value; }
+      get => _allowRun;
+      set
+      {
+        _allowRun = value;
+        UpdateRunControls();
+        ArrangeEditorPanes(_splitVertically);
+      }
     }
     public OutputType PreferredMode { get; set; }
     public IEditorProxy Proxy
@@ -72,170 +96,82 @@ namespace InnovatorAdmin
       {
         _soapAction = value;
         if (_proxy != null) _proxy.Action = value;
-        btnSoapAction.Text = value + " ▼";
+        btnSoapAction.Content = (string.IsNullOrEmpty(value) ? "操作" : value) + " ▾";
       }
     }
-    public string Uid { get { return _uid; } }
+    internal string ReportId => _reportId;
 
-    private Color ConnectionColor
+    private void SetConnectionColor(DrawingColor color)
     {
-      get { return pnlConnectionShadow.ShadowColor; }
-      set
-      {
-        pnlConnectionShadow.ShadowColor = value;
-        pnlLeft.ShadowColor = value;
-        pnlRight.ShadowColor = value;
-
-        var logo = new Logo(value);
-        picLogo.Image = logo.Image;
-        this.Icon = logo.Icon;
-      }
+      connectionAccent.Background = new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B));
+      Icon = brandImage.Source = Logo.Tint(color);
     }
+
     public FullEditor InputEditor { get { return inputEditor; } }
     public FullEditor OutputEditor { get { return outputEditor; } }
 
-    public EditorWindow() : base()
+    public EditorWindow()
     {
       InitializeComponent();
 
-      this.TitleLabel = lblTitle;
-      this.MaximizeLabel = lblMaximize;
-      this.MinimizeLabel = lblMinimize;
-      this.CloseLabel = lblClose;
-      this.LeftBorderPanel = pnlLeft;
-      this.TopLeftCornerPanel = pnlTopLeft;
-      this.TopLeftPanel = pnlLeftTop;
-      this.TopBorderPanel = pnlTop;
-      this.TopRightCornerPanel = pnlTopRight;
-      this.TopRightPanel = pnlRightTop;
-      this.RightBorderPanel = pnlRight;
-      this.BottomRightCornerPanel = pnlBottomRight;
-      this.BottomBorderPanel = pnlBottom;
-      this.BottomLeftCornerPanel = pnlBottomLeft;
-      this.InitializeTheme();
+      Icon = brandImage.Source = Logo.Neutral;
+      PreferredMode = OutputType.Any;
+      lblVersion.Text = $"v{Assembly.GetExecutingAssembly().GetName().Version}，端口 {Program.PortNumber}";
+      tbcOutputView.Tag = false;
+      tbcOutputView.SelectedItem = pgTools;
+      progQuery.Visibility = Visibility.Collapsed;
+      UpdateRunControls();
 
-      InitializeDpi();
-
-      menuStrip.Renderer = new SimpleToolstripRenderer() { BaseColor = Color.White };
-      picLogo.Image = Properties.Resources.logo_black;
-      btnPanelToggle.BackColor = Color.White;
-      picLogo.MouseDown += SystemLabel_MouseDown;
-      picLogo.MouseUp += SystemLabel_MouseUp;
-
-      this.KeyPreview = true;
-      this.PreferredMode = OutputType.Any;
-
-      _uid = GetUid();
-      var assy = Assembly.GetExecutingAssembly().GetName().Version;
-      this.lblVersion.Text = string.Format("v{0}，端口 {1}", assy.ToString(), Program.PortNumber);
-
-      tbcOutputView.TabsVisible = false;
-
-      btnSoapAction.Visible = false;
-      exploreButton.Visible = false;
-      btnSubmit.Visible = false;
-
-      treeItems.CanExpandGetter = m => ((IEditorTreeNode)m).HasChildren;
-      treeItems.ChildrenGetter = m => ((IEditorTreeNode)m).GetChildren();
-      colName.ImageGetter = m => ((IEditorTreeNode)m).Image.Key;
-
-      foreach (var icon in Icons.All)
-      {
-        treeItems.SmallImageList.Images.Add(icon.Key, icon.Gdi);
-      }
-
-      _clock.Interval = 250;
       _clock.Tick += _clock_Tick;
       _panelCollapsed = Properties.Settings.Default.EditorWindowPanelCollapsed;
       UpdatePanelCollapsed();
+      ArrangeEditorPanes(Properties.Settings.Default.LastEditorSplitOrientation == "Vertical");
 
       _linkGenerator = new Editor.AmlLinkElementGenerator();
       _linkGenerator.AmlLinkClicked += _linkGenerator_AmlLinkClicked;
-
-      tbcOutputView.SelectedTab = pgTools;
-
       inputEditor.SelectionChanged += inputEditor_SelectionChanged;
+      inputEditor.RunRequested += inputEditor_RunRequested;
       inputEditor.FindAllAction = res => SetResult(res, 0);
-      inputEditor.BindToolStripItem(mniCut, System.Windows.Input.ApplicationCommands.Cut);
-      inputEditor.BindToolStripItem(mniCopy, System.Windows.Input.ApplicationCommands.Copy);
-      inputEditor.BindToolStripItem(mniPaste, System.Windows.Input.ApplicationCommands.Paste);
-      inputEditor.BindToolStripItem(mniUndo, System.Windows.Input.ApplicationCommands.Undo);
-      inputEditor.BindToolStripItem(mniRedo, System.Windows.Input.ApplicationCommands.Redo);
-
+      _activeEditor = inputEditor;
+      inputEditor.GotKeyboardFocus += (_, _) => SetActiveEditor(inputEditor);
+      outputEditor.GotKeyboardFocus += (_, _) => SetActiveEditor(outputEditor);
+      SetActiveEditor(inputEditor);
       UpdateTitle(null);
 
       if (_recentDocs.Count < 1 && !string.IsNullOrEmpty(Properties.Settings.Default.RecentDocument))
       {
-        try
-        {
-          lock (_lock)
-          {
-            _recentDocs.RaiseListChangedEvents = false;
-            foreach (var path in (Properties.Settings.Default.RecentDocument ?? "").Split('|').Where(d => !string.IsNullOrEmpty(d)))
-            {
-              _recentDocs.Add(path);
-            }
-          }
-        }
-        finally
-        {
-          _recentDocs.RaiseListChangedEvents = true;
-        }
+        foreach (var path in Properties.Settings.Default.RecentDocument.Split('|', StringSplitOptions.RemoveEmptyEntries))
+          _recentDocs.Add(path);
       }
-      BuildRecentDocsMenu();
-      _recentDocs.ListChanged += (s, e) => BuildRecentDocsMenu();
+      UpdateRecentDocsMenuState();
 
-      if (Properties.Settings.Default.LastEditorSplitOrientation == Orientation.Vertical)
-      {
-        splitViewVertically();
-      }
+      Loaded += EditorWindow_Loaded;
+      LocationChanged += (_, _) => RememberBounds();
+      SizeChanged += (_, _) => RememberBounds();
 
-      // Wire up the commands
-      _commands = new UiCommandManager(this);
-      inputEditor.KeyDown += _commands.OnKeyDown;
-      outputEditor.KeyDown += _commands.OnKeyDown;
-      _commands.Add(new UiCommand("未连接 ▼", null)
-        .WithIcon(new IconInfo("change-connection", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
-  <DrawingGroup.Children>
-    <GeometryDrawing Brush='#00FFFFFF' Geometry='F1M16,16L0,16 0,0 16,0z' />
-    <GeometryDrawing Brush='#FFF6F6F6' Geometry='F1M11,11.7744C13.018,10.7234 14.352,8.6274 14.352,6.2554 14.352,6.2034 14.349,6.1514 14.343,6.0434 14.229,2.6574 11.486,0.00539999999999985 8.102,0.00539999999999985 4.656,0.00539999999999985 1.852,2.8094 1.852,6.2554 1.852,6.4394 1.862,6.6204 1.878,6.7954 1.892,6.9554 1.915,7.1124 1.943,7.2844 2.256,9.1724 3.395,10.7584 5,11.6684L5,12.0004 3,12.0004 3,15.0004 6,15.0004 6,16.0004 10,16.0004 10,15.0004 13,15.0004 13,12.0004 11,12.0004z' />
-    <GeometryDrawing Brush='#FF414141' Geometry='F1M8.0981,8.1382C8.1991,8.1402 8.2991,8.1402 8.4001,8.1402 8.6611,8.1402 8.9241,8.1322 9.1891,8.1192 8.9611,8.8632 8.6211,9.6782 8.1761,10.5642 8.1511,10.5642 8.1271,10.5682 8.1021,10.5682 7.9751,10.5682 7.8481,10.5602 7.7241,10.5492 7.3471,9.7112 7.0581,8.8802 6.8781,8.0702 7.2711,8.1092 7.6781,8.1342 8.0981,8.1382 M3.9671,7.4742C4.5651,7.6582 5.2501,7.8332 6.0251,7.9572 6.1791,8.7422 6.4311,9.5452 6.7611,10.3532 5.4181,9.9142 4.3681,8.8342 3.9671,7.4742 M3.7891,6.2552C3.7891,5.6412 3.9201,5.0582 4.1511,4.5292 4.6651,4.6802 5.2381,4.8242 5.8761,4.9322 5.8441,5.2372 5.8221,5.5482 5.8191,5.8762 5.8141,6.2772 5.8441,6.6882 5.8921,7.1032 5.0851,6.9562 4.3881,6.7552 3.8051,6.5582 3.7971,6.4572 3.7891,6.3572 3.7891,6.2552 M6.5391,2.2392C6.3231,2.7822 6.1231,3.4052 5.9911,4.1202 5.4721,4.0302 4.9971,3.9152 4.5641,3.7932 5.0491,3.0962 5.7371,2.5522 6.5391,2.2392 M6.6861,5.0482C7.1381,5.0992 7.6091,5.1332 8.0981,5.1382 8.1991,5.1392 8.2991,5.1402 8.4001,5.1402 8.7661,5.1402 9.1371,5.1282 9.5151,5.1002 9.5451,5.3542 9.5641,5.6132 9.5681,5.8852 9.5721,6.3182 9.5171,6.7862 9.4121,7.2862 8.9731,7.3182 8.5431,7.3242 8.1061,7.3212 7.6291,7.3162 7.1701,7.2812 6.7281,7.2292 6.6641,6.7722 6.6311,6.3222 6.6351,5.8842 6.6391,5.5952 6.6591,5.3182 6.6861,5.0482 M7.5531,1.9822C7.7331,1.9582 7.9151,1.9432 8.1021,1.9432 8.2261,1.9432 8.3471,1.9512 8.4681,1.9612 8.8191,2.5702 9.1761,3.3452 9.3831,4.2912 8.9551,4.3212 8.5341,4.3252 8.1061,4.3212 7.6571,4.3162 7.2211,4.2852 6.8021,4.2382 6.9771,3.3262 7.2661,2.5772 7.5531,1.9822 M11.6641,3.8252C11.1481,4.0022 10.6641,4.1252 10.2011,4.1972 10.0391,3.4242 9.7871,2.7582 9.5121,2.1842 10.3941,2.4892 11.1461,3.0692 11.6641,3.8252 M12.0661,4.5562C12.2891,5.0782 12.4141,5.6522 12.4141,6.2552 12.4141,6.3502 12.4061,6.4422 12.4001,6.5352 11.6211,6.8752 10.9221,7.0772 10.2651,7.1832 10.3481,6.7242 10.3901,6.2872 10.3851,5.8762 10.3831,5.5762 10.3591,5.2892 10.3281,5.0092 10.8731,4.9242 11.4491,4.7782 12.0661,4.5562 M9.1401,10.4372C9.5491,9.5762 9.8651,8.7762 10.0681,8.0412 10.7381,7.9552 11.4511,7.7842 12.2321,7.4912 11.7991,8.9432 10.6191,10.0702 9.1401,10.4372 M10.0001,12.0002L9.0001,12.0002 9.0001,11.4062C11.4681,10.9752 13.3511,8.8462 13.3511,6.2552 13.3511,6.1952 13.3441,6.1372 13.3441,6.0772 13.2481,3.2612 10.9411,1.0052 8.1021,1.0052 5.2021,1.0052 2.8521,3.3562 2.8521,6.2552 2.8521,6.4092 2.8611,6.5592 2.8741,6.7082 2.8861,6.8432 2.9061,6.9752 2.9271,7.1072 2.9281,7.1122 2.9281,7.1162 2.9291,7.1202 3.2821,9.2452 4.9101,10.9202 7.0001,11.3702L7.0001,12.0002 6.0001,12.0002 6.0001,13.0002 4.0001,13.0002 4.0001,14.0002 7.0001,14.0002 7.0001,15.0002 9.0001,15.0002 9.0001,14.0002 12.0001,14.0002 12.0001,13.0002 10.0001,13.0002z' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M10.3281,5.0093C10.8731,4.9243 11.3861,4.7783 12.0021,4.5563 12.2241,5.0783 12.4021,5.6523 12.4021,6.2553 12.4021,6.3503 12.4081,6.4423 12.4021,6.5353 11.6231,6.8753 10.9221,7.0773 10.2651,7.1833 10.3481,6.7243 10.3911,6.2873 10.3851,5.8763 10.3831,5.5763 10.3591,5.2893 10.3281,5.0093' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M11.6641,3.8252C11.1481,4.0022 10.6641,4.1252 10.2011,4.1972 10.0391,3.4242 9.7871,2.7582 9.5121,2.1842 10.3941,2.4892 11.1461,3.0692 11.6641,3.8252' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M8.1021,10.5684C7.9751,10.5684 7.8481,10.5604 7.7241,10.5484 7.3471,9.7114 7.0581,8.8804 6.8781,8.0694 7.2711,8.1094 7.6781,8.1344 8.0981,8.1384 8.1991,8.1404 8.2991,8.1404 8.4001,8.1404 8.6611,8.1404 8.9241,8.1324 9.1891,8.1194 8.9611,8.8624 8.6221,9.6774 8.1761,10.5644 8.1511,10.5644 8.1271,10.5684 8.1021,10.5684' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M8.1021,7.355C7.6251,7.35 7.1441,7.281 6.7021,7.229 6.6391,6.772 6.6311,6.322 6.6351,5.884 6.6391,5.595 6.6551,5.318 6.6821,5.048 7.1341,5.1 7.6091,5.15 8.0981,5.155 8.1991,5.157 8.2991,5.155 8.4001,5.155 8.7661,5.155 9.1371,5.128 9.5161,5.1 9.5451,5.354 9.5641,5.613 9.5681,5.885 9.5721,6.318 9.5181,6.787 9.4121,7.287 8.9731,7.318 8.5401,7.358 8.1021,7.355' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M8.1021,1.9429C8.2261,1.9429 8.3471,1.9509 8.4681,1.9619 8.8191,2.5699 9.1751,3.3449 9.3821,4.2919 8.9541,4.3209 8.5301,4.3599 8.1021,4.3559 7.6531,4.3509 7.2211,4.3029 6.8021,4.2559 6.9771,3.3439 7.2661,2.5769 7.5531,1.9819 7.7331,1.9589 7.9151,1.9429 8.1021,1.9429' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M6.5396,2.2393C6.3226,2.7813 6.1236,3.4053 5.9906,4.1203 5.4726,4.0303 4.9976,3.9153 4.5636,3.7933 5.0496,3.0963 5.7366,2.5523 6.5396,2.2393' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M3.7896,6.2554C3.7896,5.6414 3.9206,5.0584 4.1506,4.5284 4.6656,4.6804 5.2376,4.8234 5.8766,4.9324 5.8446,5.2364 5.8216,5.5484 5.8186,5.8764 5.8136,6.2774 5.8446,6.6884 5.8926,7.1034 5.0856,6.9564 4.3886,6.7554 3.8056,6.5584 3.7976,6.4574 3.7896,6.3574 3.7896,6.2554' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M4.002,7.4741C4.6,7.6581 5.228,7.8331 6.002,7.9571 6.156,8.7431 6.431,9.5451 6.761,10.3531 5.419,9.9141 4.402,8.8341 4.002,7.4741' />
-    <GeometryDrawing Brush='#FFF0EFF1' Geometry='F1M9.1016,10.4355C9.5116,9.5745 9.8686,8.7755 10.0726,8.0415 10.7426,7.9555 11.4516,7.7495 12.2326,7.4555 11.7986,8.9075 10.5816,10.0685 9.1016,10.4355' />
-  </DrawingGroup.Children>
-</DrawingGroup>"))
-        .Bind<Control>(btnEditConnections, this, e => e.KeyCode == Keys.Q && e.Modifiers == Keys.Control, ChangeConnection));
-      _commands.Add(new UiCommand("操作", null)
-        .WithIcon(Icons.Event16)
-        .Bind<Control>(btnSoapAction, this, e => e.KeyCode == Keys.M && e.Modifiers == Keys.Control, ChangeSoapAction));
-      _commands.Add<Editor.FullEditor>(mniNewDocument, e => e.KeyCode == Keys.N && e.Modifiers == (Keys.Control), c =>
+      BindCommand(btnEditConnections, Key.Q, ModifierKeys.Control, ChangeConnection);
+      BindCommand(btnSoapAction, Key.M, ModifierKeys.Control, ChangeSoapAction);
+      BindEditorCommand(mniNewDocument, Key.N, ModifierKeys.Control, c =>
       {
         c.NewFile();
         UpdateTitle(null);
       });
-      _commands.Add<Control>(mniNewWindow, e => e.KeyCode == Keys.N && e.Modifiers == (Keys.Control | Keys.Shift), c => NewWindow().Show());
-      _commands.Add<Editor.FullEditor>(mniOpen, e => e.KeyCode == Keys.O && e.Modifiers == Keys.Control, c =>
+      BindCommand(mniNewWindow, Key.N, ModifierKeys.Control | ModifierKeys.Shift, () => NewWindow().Show());
+      BindEditorCommand(mniOpen, Key.O, ModifierKeys.Control, c =>
       {
         var dialog = new Microsoft.Win32.OpenFileDialog { Title = "打开文档" };
-        if (dialog.ShowDialog() == true)
+        if (dialog.ShowDialog(this) == true)
         {
           OpenFile(c, dialog.FileName);
         }
       });
-      _commands.Add<Editor.FullEditor>(mniSave, e => e.KeyCode == Keys.S && e.Modifiers == Keys.Control, c => Save(c, false));
-      _commands.Add<Editor.FullEditor>(mniSaveAs, e => e.KeyCode == Keys.S && e.Modifiers == (Keys.Control | Keys.Shift), c => Save(c, true));
-      _commands.Add<Editor.FullEditor>(mniFind, null, c => c.Find());
-      _commands.Add<Editor.FullEditor>(mniFindNext, null, c => c.FindNext());
-      _commands.Add<Editor.FullEditor>(mniFindPrevious, null, c => c.FindPrevious());
-      _commands.Add<Editor.FullEditor>(mniReplace, null, c => c.Replace());
-      _commands.Add<Editor.FullEditor>(mniGoTo, e => e.KeyCode == Keys.G && e.Modifiers == Keys.Control, c =>
+      BindEditorCommand(mniSave, Key.S, ModifierKeys.Control, c => Save(c, false));
+      BindEditorCommand(mniSaveAs, Key.S, ModifierKeys.Control | ModifierKeys.Shift, c => Save(c, true));
+      BindEditorCommand(mniFind, null, c => c.Find());
+      BindEditorCommand(mniFindNext, null, c => c.FindNext());
+      BindEditorCommand(mniFindPrevious, null, c => c.FindPrevious());
+      BindEditorCommand(mniReplace, null, c => c.Replace());
+      BindEditorCommand(mniGoTo, Key.G, ModifierKeys.Control, c =>
       {
         var dialog = new InputBox
         {
@@ -255,29 +191,29 @@ namespace InnovatorAdmin
           c.Editor.TextArea.Caret.Line = line;
         }
       });
-      _commands.Add<Editor.FullEditor>(mniTidy, e => e.KeyCode == Keys.T && e.Modifiers == Keys.Control, c => TransformSelection(c, c.Helper.Format));
-      _commands.Add<Editor.FullEditor>(mniMinify, null, c => TransformSelection(c, c.Helper.Minify));
-      _commands.Add<Editor.FullEditor>(mniMd5Encode, null, c => c.ReplaceSelectionSegments(t => ConnectionDataExtensions.CalcMD5(t)));
-      _commands.Add<Editor.FullEditor>(mniBase64Encode, null, c => c.ReplaceSelectionSegments(t => Convert.ToBase64String(Encoding.UTF8.GetBytes(t))));
-      _commands.Add<Editor.FullEditor>(mniBase64Decode, null, c => c.ReplaceSelectionSegments(t => Encoding.UTF8.GetString(Convert.FromBase64String(t))));
-      _commands.Add<Editor.FullEditor>(mniDoubleToSingleQuotes, null, c => c.ReplaceSelectionSegments(t => t.Replace('"', '\'')));
-      _commands.Add<Editor.FullEditor>(mniSingleToDoubleQuotes, null, c => c.ReplaceSelectionSegments(t => t.Replace('\'', '"')));
-      _commands.Add<Editor.FullEditor>(mniUppercase, null, c => c.TransformUppercase());
-      _commands.Add<Editor.FullEditor>(mniLowercase, null, c => c.TransformLowercase());
-      _commands.Add<Editor.FullEditor>(mniMoveUpCurrentLine, null, c => c.MoveLineUp());
-      _commands.Add<Editor.FullEditor>(mniMoveDownCurrentLine, null, c => c.MoveLineDown());
-      _commands.Add<Editor.FullEditor>(mniToggleSingleLineComment, e => e.Modifiers == Keys.Control && e.KeyCode == Keys.Q, LineToggleComment);
-      _commands.Add<Editor.FullEditor>(mniSingleLineComment, e => e.Modifiers == Keys.Control && e.KeyCode == Keys.K, LineComment);
-      _commands.Add<Editor.FullEditor>(mniSingleLineUncomment, e => e.Modifiers == (Keys.Control | Keys.Shift) && e.KeyCode == Keys.K, LineUncomment);
-      _commands.Add<Editor.FullEditor>(mniBlockComment, e => e.Modifiers == (Keys.Control | Keys.Shift) && e.KeyCode == Keys.Q, BlockComment);
-      _commands.Add<Editor.FullEditor>(mniBlockUncomment, null, BlockUncomment);
-      _commands.Add<Editor.FullEditor>(mniInsertNewGuid, null, c => c.ReplaceSelectionSegments(t => Guid.NewGuid().ToString("N").ToUpperInvariant()));
-      _commands.Add<Editor.FullEditor>(mniRefreshIntellisense, null, c =>
+      BindEditorCommand(mniTidy, Key.T, ModifierKeys.Control, c => TransformSelection(c, c.Helper.Format));
+      BindEditorCommand(mniMinify, null, c => TransformSelection(c, c.Helper.Minify));
+      BindEditorCommand(mniMd5Encode, null, c => c.ReplaceSelectionSegments(t => ConnectionDataExtensions.CalcMD5(t)));
+      BindEditorCommand(mniBase64Encode, null, c => c.ReplaceSelectionSegments(t => Convert.ToBase64String(Encoding.UTF8.GetBytes(t))));
+      BindEditorCommand(mniBase64Decode, null, c => c.ReplaceSelectionSegments(t => Encoding.UTF8.GetString(Convert.FromBase64String(t))));
+      BindEditorCommand(mniDoubleToSingleQuotes, null, c => c.ReplaceSelectionSegments(t => t.Replace('"', '\'')));
+      BindEditorCommand(mniSingleToDoubleQuotes, null, c => c.ReplaceSelectionSegments(t => t.Replace('\'', '"')));
+      BindEditorCommand(mniUppercase, null, c => c.TransformUppercase());
+      BindEditorCommand(mniLowercase, null, c => c.TransformLowercase());
+      BindEditorCommand(mniMoveUpCurrentLine, null, c => c.MoveLineUp());
+      BindEditorCommand(mniMoveDownCurrentLine, null, c => c.MoveLineDown());
+      BindEditorCommand(mniToggleSingleLineComment, null, LineToggleComment);
+      BindEditorCommand(mniSingleLineComment, Key.K, ModifierKeys.Control, LineComment);
+      BindEditorCommand(mniSingleLineUncomment, Key.K, ModifierKeys.Control | ModifierKeys.Shift, LineUncomment);
+      BindEditorCommand(mniBlockComment, Key.Q, ModifierKeys.Control | ModifierKeys.Shift, BlockComment);
+      BindEditorCommand(mniBlockUncomment, null, BlockUncomment);
+      BindEditorCommand(mniInsertNewGuid, null, c => c.ReplaceSelectionSegments(t => Guid.NewGuid().ToString("N").ToUpperInvariant()));
+      BindEditorCommand(mniRefreshIntellisense, null, c =>
       {
         if (_proxy is ArasEditorProxy proxy)
           ArasMetadataProvider.Cached(proxy.Connection).Reset();
       });
-      _commands.Add<Editor.FullEditor>(mniXmlToEntity, null, c => c.ReplaceSelectionSegments(t =>
+      BindEditorCommand(mniXmlToEntity, null, c => c.ReplaceSelectionSegments(t =>
       {
         try
         {
@@ -299,7 +235,7 @@ namespace InnovatorAdmin
           return t.Replace("<", "&lt;").Replace(">", "&gt;").Replace("&", "&amp;");
         }
       }));
-      _commands.Add<Editor.FullEditor>(mniEntityToXml, null, c => c.ReplaceSelectionSegments(t =>
+      BindEditorCommand(mniEntityToXml, null, c => c.ReplaceSelectionSegments(t =>
       {
         try
         {
@@ -322,16 +258,12 @@ namespace InnovatorAdmin
         }
         return t;
       }));
-      _commands.Add<Control>(mniPreferences, null, c =>
+      BindCommand(mniPreferences, null, () =>
       {
-        using (var dialog = new Dialog.SettingsDialog())
-        {
-          dialog.Message = "配置 Innovator Admin";
-          dialog.ShowDialog();
-        }
+        new Dialog.SettingsDialog().ShowDialog(Handle);
       });
-      _commands.Add<Control>(horizontalSplitToolStripMenuItem, null, c => splitViewHorizontally(true));
-      _commands.Add<Control>(verticalSplitToolStripMenuItem, null, c => splitViewVertically(true));
+      BindCommand(horizontalSplitToolStripMenuItem, null, () => SaveSplitOrientation(false));
+      BindCommand(verticalSplitToolStripMenuItem, null, () => SaveSplitOrientation(true));
 
       var installCommand = new UiCommand("安装包", "将元数据包导入 Innovator 实例")
         .WithIcon(new IconInfo("install-package", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
@@ -343,7 +275,7 @@ namespace InnovatorAdmin
     <GeometryDrawing Brush='#FF00529C' Geometry='F1M4,2.937L4,8 5,8 5,2.919 7.148,5.06 7.855,4.353 4.515,0.999999999999999 1.163,4.353 1.87,5.06z' />
   </DrawingGroup.Children>
 </DrawingGroup>"))
-        .Bind(mniInstall, null, () =>
+        .Bind(mniInstall, () =>
         {
           var main = new Main();
           main.GoToStep(new InstallSource());
@@ -359,7 +291,7 @@ namespace InnovatorAdmin
     <GeometryDrawing Brush='#FFC17C1A' Geometry='F1M6,6L7,6 7,7 6,7z M2,6L3,6 3,7 2,7z M7,3L6,3 6,2 7,2z M3,3L2,3 2,2 3,2z M4,4L5,4 5,5 4,5z M8,5L8,4 6,4 6,3 5,3 5,1 4,1 4,3 3,3 3,4 1,4 1,5 3,5 3,6 4,6 4,8 5,8 5,6 6,6 6,5z' />
   </DrawingGroup.Children>
 </DrawingGroup>"))
-        .Bind(mniCreate, null, () =>
+        .Bind(mniCreate, () =>
         {
           var main = new Main();
           main.GoToStep(new ConnectionSelection
@@ -378,7 +310,7 @@ namespace InnovatorAdmin
     <GeometryDrawing Brush='#FF00539C' Geometry='F1M4.7368,5.7285L4.0288,5.0205 5.0368,4.0065 2.4998,3.9985C2.2248,3.9985,1.9998,4.2225,1.9998,4.4985L2.0018,5.9915 0.9998,5.9915 0.9998,4.4985C0.9998,3.6705,1.6728,3.0065,2.4998,3.0065L5.0538,3.0065 3.9768,1.9255 4.6878,1.2145 6.9738,3.4925z M11.2368,10.2625L11.9448,10.9715 10.9368,11.9845 13.4738,11.9935C13.7488,11.9935,13.9738,11.7685,13.9738,11.4935L13.9718,9.9995 14.9738,9.9995 14.9738,11.4935C14.9738,12.3205,14.3008,12.9845,13.4738,12.9845L10.9188,12.9845 11.9968,14.0665 11.2858,14.7775 8.9998,12.4995z' />
   </DrawingGroup.Children>
 </DrawingGroup>"))
-        .Bind(mniCompare, null, () =>
+        .Bind(mniCompare, () =>
         {
           var main = new Main();
           main.GoToStep(new CompareSelect());
@@ -401,8 +333,8 @@ namespace InnovatorAdmin
         document.Blocks.Add(new Paragraph(new Run("工具") { FontSize = document.FontSize * 1.5 }));
         document.Blocks.Add(new Paragraph(new Run("可使用以下工具在数据库之间迁移解决方案，例如从预发布环境迁移到生产环境。")));
         var grid = new System.Windows.Controls.Grid();
-        grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition() { Width = System.Windows.GridLength.Auto });
-        grid.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition() { Width = System.Windows.GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
         installCommand.AddToGrid(grid);
         createCommand.AddToGrid(grid);
         compareCommand.AddToGrid(grid);
@@ -415,15 +347,51 @@ namespace InnovatorAdmin
       _docViewer.TryNavigate("Help", "快速入门");
     }
 
-    protected override void OnSizeChanged(EventArgs e)
+    private void SetActiveEditor(FullEditor editor)
     {
-      base.OnSizeChanged(e);
+      _activeEditor = editor;
+      mniCut.CommandTarget = mniCopy.CommandTarget = mniPaste.CommandTarget =
+        mniUndo.CommandTarget = mniRedo.CommandTarget = editor.Editor.TextArea;
+    }
 
-      var resizeMargin = this.WindowState == FormWindowState.Maximized ? 0 : 3;
-      tblMain.ColumnStyles[0].Width = resizeMargin;
-      tblMain.ColumnStyles[tblMain.ColumnStyles.Count - 1].Width = resizeMargin;
-      tblMain.RowStyles[0].Height = resizeMargin;
-      tblMain.RowStyles[tblMain.RowStyles.Count - 1].Height = resizeMargin;
+    private void BindEditorCommand(MenuItem item, Key? key, Action<FullEditor> action)
+      => BindEditorCommand(item, key, ModifierKeys.None, action);
+
+    private void BindEditorCommand(MenuItem item, Key? key, ModifierKeys modifiers, Action<FullEditor> action)
+      => BindCommand(item, key, modifiers, () => action(_activeEditor));
+
+    private void BindCommand(MenuItem item, Key? key, Action action)
+      => BindCommand(item, key, ModifierKeys.None, action);
+
+    private void BindCommand(Control item, Key? key, ModifierKeys modifiers, Action action)
+    {
+      if (item is MenuItem menu)
+        menu.Click += (_, _) => RunUiAction(action);
+      else if (item is Button button)
+        button.Click += (_, _) => RunUiAction(action);
+
+      if (key.HasValue)
+        _shortcuts.Add((key.Value, modifiers), action);
+    }
+
+    private static void RunUiAction(Action action)
+    {
+      try { action(); }
+      catch (Exception ex) { Utils.HandleError(ex); }
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+      base.OnPreviewKeyDown(e);
+      if (e.Handled)
+        return;
+
+      var key = e.Key == Key.System ? e.SystemKey : e.Key;
+      if (_shortcuts.TryGetValue((key, e.KeyboardDevice.Modifiers), out var action))
+      {
+        RunUiAction(action);
+        e.Handled = true;
+      }
     }
 
     private void Save(FullEditor editor, bool forceFilePrompt)
@@ -457,89 +425,109 @@ namespace InnovatorAdmin
     public void SetConnection(IAsyncConnection conn, string name = null)
     {
       if (conn == null) throw new ArgumentNullException("conn");
-      exploreButton.Visible = true;
-      SetProxy(new ArasEditorProxy(conn, name ?? conn.Database));
-      _disposeProxy = false;
+      SetProxy(new ArasEditorProxy(conn, name ?? conn.Database), null);
       _oldConnType = ConnectionType.Innovator;
     }
 
     public async Task<bool> SetConnection(ConnectionData conn)
     {
-      if (!_loadingConnection && !string.IsNullOrEmpty(conn.Url))
+      if (_closed || _loadingConnection || string.IsNullOrEmpty(conn?.Url))
+        return false;
+
+      _loadingConnection = true;
+      UpdateRunControls();
+      if (inputEditor.Document.TextLength == 0 || conn.Type != _oldConnType)
       {
-        _loadingConnection = true;
-        btnSoapAction.Visible = false;
-        exploreButton.Visible = false;
-        btnSubmit.Visible = false;
+        var lastQuery = SnippetManager.Instance.GetLastQueryByConnection(conn.ConnectionName);
+        inputEditor.Text = lastQuery.Text;
+        SoapAction = lastQuery.Action;
+        inputEditor.CleanUndoStack();
+      }
+      _oldConnType = conn.Type;
 
-        if (inputEditor.Document.TextLength <= 0 || conn.Type != _oldConnType)
+      try
+      {
+        btnEditConnections.Content = "正在连接… ▾";
+        var proxy = await ProxyFactory.FromConn(conn);
+        if (_closed)
         {
-          var lastQuery = SnippetManager.Instance.GetLastQueryByConnection(conn.ConnectionName);
-          inputEditor.Text = lastQuery.Text;
-          this.SoapAction = lastQuery.Action;
-          inputEditor.CleanUndoStack();
+          proxy.Dispose();
+          return false;
         }
-        _oldConnType = conn.Type;
-
-        try
-        {
-          btnEditConnections.Text = "正在连接… ▼";
-          var proxy = await ProxyFactory.FromConn(conn);
-          SetProxy(proxy);
-          _disposeProxy = true;
-        }
-        catch (Exception ex)
-        {
-          lblProgress.Text = ex.Message;
-          btnEditConnections.Text = "未连接 ▼";
-          btnEditConnections.Visible = true;
-        }
-        _loadingConnection = false;
+        SetProxy(proxy);
         return true;
       }
-      return false;
+      catch (Exception ex)
+      {
+        if (!_closed)
+        {
+          lblProgress.Text = ex.Message;
+          btnEditConnections.Content = _proxy == null ? "未连接 ▾" : _proxy.Name + " ▾";
+        }
+        return false;
+      }
+      finally
+      {
+        _loadingConnection = false;
+        if (!_closed)
+          UpdateRunControls();
+      }
     }
 
     public void SetProxy(IEditorProxy proxy)
     {
+      if (!ReferenceEquals(_proxy, proxy))
+        SetProxy(proxy, proxy == null ? null : new SharedProxy(proxy));
+    }
+
+    private void SetProxy(IEditorProxy proxy, SharedProxy ownership)
+    {
+      CancelCurrentQuery();
       DisposeProxy();
 
       _proxy = proxy;
+      _ownedProxy = ownership;
       UpdateTitle(null);
       _docViewer.SetProxy(proxy as ArasEditorProxy);
-      if (proxy == null)
-        return;
+      treeItems.Items.Clear();
+      inputEditor.Helper = proxy?.GetHelper();
+      outputEditor.Helper = proxy?.GetOutputHelper();
+      btnEditConnections.Content = (proxy?.Name ?? "未连接") + " ▾";
 
-      btnSubmit.Visible = true;
-      if (_proxy.GetActions().Any())
-      {
-        _proxy.Action = _soapAction;
-        btnSoapAction.Visible = true;
-      }
+      if (proxy?.GetActions().Any() == true)
+        proxy.Action = _soapAction;
+      if (proxy?.ConnData != null)
+        SetConnectionColor(proxy.ConnData.Color);
       else
       {
-        btnSoapAction.Visible = false;
+        connectionAccent.Background = Brushes.LightGray;
+        Icon = brandImage.Source = Logo.Neutral;
       }
-      
-      inputEditor.Helper = _proxy.GetHelper();
-      outputEditor.Helper = _proxy.GetOutputHelper();
-      btnEditConnections.Text = string.Format("{0} ▼", _proxy.Name);
+      UpdateRunControls();
+      InitializeUi(proxy as ArasEditorProxy);
 
-      if (proxy.ConnData != null)
+      if (proxy != null)
       {
-        btnEditConnections.Visible = true;
-        this.ConnectionColor = proxy.ConnData.Color;
-      }
-      InitializeUi(_proxy as ArasEditorProxy);
-      treeItems.Roots = null;
-      treeItems.RebuildAll(false);
-      _proxy.GetNodes()
-        .UiPromise(this)
-        .Done(r =>
+        proxy.GetNodes().UiPromise(this).Done(nodes =>
         {
-          treeItems.Roots = r;
+          if (_closed || !ReferenceEquals(_proxy, proxy))
+            return;
+          foreach (var node in nodes)
+            treeItems.Items.Add(CreateTreeItem(node));
         });
+      }
     }
+
+    private void UpdateRunControls()
+    {
+      var connected = !_loadingConnection && _proxy != null;
+      btnSoapAction.Visibility = ShowWhen(connected && _proxy.GetActions().Any());
+      exploreButton.Visibility = ShowWhen(connected && _proxy is ArasEditorProxy && _proxy.ConnData != null);
+      runTools.Visibility = ShowWhen(connected && AllowRun);
+      runMore.IsEnabled = _currentQuery == null;
+    }
+
+    private static Visibility ShowWhen(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
     public static IEnumerable<ItemReference> GetItems(IAsyncConnection conn, string query, int offset)
     {
@@ -552,125 +540,116 @@ namespace InnovatorAdmin
     }
     public static IEnumerable<ItemReference> GetItems(Connections.ConnectionData conn)
     {
-      return GetItems(d => d.SetConnection(conn));
+      return GetItems(d => { _ = d.SetConnection(conn); });
     }
     public static IEnumerable<ItemReference> GetItems(Action<EditorWindow> setConn)
     {
-      return GetItems(setConn, null);
+      return GetItems(setConn, IntPtr.Zero);
     }
 
-    internal static IEnumerable<ItemReference> GetItems(Action<EditorWindow> setConn, IWin32Window owner)
+    internal static IEnumerable<ItemReference> GetItems(Action<EditorWindow> setConn, IntPtr owner)
     {
-      using (var dialog = new EditorWindow())
+      var dialog = new EditorWindow { _selectResultItems = true, PreferredMode = OutputType.Table };
+      dialog.tbcOutputView.SelectedItem = dialog.pgTableOutput;
+      if (dialog.ShowEditorDialog(owner, setConn) == true
+        && GetResultGrid(dialog.tbcOutputView.SelectedItem as TabItem) is ResultGrid grid)
       {
-        dialog._selectResultItems = true;
-        dialog.tbcOutputView.TabsVisible = false;
-        dialog.tbcOutputView.SelectedTab = dialog.pgTableOutput;
-        dialog.PreferredMode = OutputType.Table;
-        setConn(dialog);
-        if ((owner == null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == DialogResult.OK
-          && GetResultGrid(dialog.tbcOutputView.SelectedTab) is ResultGrid grid)
-        {
-          return grid.SelectedResultRows()
-            .Where(row => row.Table.Columns.Contains(Extensions.AmlTable_TypeName) && row.Table.Columns.Contains("id"))
-            .Where(row => row[Extensions.AmlTable_TypeName] is string && row["id"] is string)
-            .Select(row => new ItemReference((string)row[Extensions.AmlTable_TypeName], (string)row["id"])
-            {
-              KeyedName = row.Table.Columns.Contains("keyed_name") ? row["keyed_name"] as string : null
-            }).ToList();
-        }
-        return Enumerable.Empty<ItemReference>();
+        return SelectableResultRows(grid)
+          .Select(row => new ItemReference((string)row[Extensions.AmlTable_TypeName], (string)row["id"])
+          {
+            KeyedName = row.Table.Columns.Contains("keyed_name") ? row["keyed_name"] as string : null
+          }).ToList();
+      }
+      return Enumerable.Empty<ItemReference>();
+    }
+
+    internal bool? ShowEditorDialog(IntPtr owner, Action<EditorWindow> configure = null)
+    {
+      _isModal = true;
+      dialogActions.Visibility = Visibility.Visible;
+      btnOk.IsEnabled = !_selectResultItems;
+      if (owner != IntPtr.Zero)
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+      try
+      {
+        configure?.Invoke(this);
+        return Dialog.ModalWindow.Show(this, owner);
+      }
+      finally
+      {
+        if (!_closed)
+          Close();
       }
     }
 
-    protected override void OnFormClosed(FormClosedEventArgs e)
-    {
-      base.OnFormClosed(e);
-      SaveFormBounds();
-      DisposeProxy();
-    }
+    private void Accept_Click(object sender, RoutedEventArgs e) => DialogResult = true;
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    private async void EditorWindow_Loaded(object sender, RoutedEventArgs e)
     {
-      base.OnKeyDown(e);
-      _commands.OnKeyDown(this, e);
-    }
+      if (_started)
+        return;
 
-    protected override void OnLoad(EventArgs e)
-    {
       try
       {
-        base.OnLoad(e);
+        if (!_isModal)
+          Dialog.WindowPlacement.Restore(this, Properties.Settings.Default.EditorWindow_Bounds, minimumSize: 200);
+        _started = true;
+        UpdateRecentDocsMenuState();
+        RecentDocumentsChanged += UpdateRecentDocsMenuState;
+        RememberBounds();
+        inputEditor.Editor.Focus();
 
-        if (!this.Modal)
+        if (_proxy == null && !_loadingConnection)
         {
-          var col1 = tblMain.GetColumn(btnOk);
-          var col2 = tblMain.GetColumn(btnCancel);
-          tblMain.Controls.Remove(btnOk);
-          tblMain.Controls.Remove(btnCancel);
-          tblMain.ColumnStyles[col1].SizeType = SizeType.Absolute;
-          tblMain.ColumnStyles[col1].Width = 0;
-          tblMain.ColumnStyles[col2].SizeType = SizeType.Absolute;
-          tblMain.ColumnStyles[col2].Width = 0;
-        }
-
-        try
-        {
-          var docHost = new System.Windows.Forms.Integration.ElementHost
-          {
-            Dock = DockStyle.Fill,
-            Name = "docHost"
-          };
-          docLayout.Controls.Add(docHost, 0, 1);
-          docHost.Child = _docViewer;
-        }
-        catch (Exception ex)
-        {
-          Utils.HandleError(ex);
-        }
-        
-        btnEditConnections.Visible = true;
-
-        if (_proxy == null)
-        {
-          var conn = ConnectionManager.Current.Library.Connections
-            .FirstOrDefault(c => c.ConnectionName == Properties.Settings.Default.LastConnection)
-            ?? ConnectionManager.Current.Library.Connections.FirstOrDefault();
+          var connections = ConnectionManager.Current.Library.Connections;
+          var conn = StartupConnection ?? connections.FirstOrDefault(c => c.ConnectionName == Properties.Settings.Default.LastConnection)
+            ?? connections.FirstOrDefault();
           if (conn != null)
-            SetConnection(conn);
+            await SetConnection(conn);
         }
-
-        var bounds = Properties.Settings.Default.EditorWindow_Bounds;
-        if (bounds.Width < 200 || bounds.Height < 200)
-        {
-          // Do nothing
-        }
-        else if (bounds != Rectangle.Empty && bounds.IntersectsWith(SystemInformation.VirtualScreen))
-        {
-          this.DesktopBounds = bounds;
-        }
-        else
-        {
-          this.Size = bounds.Size;
-        }
-
-        inputEditor.Editor.TextArea.Focus();
       }
       catch (Exception ex)
       {
         Utils.HandleError(ex);
       }
     }
-    protected override void OnMove(EventArgs e)
-    {
-      base.OnMove(e);
-      SaveFormBounds();
-    }
 
-    protected override void OnResizeEnd(EventArgs e)
+    protected override void OnClosed(EventArgs e)
     {
-      base.OnResizeEnd(e);
-      SaveFormBounds();
+      _closed = true;
+      RecentDocumentsChanged -= UpdateRecentDocsMenuState;
+      _clock.Stop();
+      _clock.Tick -= _clock_Tick;
+      try
+      {
+        CancelCurrentQuery();
+        if (!_isModal && !_normalBounds.IsEmpty)
+        {
+          Properties.Settings.Default.EditorWindow_Bounds = _normalBounds;
+          Properties.Settings.Default.Save();
+        }
+      }
+      catch (Exception ex)
+      {
+        Utils.Logger?.LogWarning(ex, "无法保存 AML Studio 窗口状态。");
+      }
+      finally
+      {
+        try
+        {
+          DisposeProxy();
+        }
+        catch (Exception ex)
+        {
+          Utils.Logger?.LogWarning(ex, "无法关闭 AML Studio 连接。");
+        }
+
+        _webService.Dispose();
+        _browser?.Dispose();
+        inputEditor.Dispose();
+        outputEditor.Dispose();
+        base.OnClosed(e);
+      }
     }
 
     void inputEditor_SelectionChanged(object sender, Editor.SelectionChangedEventArgs e)
@@ -704,9 +683,8 @@ namespace InnovatorAdmin
         var query = "<Item type='" + e.Type + "' action='get' id='" + e.Id + "' levels='1' />";
         window.inputEditor.Text = query;
         window.SoapAction = "ApplyItem";
-        window.Submit(query);
         window.Show();
-        Task.Delay(200).ContinueWith(_ => window.Activate(), TaskScheduler.FromCurrentSynchronizationContext());
+        window.Submit(query);
       }
       catch (Exception ex)
       {
@@ -718,30 +696,30 @@ namespace InnovatorAdmin
     {
       lblClock.Text = string.Format(@"[{0:hh\:mm\:ss}]", DateTime.UtcNow - _start);
     }
-    private void ConfigureRequest(IHttpRequest req)
-    {
-      if (_proxy != null && _proxy.ConnData != null)
-      {
-        foreach (var param in _proxy.ConnData.Params)
-        {
-          req.SetHeader(param.Name, param.Value);
-        }
-        req.Timeout = TimeSpan.FromMilliseconds(_proxy.ConnData.Timeout);
-      }
-    }
-
     private void DisposeProxy()
     {
-      if (_proxy != null)
+      var ownership = _ownedProxy;
+      _ownedProxy = null;
+      ownership?.Release();
+    }
+
+    private sealed class SharedProxy
+    {
+      private readonly IEditorProxy _proxy;
+      private int _references = 1;
+
+      public SharedProxy(IEditorProxy proxy) => _proxy = proxy;
+
+      public SharedProxy Retain()
       {
-        var arasProxy = _proxy as ArasEditorProxy;
-        if (arasProxy != null)
-        {
-          var remote = arasProxy.Connection as IRemoteConnection;
-          if (remote != null)
-            remote.DefaultSettings(r => { });
-        }
-        if (_disposeProxy) _proxy.Dispose();
+        _references++;
+        return this;
+      }
+
+      public void Release()
+      {
+        if (--_references == 0)
+          _proxy.Dispose();
       }
     }
 
@@ -753,7 +731,7 @@ namespace InnovatorAdmin
 
     private void EnsureDataTable()
     {
-      if (_outputSet == null && _result != null && tbcOutputView.SelectedTab == pgTableOutput)
+      if (_outputSet == null && _result != null && tbcOutputView.SelectedItem == pgTableOutput)
       {
         _outputSet = _result.GetDataSet();
         if (_outputSet.Tables.Count > 0)
@@ -781,17 +759,19 @@ namespace InnovatorAdmin
           for (var i = 1; i < _outputSet.Tables.Count; i++)
           {
             var table = _outputSet.Tables[i];
-            var page = new TabPage { Name = GeneratedPage + i };
-            tbcOutputView.TabPages.Add(page);
+            var page = new TabItem { Name = GeneratedPage + i };
             ShowResultTable(page, table);
+            tbcOutputView.Items.Add(page);
           }
+          if (_outputSet.Tables.Count > 1)
+            tbcOutputView.Tag = true;
         }
       }
     }
 
     private void EnsureTextResult()
     {
-      if (!_outputTextSet && _result != null && tbcOutputView.SelectedTab == pgTextOutput)
+      if (!_outputTextSet && _result != null && tbcOutputView.SelectedItem == pgTextOutput)
       {
         _outputTextSet = true;
 
@@ -805,7 +785,7 @@ namespace InnovatorAdmin
       }
     }
 
-    private string GetUid()
+    private static string CreateReportId()
     {
       return Convert.ToBase64String(Guid.NewGuid().ToByteArray()).Replace('+', '-').Replace('/', '_');
     }
@@ -817,8 +797,6 @@ namespace InnovatorAdmin
         return;
       }
 
-      exploreButton.Visible = true;
-
       if (!outputEditor.ElementGenerators.Contains(_linkGenerator))
         outputEditor.ElementGenerators.Add(_linkGenerator);
 
@@ -826,7 +804,16 @@ namespace InnovatorAdmin
 
       if (remote != null)
       {
-        remote.DefaultSettings(ConfigureRequest);
+        var connection = proxy.ConnData;
+        if (connection != null)
+        {
+          remote.DefaultSettings(request =>
+          {
+            foreach (var param in connection.Params)
+              request.SetHeader(param.Name, param.Value);
+            request.Timeout = TimeSpan.FromMilliseconds(connection.Timeout);
+          });
+        }
       }
     }
 
@@ -1065,33 +1052,26 @@ namespace InnovatorAdmin
       }
     }
 
-    private void SaveFormBounds()
+    private void RememberBounds()
     {
-      if (this.WindowState == FormWindowState.Normal)
-      {
-        Properties.Settings.Default.EditorWindow_Bounds = this.DesktopBounds;
-        Properties.Settings.Default.Save();
-        Properties.Settings.Default.Reload();
-      }
+      if (_started && !_isModal && WindowState == WindowState.Normal && Dialog.WindowPlacement.TryGetBounds(this, out var bounds))
+        _normalBounds = bounds;
     }
 
     private void UpdatePanelCollapsed()
     {
-      splitMain.IsSplitterFixed = _panelCollapsed;
-      treeItems.Visible = !_panelCollapsed;
-      if (_panelCollapsed)
-      {
-        btnPanelToggle.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-        btnPanelToggle.Orientation = Orientation.Vertical;
-        splitMain.SplitterDistance = btnPanelToggle.Width;
-      }
-      else
-      {
-        btnPanelToggle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        btnPanelToggle.Orientation = Orientation.Horizontal;
-        btnPanelToggle.Height = 25;
-        splitMain.SplitterDistance = 220;
-      }
+      treeItems.Visibility = ShowWhen(!_panelCollapsed);
+      catalogSplitter.Visibility = treeItems.Visibility;
+      catalogSplitterColumn.Width = new GridLength(_panelCollapsed ? 0 : 5);
+      catalogColumn.Width = _panelCollapsed ? new GridLength(54) : _catalogWidth;
+      catalogColumn.MinWidth = _panelCollapsed ? 0 : 120;
+      btnPanelToggle.Content = _panelCollapsed ? "目录" : "收起目录";
+    }
+
+    private void RunMore_Click(object sender, RoutedEventArgs e)
+    {
+      runMore.ContextMenu.PlacementTarget = runMore;
+      runMore.ContextMenu.IsOpen = true;
     }
 
     #region Run Query
@@ -1143,8 +1123,8 @@ namespace InnovatorAdmin
           ?? inputEditor.Text;
         window.inputEditor.Text = query;
         window.SoapAction = this.SoapAction;
-        window.Submit(query);
         window.Show();
+        window.Submit(query);
       }
       catch (Exception ex)
       {
@@ -1154,33 +1134,64 @@ namespace InnovatorAdmin
 
     private EditorWindow NewWindow()
     {
+      var clone = _proxy?.Clone();
       var window = new EditorWindow();
-      window.SetProxy(_proxy.Clone());
-      window.SoapAction = this.SoapAction;
-      window._disposeProxy = false;
-      return window;
+      if (clone == null)
+        return window;
+
+      try
+      {
+        var shared = ReferenceEquals(clone, _proxy)
+          || (clone is ArasEditorProxy cloneAras && _proxy is ArasEditorProxy currentAras
+            && ReferenceEquals(cloneAras.Connection, currentAras.Connection));
+        if (shared)
+          window.SetProxy(clone, _ownedProxy?.Retain());
+        else
+          window.SetProxy(clone);
+        window.SoapAction = SoapAction;
+        return window;
+      }
+      catch
+      {
+        window.Close();
+        throw;
+      }
+    }
+
+    private void CancelCurrentQuery()
+    {
+      var pending = _currentQuery;
+      _currentQuery = null;
+      try
+      {
+        pending?.Cancel();
+      }
+      finally
+      {
+        _finishResultSave?.Invoke();
+        ResetQueryStatus();
+      }
+    }
+
+    private void ResetQueryStatus()
+    {
+      _clock.Stop();
+      lblClock.Text = "";
+      progQuery.Visibility = Visibility.Collapsed;
+      btnSubmit.Content = "▶ 运行";
+      runMore.IsEnabled = true;
     }
 
     private IPromise<IResultObject> Submit(string query, OutputType preferred = OutputType.Any, int batchSize = 0,
       int concurrentCount = 0, Action<IResultObject> afterResult = null)
     {
+      if (!AllowRun || _proxy == null || _loadingConnection || _closed)
+        return null;
+
       if (_currentQuery != null)
       {
+        CancelCurrentQuery();
         outputEditor.Text = "";
-        var pending = _currentQuery;
-        _currentQuery = null;
-        try
-        {
-          pending.Cancel();
-        }
-        finally
-        {
-          _finishResultSave?.Invoke();
-        }
-        lblClock.Text = "";
-        progQuery.Visible = false;
-        _clock.Enabled = false;
-        btnSubmit.Text = "► 运行";
         lblProgress.Text = "已取消";
         return null;
       }
@@ -1219,10 +1230,12 @@ namespace InnovatorAdmin
         lblProgress.Text = "处理中…";
         _start = DateTime.UtcNow;
         lblClock.Text = "";
-        progQuery.Visible = true;
-        _clock.Enabled = true;
+        progQuery.Value = 0;
+        progQuery.Visibility = Visibility.Visible;
+        _clock.Start();
         _outputTextSet = false;
-        btnSubmit.Text = "取消";
+        btnSubmit.Content = "取消";
+        runMore.IsEnabled = false;
 
         // Only reset if we are getting a new result
         if (preferred != OutputType.None)
@@ -1245,13 +1258,17 @@ namespace InnovatorAdmin
         }
 
         var st = Stopwatch.StartNew();
-        var request = _proxy
-          .Process(cmd, true, (p, m) => this.UiThreadInvoke(() =>
+        IPromise<IResultObject> request = null;
+        request = _proxy.Process(cmd, true, (progress, message) =>
+        {
+          _ = Dispatcher.InvokeAsync(() =>
           {
-            lblProgress.Text = m;
-            progQuery.Value = p;
-          }))
-          .UiPromise(this);
+            if (_closed || request == null || !ReferenceEquals(_currentQuery, request))
+              return;
+            lblProgress.Text = message;
+            progQuery.Value = progress;
+          });
+        }).UiPromise(this);
         _currentQuery = request;
         request
           .Done(result =>
@@ -1261,7 +1278,7 @@ namespace InnovatorAdmin
             try
             {
               var milliseconds = st.ElapsedMilliseconds;
-              _clock.Enabled = false;
+              _clock.Stop();
 
               SetResult(result, milliseconds, preferred);
               afterResult?.Invoke(result);
@@ -1275,18 +1292,15 @@ namespace InnovatorAdmin
             if (!ReferenceEquals(_currentQuery, request))
               return;
             outputEditor.Text = ex.Message;
-            tbcOutputView.SelectedTab = pgTextOutput;
+            tbcOutputView.SelectedItem = pgTextOutput;
             lblProgress.Text = "错误";
           })
           .Always(() =>
           {
             if (!ReferenceEquals(_currentQuery, request))
               return;
-            lblClock.Text = "";
-            _clock.Enabled = false;
             _currentQuery = null;
-            progQuery.Visible = false;
-            btnSubmit.Text = "► 运行";
+            ResetQueryStatus();
           });
 
         return request;
@@ -1294,29 +1308,24 @@ namespace InnovatorAdmin
       catch (Exception err)
       {
         outputEditor.Text = err.Message;
-        tbcOutputView.SelectedTab = pgTextOutput;
-        _clock.Enabled = false;
-        progQuery.Visible = false;
-        lblClock.Text = "";
-        lblProgress.Text = "错误";
+        tbcOutputView.SelectedItem = pgTextOutput;
         _currentQuery = null;
-        btnSubmit.Text = "► 运行";
+        ResetQueryStatus();
+        lblProgress.Text = "错误";
       }
       return null;
     }
 
     private void CleanupGrids()
     {
-      var pagesToRemove = tbcOutputView.TabPages.OfType<TabPage>()
-                  .Where(p => p.Name.StartsWith(GeneratedPage)).ToArray();
-      foreach (var page in pagesToRemove)
-      {
-        tbcOutputView.TabPages.Remove(page);
-        page.Dispose();
-      }
-      foreach (var host in pgTableOutput.Controls.OfType<System.Windows.Forms.Integration.ElementHost>().ToArray())
-        host.Dispose();
-      pgTableOutput.Text = "表格";
+      var pages = tbcOutputView.Items.OfType<TabItem>()
+        .Where(page => page.Name.StartsWith(GeneratedPage, StringComparison.Ordinal)).ToArray();
+      foreach (var page in pages)
+        tbcOutputView.Items.Remove(page);
+      pgTableOutput.Content = null;
+      pgTableOutput.Header = "表格";
+      if (_selectResultItems)
+        btnOk.IsEnabled = false;
     }
 
     private void SetResult(IResultObject result, long milliseconds, OutputType preferred = OutputType.Any)
@@ -1326,7 +1335,7 @@ namespace InnovatorAdmin
         mode = preferred;
       if (mode == OutputType.Any)
         mode = result.PreferredMode;
-      tbcOutputView.TabsVisible = this.PreferredMode == OutputType.Any;
+      tbcOutputView.Tag = PreferredMode == OutputType.Any;
 
       if (result.ItemCount > 0)
       {
@@ -1346,22 +1355,28 @@ namespace InnovatorAdmin
         _result = result;
         if (mode == OutputType.Table && result.ItemCount > 0)
         {
-          tbcOutputView.SelectedTab = pgTableOutput;
+          tbcOutputView.SelectedItem = pgTableOutput;
           EnsureDataTable();
         }
         else if (mode == OutputType.Html)
         {
-          browser.Navigate(GetReportUri().ToString());
-          tbcOutputView.SelectedTab = pgHtml;
+          if (_browser == null)
+          {
+            _browser = new WebBrowser();
+            pgHtml.Content = _browser;
+          }
+          tbcOutputView.SelectedItem = pgHtml;
+          _browser.Navigate(GetReportUri());
         }
         else
         {
-          tbcOutputView.SelectedTab = pgTextOutput;
+          tbcOutputView.SelectedItem = pgTextOutput;
           EnsureTextResult();
         }
       }
 
-      inputEditor.Editor.Focus();
+      if (mode != OutputType.None && !_selectResultItems)
+        inputEditor.Editor.Focus();
 
       UpdateTitle(result.Title);
     }
@@ -1393,11 +1408,11 @@ namespace InnovatorAdmin
 
       if (string.IsNullOrWhiteSpace(name))
       {
-        this.Text = "Innovator Admin";
+        Title = "Innovator Admin";
       }
       else
       {
-        this.Text = name + " [Innovator Admin]";
+        Title = name + " [Innovator Admin]";
       }
     }
 
@@ -1411,23 +1426,16 @@ namespace InnovatorAdmin
       return result;
     }
 
-    private void ChangeConnection(Control active)
-    {
-      var dialog = new ConnectionEditorForm();
-      if (_proxy != null && _proxy.ConnData != null)
-        dialog.SetSelected(_proxy.ConnData);
-      if (Dialog.ModalWindow.Show(dialog, Handle) == true)
-      {
-        SetConnection(dialog.SelectedConnections.First());
-      }
-    }
-
-    private void tbcOutputView_SelectedIndexChanged(object sender, EventArgs e)
+    private async void ChangeConnection()
     {
       try
       {
-        EnsureDataTable();
-        EnsureTextResult();
+        var dialog = new ConnectionEditorForm();
+        if (_proxy?.ConnData != null)
+          dialog.SetSelected(_proxy.ConnData);
+        if (Dialog.ModalWindow.Show(dialog, Handle) == true
+          && dialog.SelectedConnections.FirstOrDefault() is ConnectionData conn)
+          await SetConnection(conn);
       }
       catch (Exception ex)
       {
@@ -1435,16 +1443,20 @@ namespace InnovatorAdmin
       }
     }
 
-    private class AmlAction
+    private void tbcOutputView_SelectedIndexChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-      private Stopwatch _stopwatch = Stopwatch.StartNew();
+      if (e.OriginalSource != tbcOutputView)
+        return;
 
-      public string SoapAction { get; set; }
-      public string Aml { get; set; }
-      public string Output { get; set; }
-      public Stopwatch Stopwatch
+      try
       {
-        get { return _stopwatch; }
+        EnsureDataTable();
+        EnsureTextResult();
+        UpdateSelectionConfirmation();
+      }
+      catch (Exception ex)
+      {
+        Utils.HandleError(ex);
       }
     }
 
@@ -1460,7 +1472,7 @@ namespace InnovatorAdmin
       }
     }
 
-    private void ChangeSoapAction(Control active)
+    private void ChangeSoapAction()
     {
       if (_proxy == null) return;
 
@@ -1593,20 +1605,87 @@ namespace InnovatorAdmin
     }
 
 
-    private void treeItems_CellRightClick(object sender, BrightIdeasSoftware.CellRightClickEventArgs e)
+    private TreeViewItem CreateTreeItem(IEditorTreeNode node)
     {
+      var header = new StackPanel { Orientation = Orientation.Horizontal };
+      if (node.Image.Wpf != null)
+      {
+        header.Children.Add(new Image
+        {
+          Source = node.Image.Wpf, Width = 16, Height = 16, Margin = new Thickness(0, 0, 4, 0)
+        });
+      }
+      header.Children.Add(new TextBlock { Text = node.Name });
+      var item = new TreeViewItem { Header = header, Tag = node };
+      if (!string.IsNullOrWhiteSpace(node.Description))
+        item.ToolTip = node.Description;
+
+      if (node.HasChildren)
+      {
+        var placeholder = new TreeViewItem();
+        item.Items.Add(placeholder);
+        item.Expanded += (_, e) =>
+        {
+          if (e.OriginalSource != item || !item.Items.Contains(placeholder))
+            return;
+          RunUiAction(() =>
+          {
+            var children = node.GetChildren().Select(CreateTreeItem).ToArray();
+            item.Items.Clear();
+            foreach (var child in children)
+              item.Items.Add(child);
+          });
+        };
+      }
+
+      item.ContextMenu = new ContextMenu();
+      item.ContextMenuOpening += (_, e) =>
+      {
+        if (e.OriginalSource is DependencyObject source && FindTreeItem(source) != item)
+          return;
+        try
+        {
+          item.IsSelected = true;
+          var menu = item.ContextMenu.Items;
+          menu.Clear();
+          EditorScript.BuildMenu(menu, node.GetScripts(), Execute);
+          e.Handled = menu.Count == 0;
+        }
+        catch (Exception ex)
+        {
+          e.Handled = true;
+          Utils.HandleError(ex);
+        }
+      };
+      return item;
+    }
+
+    private static TreeViewItem FindTreeItem(DependencyObject target)
+    {
+      while (target is Visual)
+      {
+        if (target is TreeViewItem item)
+          return item;
+        target = VisualTreeHelper.GetParent(target);
+      }
+      return null;
+    }
+
+    private async void TreeItems_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+      if (e.ChangedButton != MouseButton.Left || e.OriginalSource is not DependencyObject source)
+        return;
+
+      var item = FindTreeItem(source);
+      if (item?.Tag is not IEditorTreeNode node)
+        return;
+
       try
       {
-        var node = e.Model as IEditorTreeNode;
-        if (node != null)
+        if (node.GetScripts().FirstOrDefault() is IEditorScript script)
         {
-          var scripts = node.GetScripts();
-          if (scripts.Any())
-          {
-            var con = new ContextMenuStrip();
-            EditorScript.BuildMenu(con.Items, scripts, Execute);
-            con.Show(treeItems.PointToScreen(e.Location));
-          }
+          e.Handled = true;
+          await Execute(script);
         }
       }
       catch (Exception ex)
@@ -1619,58 +1698,19 @@ namespace InnovatorAdmin
     {
       this.SoapAction = script.Action;
       var text = await script.GetScript();
+      if (_closed || string.IsNullOrEmpty(text))
+        return;
       inputEditor.Document.Insert(0, text + Environment.NewLine + Environment.NewLine);
       if (script.AutoRun)
-        Submit(text, script.PreferredOutput);
-    }
-
-    private void treeItems_CellToolTipShowing(object sender, BrightIdeasSoftware.ToolTipShowingEventArgs e)
-    {
-      try
-      {
-        var node = (IEditorTreeNode)e.Model;
-        if (e.Column.AspectName == "Name" && !string.IsNullOrWhiteSpace(node.Description))
-        {
-          e.Text = node.Description;
-        }
-      }
-      catch (Exception) { }
-    }
-
-    private void treeItems_Expanding(object sender, BrightIdeasSoftware.TreeBranchExpandingEventArgs e)
-    {
-      try
-      {
-        if (treeItems.CanExpand(e.Model) && !treeItems.GetChildren(e.Model).OfType<IEditorTreeNode>().Any())
-          treeItems.RefreshObject(e.Model);
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void treeItems_ModelDoubleClick(object sender, ModelDoubleClickEventArgs e)
-    {
-      try
-      {
-        var node = e.Model as IEditorTreeNode;
-        if (node != null && node.GetScripts().Any())
-        {
-          var script = node.GetScripts().First();
-          Execute(script);
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
+        _ = Submit(text, script.PreferredOutput);
     }
 
     private void btnPanelToggle_Click(object sender, EventArgs e)
     {
       try
       {
+        if (!_panelCollapsed)
+          _catalogWidth = catalogColumn.Width;
         _panelCollapsed = !_panelCollapsed;
         UpdatePanelCollapsed();
         Properties.Settings.Default.EditorWindowPanelCollapsed = _panelCollapsed;
@@ -1683,25 +1723,20 @@ namespace InnovatorAdmin
       }
     }
 
-    private async void lnkCreateModelFiles_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-
-    }
-
     public async Task GetResponse(HttpListenerRequest request, HttpListenerResponse response)
     {
-      if (!string.Equals(request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase) || _result == null)
+      var result = _result;
+      if (!string.Equals(request.HttpMethod, "GET", StringComparison.OrdinalIgnoreCase) || result == null)
       {
         response.StatusCode = (int)HttpStatusCode.InternalServerError;
       }
       else if (string.Equals(request.Url.LocalPath, GetReportUri().LocalPath, StringComparison.OrdinalIgnoreCase))
       {
         response.StatusCode = (int)HttpStatusCode.OK;
-        var bytes = Encoding.UTF8.GetBytes(_result.Html);
+        var bytes = Encoding.UTF8.GetBytes(result.Html);
         response.ContentType = "text/html";
         response.ContentLength64 = bytes.LongLength;
-        response.OutputStream.Write(bytes);
-        response.OutputStream.Close();
+        await response.OutputStream.WriteAsync(bytes).ConfigureAwait(false);
       }
       else if (_proxy is ArasEditorProxy arasProxy && arasProxy.Connection != null)
       {
@@ -1709,14 +1744,13 @@ namespace InnovatorAdmin
         var idx = reportUrlBase.IndexOf("/Client/") + 8;
         var relativeUrl = "../" + request.Url.LocalPath.Substring(idx);
         var absUrl = arasProxy.Connection.MapClientUrl(relativeUrl);
-        var pResp = await _webService.GetAsync(absUrl).ConfigureAwait(false);
+        using var pResp = await _webService.GetAsync(absUrl).ConfigureAwait(false);
 
         response.StatusCode = (int)pResp.StatusCode;
         response.ContentType = pResp.Headers.GetValues("Content-Type").FirstOrDefault();
         using (var stream = await pResp.Content.ReadAsStreamAsync().ConfigureAwait(false))
         {
           await stream.CopyToAsync(response.OutputStream).ConfigureAwait(false);
-          response.OutputStream.Close();
         }
       }
       else
@@ -1727,24 +1761,21 @@ namespace InnovatorAdmin
 
     private Uri GetReportUri()
     {
-      return new Uri("http://localhost:" + Program.PortNumber + "/" + Uid + "/Client/Scripts/report.html");
+      return new Uri("http://localhost:" + Program.PortNumber + "/" + ReportId + "/Client/Scripts/report.html");
     }
 
     private void mniRunBatch_Click(object sender, EventArgs e)
     {
       try
       {
-        using (var dialog = new Dialog.SettingsDialog())
-        {
-          dialog.Filter.Add(s => s.BatchSize);
-          dialog.Filter.Add(s => s.ThreadCount);
-          dialog.DataSource = Settings.Current;
-          dialog.Message = "请检查批大小和线程数设置。";
-          if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
-            return;
-        }
+        var dialog = new Dialog.SettingsDialog { Message = "请检查批大小和线程数设置。" };
+        dialog.Filter.Add(s => s.BatchSize);
+        dialog.Filter.Add(s => s.ThreadCount);
+        if (dialog.ShowDialog(Handle) != true)
+          return;
+
         Submit(inputEditor.Helper.GetCurrentQuery(inputEditor.Document, inputEditor.Editor.CaretOffset)
-          ?? inputEditor.Text, OutputType.Any, Settings.Current.BatchSize, Settings.Current.ThreadCount);
+          ?? inputEditor.Text, OutputType.Any, dialog.DataSource.BatchSize, dialog.DataSource.ThreadCount);
       }
       catch (Exception ex)
       {
@@ -1752,58 +1783,41 @@ namespace InnovatorAdmin
       }
     }
 
-    protected override void OnDpiChanged(float scale, float oldScale)
-    {
-      var size = (int)(3 * scale);
-      tblMain.ColumnStyles[0].Width = size;
-      tblMain.ColumnStyles[tblMain.ColumnStyles.Count - 1].Width = size;
-      tblMain.RowStyles[0].Height = size;
-      tblMain.RowStyles[tblMain.RowStyles.Count - 1].Height = size;
-    }
-
-    private static BindingList<string> _recentDocs = new BindingList<string>();
-    private static object _lock = new object();
+    private static readonly List<string> _recentDocs = new();
+    private static event Action RecentDocumentsChanged;
 
     private void AddRecentDocument(string path)
     {
-      try
-      {
-        lock (_lock)
-        {
-          _recentDocs.RaiseListChangedEvents = false;
-          _recentDocs.Remove(path);
-          _recentDocs.Insert(0, path);
-          while (_recentDocs.Count > 10)
-          {
-            _recentDocs.RemoveAt(_recentDocs.Count - 1);
-          }
-        }
-      }
-      finally
-      {
-        _recentDocs.RaiseListChangedEvents = true;
-        _recentDocs.ResetBindings();
-      }
+      _recentDocs.RemoveAll(doc => string.Equals(doc, path, StringComparison.OrdinalIgnoreCase));
+      _recentDocs.Insert(0, path);
+      if (_recentDocs.Count > 10)
+        _recentDocs.RemoveRange(10, _recentDocs.Count - 10);
       Properties.Settings.Default.RecentDocument = string.Join("|", _recentDocs);
       Properties.Settings.Default.Save();
+      RecentDocumentsChanged?.Invoke();
     }
+
+    private void UpdateRecentDocsMenuState()
+    {
+      mniRecentDocs.IsEnabled = _recentDocs.Count > 0;
+      BuildRecentDocsMenu();
+    }
+
     private void BuildRecentDocsMenu()
     {
-      if (!mniFile.DropDownItems.OfType<RecentDocItem>().Any())
+      mniRecentDocs.Items.Clear();
+      foreach (var path in _recentDocs.Take(10))
       {
-        var start = mniFile.DropDownItems.IndexOf(mniRecentDocsStart) + 1;
-        for (var i = 0; i < 10; i++)
+        var item = new MenuItem
         {
-          mniFile.DropDownItems.Insert(start, new RecentDocItem(this) { Index = i + 1 });
-          start++;
-        }
-      }
-
-      var menuItems = mniFile.DropDownItems.OfType<RecentDocItem>().ToArray();
-
-      for (var i = 0; i < Math.Min(menuItems.Length, _recentDocs.Count); i++)
-      {
-        menuItems[i].Path = _recentDocs[i];
+          Header = new TextBlock
+          {
+            Text = path, MaxWidth = 380, TextTrimming = TextTrimming.CharacterEllipsis
+          },
+          ToolTip = path
+        };
+        item.Click += (_, _) => OpenFile(inputEditor, path);
+        mniRecentDocs.Items.Add(item);
       }
     }
 
@@ -1825,68 +1839,11 @@ namespace InnovatorAdmin
       }, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
-    private class RecentDocItem : ToolStripMenuItem
-    {
-      private EditorWindow _parent;
-      private string _path;
-      private int _index;
-
-      public RecentDocItem(EditorWindow parent)
-      {
-        _parent = parent;
-        this.Visible = false;
-      }
-
-      public string Path
-      {
-        get { return _path; }
-        set
-        {
-          _path = value;
-          UpdateText();
-          this.Visible = !string.IsNullOrEmpty(_path);
-        }
-      }
-      public int Index
-      {
-        get { return _index; }
-        set
-        {
-          _index = value;
-          UpdateText();
-        }
-      }
-
-      private void UpdateText()
-      {
-        this.Text = this.Index + ": "
-          + (string.IsNullOrEmpty(_path) ? "" : Utils.Ellipsis(_path, 300, 9, TextFormatFlags.PathEllipsis).Replace("&", "&&"));
-      }
-
-      protected override void OnClick(EventArgs e)
-      {
-        try
-        {
-          _parent.OpenFile(_parent.inputEditor, this.Path);
-        }
-        catch (Exception ex)
-        {
-          Utils.HandleError(ex);
-          throw;
-        }
-      }
-    }
-
-    private void lnkGitMergeHelper_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-
-    }
-
     private class MergeSettings
     {
       [DisplayName("继续上次合并")]
       public bool ContinueLast { get; set; }
-      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl))]
+      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl), "Folder")]
       public string RepoPath { get; set; }
       [DisplayName("本地分支名")]
       public string LocalBranch { get; set; }
@@ -1894,72 +1851,77 @@ namespace InnovatorAdmin
       public string RemoteBranch { get; set; }
     }
 
-    private void lnkWriteMergeScripts_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-    {
-
-    }
-
     private class ScriptWriterSettings
     {
-      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl))]
+      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl), "Folder")]
       public string RepoPath { get; set; }
       [DisplayName("起始提交")]
       public string InitCommit { get; set; }
       [DisplayName("目标提交")]
       public string DestCommit { get; set; }
-      [DisplayName("脚本保存目录"), ParamControl(typeof(Editor.FilePathControl))]
+      [DisplayName("脚本保存目录"), ParamControl(typeof(Editor.FilePathControl), "Folder")]
       public string SaveDirectory { get; set; }
     }
 
-    private void splitViewHorizontally(bool save = false)
+    private void SaveSplitOrientation(bool vertical)
     {
-      splitEditors.Orientation = Orientation.Horizontal;
-      splitEditors.SplitterDistance = splitEditors.Size.Height / 2;
-      if (save)
-      {
-        Properties.Settings.Default.LastEditorSplitOrientation = splitEditors.Orientation;
-        Properties.Settings.Default.Save();
-      }
+      ArrangeEditorPanes(vertical);
+      Properties.Settings.Default.LastEditorSplitOrientation = vertical ? "Vertical" : "Horizontal";
+      Properties.Settings.Default.Save();
     }
 
-    private void splitViewVertically(bool save = false)
+    private void ArrangeEditorPanes(bool vertical)
     {
-      splitEditors.Orientation = Orientation.Vertical;
-      splitEditors.SplitterDistance = splitEditors.Size.Width / 2;
-      if (save)
+      _splitVertically = vertical;
+      splitEditors.ColumnDefinitions.Clear();
+      splitEditors.RowDefinitions.Clear();
+
+      if (vertical)
       {
-        Properties.Settings.Default.LastEditorSplitOrientation = splitEditors.Orientation;
-        Properties.Settings.Default.Save();
+        splitEditors.ColumnDefinitions.Add(new ColumnDefinition());
+        splitEditors.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(AllowRun ? 5 : 0) });
+        splitEditors.ColumnDefinitions.Add(new ColumnDefinition { Width = AllowRun ? new GridLength(1, GridUnitType.Star) : new GridLength(0) });
       }
+      else
+      {
+        splitEditors.RowDefinitions.Add(new RowDefinition { Height = new GridLength(AllowRun ? 2 : 1, GridUnitType.Star) });
+        splitEditors.RowDefinitions.Add(new RowDefinition { Height = new GridLength(AllowRun ? 5 : 0) });
+        splitEditors.RowDefinitions.Add(new RowDefinition { Height = AllowRun ? new GridLength(3, GridUnitType.Star) : new GridLength(0) });
+      }
+
+      Grid.SetRow(editorSplitter, vertical ? 0 : 1);
+      Grid.SetColumn(editorSplitter, vertical ? 1 : 0);
+      Grid.SetRow(tbcOutputView, vertical ? 0 : 2);
+      Grid.SetColumn(tbcOutputView, vertical ? 2 : 0);
+      editorSplitter.ResizeDirection = vertical ? GridResizeDirection.Columns : GridResizeDirection.Rows;
+      editorSplitter.HorizontalAlignment = HorizontalAlignment.Stretch;
+      editorSplitter.VerticalAlignment = VerticalAlignment.Stretch;
+      editorSplitter.Visibility = tbcOutputView.Visibility = ShowWhen(AllowRun);
     }
 
     private void mniGitMergeHelper_Click(object sender, EventArgs e)
     {
       try
       {
-        using (var dialog = new Dialog.ConfigDialog<MergeSettings>())
+        var settings = new MergeSettings { ContinueLast = true };
+        var dialog = new Dialog.ConfigDialog<MergeSettings> { Title = "Git 合并设置", DataSource = settings };
+        if (dialog.ShowDialog(Handle) != true)
+          return;
+
+        var repo = new GitRepo(settings.RepoPath);
+        try
         {
-          var settings = new MergeSettings();
-          settings.ContinueLast = true;
-          dialog.DataSource = settings;
-          if (dialog.ShowDialog() == DialogResult.OK)
-          {
-            var repo = new GitRepo(settings.RepoPath);
-            try
-            {
-              var mergeOp = repo.GetMerge(settings.LocalBranch, settings.RemoteBranch);
-              var main = new Main();
-              var step = new MergeInterface { ContinueLastMerge = settings.ContinueLast };
-              main.GoToStep(step.Initialize(mergeOp));
-              main.FormClosed += (_, _) => repo.Dispose();
-              main.Show();
-            }
-            catch
-            {
-              repo.Dispose();
-              throw;
-            }
-          }
+          var mergeOp = repo.GetMerge(settings.LocalBranch, settings.RemoteBranch);
+          var main = new Main();
+          var step = new MergeInterface { ContinueLastMerge = settings.ContinueLast };
+          main.GoToStep(step.Initialize(mergeOp));
+          main.Closed += (_, _) => repo.Dispose();
+          main.Show();
+        }
+        catch
+        {
+          repo.Dispose();
+          throw;
         }
       }
       catch (Exception ex)
@@ -1985,27 +1947,23 @@ namespace InnovatorAdmin
     {
       try
       {
-        using (var dialog = new Dialog.ConfigDialog<ScriptWriterSettings>())
-        {
-          var settings = new ScriptWriterSettings();
-          dialog.DataSource = settings;
-          if (dialog.ShowDialog() == DialogResult.OK)
-          {
-            using var repo = new GitRepo(settings.RepoPath);
-            var initDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.InitCommit });
-            var destDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.DestCommit });
+        var settings = new ScriptWriterSettings();
+        var dialog = new Dialog.ConfigDialog<ScriptWriterSettings> { Title = "生成补丁设置", DataSource = settings };
+        if (dialog.ShowDialog(Handle) != true)
+          return;
 
-            var manifestPath = Path.Combine(settings.SaveDirectory, "MergeScript.innpkg");
-            var pkg = new DirectoryPackage(manifestPath);
-            ProgressDialog.Display(Handle, "生成补丁", "正在比较版本…", d =>
-            {
-              var processor = new DiffProcessor();
-              processor.ProgressChanged += (s, ev) => d.SetProgress(ev.Progress, ev.Message);
-              var script = processor.Diff(initDir, destDir);
-              pkg.Write(script);
-            });
-          }
-        }
+        using var repo = new GitRepo(settings.RepoPath);
+        var initDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.InitCommit });
+        var destDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.DestCommit });
+        var manifestPath = Path.Combine(settings.SaveDirectory, "MergeScript.innpkg");
+        var pkg = new DirectoryPackage(manifestPath);
+        ProgressDialog.Display(Handle, "生成补丁", "正在比较版本…", d =>
+        {
+          var processor = new DiffProcessor();
+          processor.ProgressChanged += (s, ev) => d.SetProgress(ev.Progress, ev.Message);
+          var script = processor.Diff(initDir, destDir);
+          pkg.Write(script);
+        });
       }
       catch (Exception ex)
       {

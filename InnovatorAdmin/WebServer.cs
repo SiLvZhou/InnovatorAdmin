@@ -3,7 +3,6 @@ using System.Linq;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace InnovatorAdmin
 {
@@ -63,10 +62,23 @@ namespace InnovatorAdmin
     private async Task GetResponse(HttpListenerRequest request, HttpListenerResponse response)
     {
       var parts = request.Url.LocalPath.TrimStart('/').Split('/');
-      var window = Application.OpenForms.OfType<EditorWindow>().FirstOrDefault(e => e.Uid == parts[0]);
-      if (window == null)
+      var dispatcher = Program.UiDispatcher;
+      if (dispatcher == null || dispatcher.HasShutdownStarted)
+      {
+        response.StatusCode = (int)HttpStatusCode.NotFound;
         return;
-      await window.GetResponse(request, response).ConfigureAwait(false);
+      }
+
+      var processing = await dispatcher.InvokeAsync(() =>
+      {
+        var window = EditorWindow.OpenWindows.FirstOrDefault(editor => editor.ReportId == parts[0]);
+        if (window != null)
+          return window.GetResponse(request, response);
+
+        response.StatusCode = (int)HttpStatusCode.NotFound;
+        return Task.CompletedTask;
+      }).Task.ConfigureAwait(false);
+      await processing.ConfigureAwait(false);
     }
 
     public void Stop()

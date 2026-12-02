@@ -170,9 +170,9 @@ namespace InnovatorAdmin.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("Horizontal")]
-        public global::System.Windows.Forms.Orientation LastEditorSplitOrientation {
+        public string LastEditorSplitOrientation {
             get {
-                return ((global::System.Windows.Forms.Orientation)(this["LastEditorSplitOrientation"]));
+                return ((string)(this["LastEditorSplitOrientation"]));
             }
             set {
                 this["LastEditorSplitOrientation"] = value;

@@ -10,7 +10,6 @@ using ICSharpCode.AvalonEdit.Document;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Schema;
 using System.Linq;
@@ -148,7 +147,7 @@ namespace InnovatorAdmin.Editor
       return Enumerable.Empty<ICompletionData>();
     }
 
-    public override void HandleTextEntered(EditorWinForm control, string insertText)
+    public override void HandleTextEntered(StudioTextEditor control, string insertText)
     {
       switch (insertText)
       {

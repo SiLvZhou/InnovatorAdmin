@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
+using System.Windows.Controls;
 
 namespace InnovatorAdmin
 {
@@ -56,30 +56,36 @@ namespace InnovatorAdmin
       return _script;
     }
 
-    public static void BuildMenu(ToolStripItemCollection items, IEnumerable<IEditorScript> scripts, Func<IEditorScript, Task> callback)
+    public static void BuildMenu(ItemCollection items, IEnumerable<IEditorScript> scripts, Func<IEditorScript, Task> callback)
     {
       foreach (var script in scripts)
       {
         if (script.Name.StartsWith("----"))
         {
-          items.Add(new ToolStripSeparator());
+          items.Add(new Separator());
         }
         else if (script.Children.Any())
         {
-          var item = new ToolStripMenuItem(script.Name);
-          BuildMenu(item.DropDownItems, script.Children, callback);
+          var item = new MenuItem { Header = new TextBlock { Text = script.Name } };
+          BuildMenu(item.Items, script.Children, callback);
           items.Add(item);
         }
         else
         {
-          items.Add(new ToolStripMenuItem(script.Name, null, async (s, ev) =>
+          var item = new MenuItem { Header = new TextBlock { Text = script.Name } };
+          item.Click += async (_, _) =>
           {
-            var text = await script.GetScript(); // Trigger execution
-            if (!string.IsNullOrEmpty(text))
+            try
             {
-              await callback(script);
+              if (!string.IsNullOrEmpty(await script.GetScript()))
+                await callback(script);
             }
-          }));
+            catch (Exception ex)
+            {
+              Utils.HandleError(ex);
+            }
+          };
+          items.Add(item);
         }
       }
     }

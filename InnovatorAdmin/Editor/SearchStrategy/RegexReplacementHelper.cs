@@ -13,7 +13,7 @@ namespace InnovatorAdmin.Editor
       return _highlighter;
     }
 
-    public override void HandleTextEntered(EditorWinForm control, string insertText)
+    public override void HandleTextEntered(StudioTextEditor control, string insertText)
     {
       switch (insertText)
       {
@@ -58,7 +58,7 @@ namespace InnovatorAdmin.Editor
       new string[] { "9", "第 9 组最后匹配的子串"}
     };
 
-    public override Innovator.Client.IPromise<CompletionContext> ShowCompletions(EditorWinForm control)
+    public override Innovator.Client.IPromise<CompletionContext> ShowCompletions(StudioTextEditor control)
     {
       var length = control.Editor.Document.TextLength;
       var caret = control.Editor.CaretOffset;

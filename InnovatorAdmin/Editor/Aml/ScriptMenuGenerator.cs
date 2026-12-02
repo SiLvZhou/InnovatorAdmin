@@ -503,8 +503,9 @@ namespace InnovatorAdmin.Editor
         return e.Export(wizard.InstallScript, selectedRefs, true);
       };
       prog.GoNextAction = () => wizard.GoToStep(new Controls.ExportResolve());
-      main.Show();
+      main.GoToStep(new Controls.Welcome());
       wizard.GoToStep(prog);
+      main.Show();
     }
 
 

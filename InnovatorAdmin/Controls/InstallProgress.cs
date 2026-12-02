@@ -132,9 +132,15 @@ namespace InnovatorAdmin.Controls
         }
         else
         {
-          GlobalProgress.Instance.Error();
-          ErrorWindow.HandleEvent(e, connection, Dialog.ModalWindow.OwnerHandle(this));
-          GlobalProgress.Instance.Start();
+          _view.SetTaskbarError(true);
+          try
+          {
+            ErrorWindow.HandleEvent(e, connection, Dialog.ModalWindow.OwnerHandle(this));
+          }
+          finally
+          {
+            _view.SetTaskbarError(false);
+          }
         }
         aborted = e.RecoveryOption == RecoveryOption.Abort;
       });

@@ -1,0 +1,171 @@
+<Window x:Class="InnovatorAdmin.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="clr-namespace:InnovatorAdmin.Editor"
+        Title="Innovator Admin" Width="1100" Height="720" MinWidth="580" MinHeight="360"
+        WindowStartupLocation="CenterScreen" Background="White">
+  <Window.Resources>
+    <Style x:Key="ToolbarButton" TargetType="Button">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="Margin" Value="0,0,5,0" />
+    </Style>
+    <Style x:Key="ResultTab" TargetType="TabItem">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=TabControl}}" Value="False">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Background="#F5F7FA" LastChildFill="True">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,4">
+        <Button x:Name="exploreButton" Style="{StaticResource ToolbarButton}" Content="浏览…" Click="exploreButton_Click" />
+        <StackPanel x:Name="runTools" Orientation="Horizontal">
+          <Button x:Name="btnSubmit" Style="{StaticResource ToolbarButton}" Content="▶ 运行" Click="btnSubmit_Click" />
+          <Button x:Name="runMore" Content="▾" ToolTip="运行选项" Padding="8,2" Click="RunMore_Click">
+            <Button.ContextMenu>
+              <ContextMenu Placement="Bottom">
+                <MenuItem x:Name="mniRunAll" Header="运行全部" Click="mniRunAll_Click" InputGestureText="F5" />
+                <MenuItem x:Name="mniRunBatch" Header="批量运行…" Click="mniRunBatch_Click" />
+                <MenuItem x:Name="mniRunCurrent" Header="运行当前查询" Click="mniRunCurrent_Click" InputGestureText="Ctrl+Enter" />
+                <MenuItem x:Name="mniRunCurrentNewWindow" Header="在新窗口运行当前查询" Click="mniRunCurrentNewWindow_Click" />
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="6,4,0,4">
+        <Image x:Name="brandImage" Width="20" Height="20" Margin="2,0,8,0" />
+        <Button x:Name="btnEditConnections" Style="{StaticResource ToolbarButton}" Content="未连接 ▾" ToolTip="更改连接 (Ctrl+Q)" />
+        <Button x:Name="btnSoapAction" Style="{StaticResource ToolbarButton}" Content="操作 ▾" ToolTip="更改操作 (Ctrl+M)" />
+      </StackPanel>
+      <Menu x:Name="mainMenu" Background="Transparent" VerticalAlignment="Center">
+        <MenuItem Header="文件(_F)">
+          <MenuItem x:Name="mniNewDocument" Header="新建文档" InputGestureText="Ctrl+N" />
+          <MenuItem x:Name="mniNewWindow" Header="新建窗口" InputGestureText="Ctrl+Shift+N" />
+          <MenuItem x:Name="mniOpen" Header="打开…" InputGestureText="Ctrl+O" />
+          <MenuItem x:Name="mniSave" Header="保存" InputGestureText="Ctrl+S" />
+          <MenuItem x:Name="mniSaveAs" Header="另存为…" InputGestureText="Ctrl+Shift+S" />
+          <MenuItem x:Name="mniRecentDocs" Header="最近打开的文档" />
+          <Separator />
+          <MenuItem x:Name="mniClose" Header="关闭" Click="mniClose_Click" />
+        </MenuItem>
+        <MenuItem Header="编辑(_E)">
+          <MenuItem x:Name="mniUndo" Header="撤销" InputGestureText="Ctrl+Z" Command="ApplicationCommands.Undo" />
+          <MenuItem x:Name="mniRedo" Header="重做" InputGestureText="Ctrl+Y" Command="ApplicationCommands.Redo" />
+          <Separator />
+          <MenuItem x:Name="mniCut" Header="剪切" InputGestureText="Ctrl+X" Command="ApplicationCommands.Cut" />
+          <MenuItem x:Name="mniCopy" Header="复制" InputGestureText="Ctrl+C" Command="ApplicationCommands.Copy" />
+          <MenuItem x:Name="mniPaste" Header="粘贴" InputGestureText="Ctrl+V" Command="ApplicationCommands.Paste" />
+          <Separator />
+          <MenuItem Header="插入">
+            <MenuItem x:Name="mniInsertNewGuid" Header="生成 GUID" />
+          </MenuItem>
+          <Separator />
+          <MenuItem Header="代码">
+            <MenuItem x:Name="mniTidy" Header="格式化代码" InputGestureText="Ctrl+T" />
+            <MenuItem x:Name="mniMinify" Header="压缩代码" />
+          </MenuItem>
+          <MenuItem Header="注释或取消注释">
+            <MenuItem x:Name="mniToggleSingleLineComment" Header="切换行注释" />
+            <MenuItem x:Name="mniSingleLineComment" Header="添加行注释" />
+            <MenuItem x:Name="mniSingleLineUncomment" Header="取消行注释" />
+            <MenuItem x:Name="mniBlockComment" Header="添加块注释" />
+            <MenuItem x:Name="mniBlockUncomment" Header="取消块注释" />
+          </MenuItem>
+          <MenuItem Header="转换字符">
+            <MenuItem x:Name="mniUppercase" Header="转为大写" InputGestureText="Ctrl+Shift+U" />
+            <MenuItem x:Name="mniLowercase" Header="转为小写" InputGestureText="Ctrl+U" />
+            <Separator />
+            <MenuItem x:Name="mniDoubleToSingleQuotes" Header="将双引号 &quot; 转为单引号 '" />
+            <MenuItem x:Name="mniSingleToDoubleQuotes" Header="将单引号 ' 转为双引号 &quot;" />
+            <Separator />
+            <MenuItem x:Name="mniMd5Encode" Header="计算 MD5" />
+            <Separator />
+            <MenuItem x:Name="mniBase64Encode" Header="Base64 编码" />
+            <MenuItem x:Name="mniBase64Decode" Header="Base64 解码" />
+          </MenuItem>
+          <MenuItem Header="行操作">
+            <MenuItem x:Name="mniMoveUpCurrentLine" Header="上移当前行" InputGestureText="Ctrl+Shift+Up" />
+            <MenuItem x:Name="mniMoveDownCurrentLine" Header="下移当前行" InputGestureText="Ctrl+Shift+Down" />
+          </MenuItem>
+          <MenuItem Header="XML">
+            <MenuItem x:Name="mniXmlToEntity" Header="将选中的 XML 转为文本（&lt;&gt; → &amp;lt;&amp;gt;）" />
+            <MenuItem x:Name="mniEntityToXml" Header="将选中的文本转为 XML（&amp;lt;&amp;gt; → &lt;&gt;）" />
+          </MenuItem>
+          <Separator />
+          <MenuItem x:Name="mniRefreshIntellisense" Header="刷新智能提示" />
+        </MenuItem>
+        <MenuItem Header="搜索(_S)">
+          <MenuItem x:Name="mniFind" Header="查找…" InputGestureText="Ctrl+F" />
+          <MenuItem x:Name="mniFindNext" Header="查找下一个" InputGestureText="F3" />
+          <MenuItem x:Name="mniFindPrevious" Header="查找上一个" InputGestureText="Shift+F3" />
+          <MenuItem x:Name="mniReplace" Header="替换…" InputGestureText="Ctrl+H" />
+          <MenuItem x:Name="mniGoTo" Header="跳转到行…" InputGestureText="Ctrl+G" />
+        </MenuItem>
+        <MenuItem Header="视图(_V)">
+          <MenuItem x:Name="horizontalSplitToolStripMenuItem" Header="水平拆分" />
+          <MenuItem x:Name="verticalSplitToolStripMenuItem" Header="垂直拆分" />
+        </MenuItem>
+        <MenuItem Header="工具(_T)">
+          <MenuItem x:Name="mniInstall" Header="安装包" />
+          <MenuItem x:Name="mniCreate" Header="创建包" />
+          <MenuItem x:Name="mniCompare" Header="比较包" />
+          <MenuItem Header="其他">
+            <MenuItem x:Name="mniGitMergeHelper" Header="Git AML 合并助手" Click="mniGitMergeHelper_Click" />
+            <MenuItem x:Name="mniCreateModelFiles" Header="Innovator.Client 模型生成器" Click="mniCreateModelFiles_Click" />
+            <MenuItem x:Name="mniMergeScripts" Header="根据 Git 提交生成合并脚本" Click="mniMergeScripts_Click" />
+          </MenuItem>
+          <Separator />
+          <MenuItem x:Name="mniPreferences" Header="首选项…" />
+        </MenuItem>
+      </Menu>
+    </DockPanel>
+    <Border x:Name="connectionAccent" DockPanel.Dock="Top" Height="2" Background="#D1D9E1" />
+    <StackPanel x:Name="dialogActions" DockPanel.Dock="Bottom" Orientation="Horizontal"
+                HorizontalAlignment="Right" Margin="8" Visibility="Collapsed">
+      <Button x:Name="btnOk" Content="确定" Click="Accept_Click" MinWidth="82" Margin="0,0,8,0" Padding="8,4" />
+      <Button Content="取消" IsCancel="True" MinWidth="82" Padding="8,4" />
+    </StackPanel>
+    <Border DockPanel.Dock="Bottom" Background="#F5F7FA" BorderBrush="#D1D9E1" BorderThickness="0,1,0,0">
+      <DockPanel Margin="8,5">
+        <TextBlock x:Name="lblVersion" DockPanel.Dock="Right" Margin="12,0,0,0" />
+        <TextBlock x:Name="lblSelection" DockPanel.Dock="Right" Margin="12,0,0,0" />
+        <ProgressBar x:Name="progQuery" DockPanel.Dock="Left" Width="116" Height="11" Margin="0,0,8,0" />
+        <TextBlock x:Name="lblClock" DockPanel.Dock="Left" Margin="0,0,6,0" />
+        <TextBlock x:Name="lblProgress" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition x:Name="catalogColumn" Width="220" />
+        <ColumnDefinition x:Name="catalogSplitterColumn" Width="5" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <DockPanel Background="#F5F7FA">
+        <Button x:Name="btnPanelToggle" DockPanel.Dock="Top" Content="收起目录" Click="btnPanelToggle_Click"
+                Margin="5" Padding="4" />
+        <TreeView x:Name="treeItems" BorderThickness="0" Background="Transparent"
+                  MouseDoubleClick="TreeItems_DoubleClick" />
+      </DockPanel>
+      <GridSplitter x:Name="catalogSplitter" Grid.Column="1" HorizontalAlignment="Stretch"
+                    Background="#D8DEE6" ResizeBehavior="PreviousAndNext" />
+      <Grid x:Name="splitEditors" Grid.Column="2" Margin="5">
+        <editor:FullEditor x:Name="inputEditor" Margin="1" />
+        <GridSplitter x:Name="editorSplitter" Background="#D8DEE6" ResizeBehavior="PreviousAndNext" />
+        <TabControl x:Name="tbcOutputView" ItemContainerStyle="{StaticResource ResultTab}"
+                    SelectionChanged="tbcOutputView_SelectedIndexChanged">
+          <TabItem x:Name="pgTools" Header="工具">
+            <editor:DocumentViewer x:Name="_docViewer" />
+          </TabItem>
+          <TabItem x:Name="pgTextOutput" Header="代码">
+            <editor:FullEditor x:Name="outputEditor" ReadOnly="True" />
+          </TabItem>
+          <TabItem x:Name="pgHtml" Header="报表" />
+          <TabItem x:Name="pgTableOutput" Header="表格" />
+        </TabControl>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

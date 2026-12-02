@@ -258,7 +258,7 @@ namespace InnovatorAdmin.Controls
     {
       Run(() =>
       {
-        var owner = new FileDialogControlBase.WindowWrapper(ModalWindow.OwnerHandle(this));
+        var owner = ModalWindow.OwnerHandle(this);
         AddSelected(EditorWindow.GetItems(dialog => dialog.SetConnection(_connection,
           _wizard.ConnectionInfo.First().ConnectionName), owner));
       });
@@ -474,8 +474,16 @@ namespace InnovatorAdmin.Controls
                 return;
 
               var studio = new EditorWindow();
-              studio.SetConnection(_connection, _wizard.ConnectionInfo.First().ConnectionName);
-              studio.Show();
+              try
+              {
+                studio.SetConnection(_connection, _wizard.ConnectionInfo.First().ConnectionName);
+                studio.Show();
+              }
+              catch
+              {
+                studio.Close();
+                throw;
+              }
               await studio.Execute(script);
             }
             catch (Exception ex)

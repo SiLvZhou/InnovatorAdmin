@@ -1,7 +1,6 @@
 ﻿using InnovatorAdmin.Editor;
 using System;
-using System.Linq;
-using System.Windows.Forms;
+using System.Windows.Controls;
 
 namespace InnovatorAdmin
 {
@@ -11,7 +10,6 @@ namespace InnovatorAdmin
     private IconInfo _icon;
 
     public string Description { get; }
-    public Func<KeyEventArgs, bool> KeyFilter { get; private set; }
     public string Title { get; }
 
     public UiCommand(string title, string description)
@@ -69,49 +67,19 @@ namespace InnovatorAdmin
       grid.Children.Add(textBlock);
     }
 
-    public UiCommand Bind(ToolStripItem item, Func<KeyEventArgs, bool> keyFilter, Action callback)
+    public UiCommand Bind(MenuItem item, Action callback)
     {
       _handler = callback;
-      KeyFilter = keyFilter;
-      item.Text = Title;
-      item.ToolTipText = Description ?? item.ToolTipText;
-      if (_icon.Gdi != null)
+      item.Header = Title;
+      item.ToolTip = Description;
+      if (_icon.Wpf != null)
+        item.Icon = new Image { Source = _icon.Wpf, Width = 16, Height = 16 };
+      item.Click += (_, _) =>
       {
-        item.Image = _icon.Gdi;
-        item.ImageScaling = ToolStripItemImageScaling.None;
-        item.DisplayStyle = ToolStripItemDisplayStyle.ImageAndText;
-      }
-      item.Click += Item_Click;
+        try { _handler(); }
+        catch (Exception ex) { Utils.HandleError(ex); }
+      };
       return this;
-    }
-
-    public void Execute()
-    {
-      _handler();
-    }
-
-    private void Item_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        _handler();
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    public UiCommand Bind<T>(ToolStripItem item, Form form, Func<KeyEventArgs, bool> keyFilter, Action<T> callback)
-    {
-      return Bind(item, keyFilter, () =>
-      {
-        var ctrl = form.FindFocusedControl().ParentsAndSelf().OfType<T>().FirstOrDefault();
-        if (ctrl != null)
-        {
-          callback.Invoke(ctrl);
-        }
-      });
     }
 
     public UiCommand WithIcon(IconInfo icon)

@@ -6,18 +6,18 @@ using ICSharpCode.AvalonEdit.Search;
 using ICSharpCode.AvalonEdit.Utils;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace InnovatorAdmin.Editor
 {
-  public partial class FullEditor : UserControl
+  public partial class FullEditor : UserControl, IDisposable
   {
 
     private enum FindReplaceState
@@ -34,24 +34,20 @@ namespace InnovatorAdmin.Editor
     private SearchResultBackgroundRenderer _renderer;
     private ISearchStrategy _strategy;
     private SearchMode _mode = SearchMode.Normal;
-    private bool _programChangingCheckState;
+    private FindReplaceState _findReplaceMode;
+    public event EventHandler TextChanged;
 
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Action<IResultObject> FindAllAction { get; set; }
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IList<VisualLineElementGenerator> ElementGenerators
     {
       get { return editor.ElementGenerators; }
     }
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IEditorHelper Helper
     {
       get { return editor.Helper; }
       set { editor.Helper = value; }
     }
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TextEditor Editor { get { return editor.Editor; } }
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public TextDocument Document
     {
       get { return editor.Document; }
@@ -62,7 +58,7 @@ namespace InnovatorAdmin.Editor
       get { return editor.ReadOnly; }
       set { editor.ReadOnly = value; }
     }
-    public override string Text
+    public string Text
     {
       get { return editor.Text; }
       set { editor.Text = value; }
@@ -70,14 +66,7 @@ namespace InnovatorAdmin.Editor
 
     private FindReplaceState FindReplaceMode
     {
-      get
-      {
-        if (txtReplace.Visible)
-          return FindReplaceState.Replace;
-        if (findReplacePanel.Visible)
-          return FindReplaceState.Find;
-        return FindReplaceState.None;
-      }
+      get => _findReplaceMode;
       set
       {
         if (_currentDoc != null)
@@ -85,17 +74,17 @@ namespace InnovatorAdmin.Editor
           _currentDoc.TextChanged -= new EventHandler(this.textArea_Document_TextChanged);
         }
 
-        btnFindAll.Visible = FindAllAction != null;
-        findReplacePanel.Visible = (value != FindReplaceState.None);
-        txtReplace.Visible = (value == FindReplaceState.Replace);
-        btnReplaceAll.Visible = txtReplace.Visible;
-        btnReplaceNext.Visible = txtReplace.Visible;
+        _findReplaceMode = value;
+        btnFindAll.Visibility = FindAllAction == null ? Visibility.Collapsed : Visibility.Visible;
+        findReplacePanel.Visibility = value == FindReplaceState.None ? Visibility.Collapsed : Visibility.Visible;
+        replaceRow.Visibility = value == FindReplaceState.Replace ? Visibility.Visible : Visibility.Collapsed;
 
         if (value == FindReplaceState.None)
         {
           _currentDoc = null;
           editor.Focus();
           _renderer.CurrentResults.Clear();
+          Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
         }
         else
         {
@@ -130,9 +119,13 @@ namespace InnovatorAdmin.Editor
 
       _renderer = new SearchResultBackgroundRenderer();
       editor.Editor.TextArea.TextView.BackgroundRenderers.Add(_renderer);
-      editor.FileOpening += (s, e) => OpenFile(e.Path);
+      editor.FileOpening += async (_, e) =>
+      {
+        try { await OpenFile(e.Path); }
+        catch (Exception ex) { Utils.HandleError(ex); }
+      };
 
-      editor.KeyDown += editor_KeyDown;
+      Editor.DocumentChanged += textArea_DocumentChanged;
       editor.RunRequested += editor_RunRequested;
       editor.SelectionChanged += editor_SelectionChanged;
       editor.TextChanged += editor_TextChanged;
@@ -140,12 +133,10 @@ namespace InnovatorAdmin.Editor
       txtFind.SingleLine = true;
       txtFind.TextChanged += txtFind_TextChanged;
       txtFind.RunRequested += txtFind_RunRequested;
-      txtFind.KeyDown += textbox_KeyDown;
       txtReplace.SingleLine = true;
       txtReplace.RunRequested += txtReplace_RunRequested;
-      txtReplace.KeyDown += textbox_KeyDown;
 
-      FindReplaceMode = FindReplaceState.None;
+      findReplacePanel.Visibility = Visibility.Collapsed;
     }
 
     public void NewFile()
@@ -179,7 +170,7 @@ namespace InnovatorAdmin.Editor
       if (forceFilePrompt || string.IsNullOrWhiteSpace(Document.FileName))
       {
         var dialog = new Microsoft.Win32.SaveFileDialog { Title = "保存文档" };
-        if (dialog.ShowDialog() != true)
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
           return false;
         Document.FileName = dialog.FileName;
       }
@@ -199,7 +190,8 @@ namespace InnovatorAdmin.Editor
     }
     public void Replace()
     {
-      FindReplaceMode = FindReplaceState.Replace;
+      if (!ReadOnly)
+        FindReplaceMode = FindReplaceState.Replace;
     }
 
     private void textArea_Document_TextChanged(object sender, EventArgs e)
@@ -209,6 +201,8 @@ namespace InnovatorAdmin.Editor
 
     private void textArea_DocumentChanged(object sender, EventArgs e)
     {
+      if (FindReplaceMode == FindReplaceState.None)
+        return;
       if (_currentDoc != null)
       {
         _currentDoc.TextChanged -= new EventHandler(this.textArea_Document_TextChanged);
@@ -221,10 +215,6 @@ namespace InnovatorAdmin.Editor
       }
     }
 
-    public void BindToolStripItem(ToolStripItem item, System.Windows.Input.RoutedCommand command)
-    {
-      editor.BindToolStripItem(item, command);
-    }
     public void CleanUndoStack()
     {
       Document.UndoStack.ClearAll();
@@ -236,45 +226,32 @@ namespace InnovatorAdmin.Editor
     public void TransformLowercase() { editor.TransformLowercase(); }
     public void TransformUppercase() { editor.TransformUppercase(); }
 
-    void textbox_KeyDown(object sender, KeyEventArgs e)
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-      if (e.KeyCode == Keys.Escape)
-      {
-        FindReplaceMode = FindReplaceState.None;
-      }
-      HandleGlobalKeys(e);
-    }
+      base.OnPreviewKeyDown(e);
+      if (e.Handled)
+        return;
 
-    private bool HandleGlobalKeys(KeyEventArgs e)
-    {
-      if (e.KeyCode == Keys.F && e.Control)
-      {
-        FindReplaceMode = FindReplaceState.Find;
-        e.Handled = true;
-        return true;
-      }
-      else if (e.KeyCode == Keys.H && e.Control)
-      {
-        FindReplaceMode = FindReplaceState.Replace;
-        e.Handled = true;
-        return true;
-      }
-      else if (e.KeyCode == Keys.F3 && e.Shift)
-      {
-        if (FindReplaceMode != FindReplaceState.None)
-          FindPrevious();
-      }
-      else if (e.KeyCode == Keys.F3)
-      {
-        if (FindReplaceMode != FindReplaceState.None)
-          FindNext();
-      }
-      return false;
+      var modifiers = e.KeyboardDevice.Modifiers;
+      if (e.Key == Key.F && modifiers == ModifierKeys.Control)
+        Find();
+      else if (e.Key == Key.H && modifiers == ModifierKeys.Control && !ReadOnly)
+        Replace();
+      else if (e.Key == Key.F3 && modifiers == ModifierKeys.Shift)
+        FindPrevious();
+      else if (e.Key == Key.F3 && modifiers == ModifierKeys.None)
+        FindNext();
+      else if (e.Key == Key.Escape && FindReplaceMode != FindReplaceState.None
+        && (txtFind.IsKeyboardFocusWithin || txtReplace.IsKeyboardFocusWithin))
+        FindReplaceMode = FindReplaceState.None;
+      else
+        return;
+      e.Handled = true;
     }
 
     void txtReplace_RunRequested(object sender, RunRequestedEventArgs e)
     {
-      Replace();
+      ReplaceNext();
     }
 
     void txtFind_TextChanged(object sender, EventArgs e)
@@ -285,12 +262,6 @@ namespace InnovatorAdmin.Editor
     void txtFind_RunRequested(object sender, RunRequestedEventArgs e)
     {
       FindNext();
-    }
-
-    void editor_KeyDown(object sender, KeyEventArgs e)
-    {
-      if (!HandleGlobalKeys(e))
-        OnKeyDown(e);
     }
 
     void editor_RunRequested(object sender, RunRequestedEventArgs e)
@@ -307,7 +278,7 @@ namespace InnovatorAdmin.Editor
 
     void editor_TextChanged(object sender, EventArgs e)
     {
-      OnTextChanged(e);
+      TextChanged?.Invoke(this, e);
     }
 
     private TextSegment GetSelectionSegment()
@@ -395,7 +366,7 @@ namespace InnovatorAdmin.Editor
       try
       {
         this._strategy = SearchFactory.Create(txtFind.Text ?? ""
-          , !mniMatchCase.Checked, false, _mode);
+          , !mniMatchCase.IsChecked, false, _mode);
         this.DoSearch(true);
       }
       catch (SearchPatternException)
@@ -406,7 +377,7 @@ namespace InnovatorAdmin.Editor
 
     private void DoSearch(bool changeSelection)
     {
-      if (this.IsDisposed)
+      if (_currentDoc == null || _strategy == null)
         return;
 
       _renderer.CurrentResults.Clear();
@@ -426,16 +397,6 @@ namespace InnovatorAdmin.Editor
           }
           _renderer.CurrentResults.Add(searchResult);
         }
-        //if (!_renderer.CurrentResults.Any<SearchResult>())
-        //{
-        //  this.messageView.IsOpen = true;
-        //  this.messageView.Content = this.Localization.NoMatchesFoundText;
-        //  this.messageView.PlacementTarget = this.searchTextBox;
-        //}
-        //else
-        //{
-        //  this.messageView.IsOpen = false;
-        //}
       }
       editor.Editor.TextArea.TextView.InvalidateLayer(KnownLayer.Selection);
     }
@@ -471,44 +432,24 @@ namespace InnovatorAdmin.Editor
 
     private void SetMode(SearchMode mode)
     {
-      if (!_programChangingCheckState)
+      mniNormal.IsChecked = mode == SearchMode.Normal;
+      mniExtended.IsChecked = mode == SearchMode.Extended;
+      mniRegex.IsChecked = mode == SearchMode.RegEx;
+      mniXpath.IsChecked = mode == SearchMode.XPath;
+      txtFind.Helper = mode switch
       {
-        _programChangingCheckState = true;
-        try
-        {
-          mniNormal.Checked = false;
-          mniExtended.Checked = false;
-          mniRegex.Checked = false;
-          mniXpath.Checked = false;
-          txtFind.Helper = null;
-          switch (mode)
-          {
-            case SearchMode.Extended:
-              mniExtended.Checked = true;
-              txtFind.Helper = new StringLiteralHelper();
-              txtReplace.Helper = new StringLiteralHelper();
-              break;
-            case SearchMode.Normal:
-              mniNormal.Checked = true;
-              break;
-            case SearchMode.RegEx:
-              mniRegex.Checked = true;
-              txtFind.Helper = new RegexHelper();
-              txtReplace.Helper = new RegexReplacementHelper();
-              break;
-            case SearchMode.XPath:
-              mniXpath.Checked = true;
-              break;
-          }
-          _mode = mode;
-          UpdateSearch();
-        }
-        finally
-        {
-          _programChangingCheckState = false;
-        }
-      }
-
+        SearchMode.Extended => new StringLiteralHelper(),
+        SearchMode.RegEx => new RegexHelper(),
+        _ => null
+      };
+      txtReplace.Helper = mode switch
+      {
+        SearchMode.Extended => new StringLiteralHelper(),
+        SearchMode.RegEx => new RegexReplacementHelper(),
+        _ => null
+      };
+      _mode = mode;
+      UpdateSearch();
     }
 
     private void btnFind_Click(object sender, EventArgs e)
@@ -642,16 +583,23 @@ namespace InnovatorAdmin.Editor
 
     private void btnOptions_Click(object sender, EventArgs e)
     {
-      try
-      {
-        var point = new Point(btnOptions.Right - conOptions.Width, btnOptions.Bottom);
-        point = btnOptions.Parent.PointToScreen(point);
-        conOptions.Show(point);
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
+      btnOptions.ContextMenu.PlacementTarget = btnOptions;
+      btnOptions.ContextMenu.IsOpen = true;
+    }
+
+    private void SearchMode_Click(object sender, RoutedEventArgs e)
+    {
+      UpdateSearch();
+    }
+
+    public void Dispose()
+    {
+      if (_currentDoc != null)
+        _currentDoc.TextChanged -= textArea_Document_TextChanged;
+      Editor.DocumentChanged -= textArea_DocumentChanged;
+      editor.Dispose();
+      txtFind.Dispose();
+      txtReplace.Dispose();
     }
 
     private void btnFindAll_Click(object sender, EventArgs e)

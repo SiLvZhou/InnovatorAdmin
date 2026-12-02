@@ -1,0 +1,36 @@
+<Window x:Class="InnovatorAdmin.Main"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Innovator 包管理向导" Width="820" Height="540" MinWidth="570" MinHeight="385"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+  <Grid Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="4" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Border x:Name="connectionAccent" Background="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+    <DockPanel Grid.Row="1" Margin="14,11,14,11">
+      <Button x:Name="homeButton" DockPanel.Dock="Right" Content="首页(_H)" MinWidth="76" Padding="9,4"
+              Margin="12,0,0,0" Click="Home_Click" />
+      <Image x:Name="brandImage" Width="28" Height="28" Margin="0,0,10,0" />
+      <TextBlock x:Name="stepMessage" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center"
+                 AutomationProperties.LiveSetting="Polite" />
+    </DockPanel>
+    <ContentControl x:Name="stepContent" Grid.Row="2" Focusable="False"
+                    HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    <Border Grid.Row="3" BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}"
+            BorderThickness="0,1,0,0" Padding="14,9">
+      <DockPanel LastChildFill="False">
+        <TextBlock x:Name="versionText" DockPanel.Dock="Left" VerticalAlignment="Center"
+                   Foreground="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="previousButton" Content="上一步(_P)" IsEnabled="False" MinWidth="84" Padding="9,4" Click="Previous_Click" />
+          <Button x:Name="nextButton" Content="下一步(_N)" IsEnabled="False" MinWidth="84" Padding="9,4" Margin="6,0,0,0" Click="Next_Click" />
+          <Button x:Name="closeButton" Content="关闭(_O)" MinWidth="76" Padding="9,4" Margin="6,0,0,0" Click="Close_Click" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

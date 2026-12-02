@@ -38,7 +38,7 @@
     <Setting Name="RecentDocument" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
     </Setting>
-    <Setting Name="LastEditorSplitOrientation" Type="System.Windows.Forms.Orientation" Scope="User">
+    <Setting Name="LastEditorSplitOrientation" Type="System.String" Scope="User">
       <Value Profile="(Default)">Horizontal</Value>
     </Setting>
   </Settings>

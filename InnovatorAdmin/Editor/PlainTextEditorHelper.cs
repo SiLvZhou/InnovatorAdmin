@@ -24,7 +24,7 @@ namespace InnovatorAdmin.Editor
       get { return null; }
     }
 
-    public virtual void HandleTextEntered(EditorWinForm control, string insertText)
+    public virtual void HandleTextEntered(StudioTextEditor control, string insertText)
     {
       // Do nothing
     }
@@ -34,7 +34,7 @@ namespace InnovatorAdmin.Editor
       return text.Text;
     }
 
-    public virtual Innovator.Client.IPromise<CompletionContext> ShowCompletions(EditorWinForm control)
+    public virtual Innovator.Client.IPromise<CompletionContext> ShowCompletions(StudioTextEditor control)
     {
       return Innovator.Client.Promises.Resolved(new CompletionContext());
     }
