@@ -41,7 +41,7 @@ namespace InnovatorAdmin.Scripts
 
     public IAsyncScript PromptForScript(IntPtr owner)
     {
-      var selected = FilterSelect.Show(_scripts.Keys, "Select a script", owner);
+      var selected = FilterSelect.Show(_scripts.Keys, "请选择脚本", owner);
       return selected != null && TryGetNewScript(selected, out var script) ? script : null;
     }
 

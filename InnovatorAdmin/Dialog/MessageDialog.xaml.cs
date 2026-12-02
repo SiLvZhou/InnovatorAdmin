@@ -29,8 +29,8 @@ namespace InnovatorAdmin.Dialog
         dialog.captionLabel.Visibility = Visibility.Visible;
       }
       dialog.messageText.Text = message;
-      dialog.okButton.Content = AccessText(okText, "_OK");
-      dialog.cancelButton.Content = AccessText(cancelText, "_Cancel");
+      dialog.okButton.Content = AccessText(okText, "确定(_O)");
+      dialog.cancelButton.Content = AccessText(cancelText, "取消(_C)");
       dialog.cancelButton.Visibility = string.IsNullOrEmpty(cancelText) ? Visibility.Collapsed : Visibility.Visible;
       if (!string.IsNullOrEmpty(details))
       {

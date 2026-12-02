@@ -198,8 +198,8 @@ namespace InnovatorAdmin
           details.AppendLine().Append($"{key} = {ex.Data[key]}");
       }
 
-      void ShowError() => Dialog.MessageDialog.Show(ex.Message, "Oops, that error wasn't expected",
-        "&Keep Going", details: details.ToString(), captionColor: System.Windows.Media.Brushes.Red);
+      void ShowError() => Dialog.MessageDialog.Show(ex.Message, "发生意外错误",
+        "继续(&K)", details: details.ToString(), captionColor: System.Windows.Media.Brushes.Red);
 
       var dispatcher = Program.UiDispatcher;
       if (dispatcher != null && !dispatcher.CheckAccess())

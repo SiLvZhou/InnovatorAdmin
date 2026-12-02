@@ -82,7 +82,7 @@
       this.btnCancel.Padding = new System.Windows.Forms.Padding(2);
       this.btnCancel.Size = new System.Drawing.Size(54, 27);
       this.btnCancel.TabIndex = 1;
-      this.btnCancel.Text = "&Cancel";
+      this.btnCancel.Text = "取消(&C)";
       this.btnCancel.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnCancel.UseVisualStyleBackColor = false;
       this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
@@ -97,7 +97,7 @@
       this.label1.Name = "label1";
       this.label1.Size = new System.Drawing.Size(68, 13);
       this.label1.TabIndex = 2;
-      this.label1.Text = "Processing...";
+      this.label1.Text = "处理中…";
       // 
       // lblTime
       // 
@@ -117,7 +117,7 @@
       this.Controls.Add(this.tableLayoutPanel1);
       this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
       this.Name = "ProgressDialog";
-      this.Text = "ProgressDialog";
+      this.Text = "处理进度";
       this.tableLayoutPanel1.ResumeLayout(false);
       this.tableLayoutPanel1.PerformLayout();
       this.ResumeLayout(false);

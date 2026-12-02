@@ -135,9 +135,9 @@ namespace InnovatorAdmin
       {
         try
         {
-          btnTest.Text = "Testing...";
+          btnTest.Text = "正在测试…";
           await connData.ArasLogin(true);
-          btnTest.Text = "Success. Test Again.";
+          btnTest.Text = "测试成功，点击重新测试";
           activity.SetStatus(System.Diagnostics.ActivityStatusCode.Ok);
         }
         catch (Exception ex)
@@ -151,7 +151,7 @@ namespace InnovatorAdmin
 
     private void ClearMessage()
     {
-      btnTest.Text = "Test";
+      btnTest.Text = "测试";
     }
 
     private void btnNew_Click(object sender, EventArgs e)
@@ -161,7 +161,7 @@ namespace InnovatorAdmin
         ClearMessage();
         _bs.Add(new ConnectionData()
         {
-          ConnectionName = "New Connection " + _newConnNumber++
+          ConnectionName = "新建连接 " + _newConnNumber++
         });
       }
       catch (Exception ex)
@@ -309,7 +309,7 @@ namespace InnovatorAdmin
     {
       try
       {
-        exploreButton.Text = "Opening Browser...";
+        exploreButton.Text = "正在打开浏览器…";
         Application.DoEvents();
         ((ConnectionData)_bs.Current).Explore();
       }
@@ -319,7 +319,7 @@ namespace InnovatorAdmin
       }
       finally
       {
-        exploreButton.Text = "Explore";
+        exploreButton.Text = "浏览";
       }
     }
 
@@ -393,10 +393,10 @@ namespace InnovatorAdmin
     {
       try
       {
-        using (var dialog = new Dialog.ConnectionAdvancedDialog())
+        if (_bs.Current is ConnectionData connection)
         {
-          dialog.ConnData = (Connections.ConnectionData)_bs.Current;
-          dialog.ShowDialog();
+          var dialog = new Dialog.ConnectionAdvancedDialog(connection);
+          Dialog.ModalWindow.Show(dialog, (TopLevelControl ?? this).Handle);
         }
       }
       catch (Exception ex)

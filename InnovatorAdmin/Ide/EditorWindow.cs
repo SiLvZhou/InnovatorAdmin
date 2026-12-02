@@ -127,7 +127,7 @@ namespace InnovatorAdmin
 
       _uid = GetUid();
       var assy = Assembly.GetExecutingAssembly().GetName().Version;
-      this.lblVersion.Text = string.Format("v{0}, [port {1}]", assy.ToString(), Program.PortNumber);
+      this.lblVersion.Text = string.Format("v{0}，端口 {1}", assy.ToString(), Program.PortNumber);
 
       tbcOutputView.TabsVisible = false;
 
@@ -194,7 +194,7 @@ namespace InnovatorAdmin
       _commands = new UiCommandManager(this);
       inputEditor.KeyDown += _commands.OnKeyDown;
       outputEditor.KeyDown += _commands.OnKeyDown;
-      _commands.Add(new UiCommand("Not Connected ▼", null)
+      _commands.Add(new UiCommand("未连接 ▼", null)
         .WithIcon(new IconInfo("change-connection", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
   <DrawingGroup.Children>
     <GeometryDrawing Brush='#00FFFFFF' Geometry='F1M16,16L0,16 0,0 16,0z' />
@@ -212,7 +212,7 @@ namespace InnovatorAdmin
   </DrawingGroup.Children>
 </DrawingGroup>"))
         .Bind<Control>(btnEditConnections, this, e => e.KeyCode == Keys.Q && e.Modifiers == Keys.Control, ChangeConnection));
-      _commands.Add(new UiCommand("Action", null)
+      _commands.Add(new UiCommand("操作", null)
         .WithIcon(Icons.Event16)
         .Bind<Control>(btnSoapAction, this, e => e.KeyCode == Keys.M && e.Modifiers == Keys.Control, ChangeSoapAction));
       _commands.Add<Editor.FullEditor>(mniNewDocument, e => e.KeyCode == Keys.N && e.Modifiers == (Keys.Control), c =>
@@ -223,7 +223,7 @@ namespace InnovatorAdmin
       _commands.Add<Control>(mniNewWindow, e => e.KeyCode == Keys.N && e.Modifiers == (Keys.Control | Keys.Shift), c => NewWindow().Show());
       _commands.Add<Editor.FullEditor>(mniOpen, e => e.KeyCode == Keys.O && e.Modifiers == Keys.Control, c =>
       {
-        var dialog = new Microsoft.Win32.OpenFileDialog();
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "打开文档" };
         if (dialog.ShowDialog() == true)
         {
           OpenFile(c, dialog.FileName);
@@ -239,8 +239,8 @@ namespace InnovatorAdmin
       {
         var dialog = new InputBox
         {
-          Title = "Go To Line",
-          Message = $"Line Number (1 - {c.Editor.LineCount}):"
+          Title = "跳转到行",
+          Message = $"行号（1 至 {c.Editor.LineCount}）："
         };
         if (Dialog.ModalWindow.Show(dialog, Handle) == true
           && int.TryParse(dialog.Value, out var line)
@@ -326,14 +326,14 @@ namespace InnovatorAdmin
       {
         using (var dialog = new Dialog.SettingsDialog())
         {
-          dialog.Message = "Configure Innovator Admin";
+          dialog.Message = "配置 Innovator Admin";
           dialog.ShowDialog();
         }
       });
       _commands.Add<Control>(horizontalSplitToolStripMenuItem, null, c => splitViewHorizontally(true));
       _commands.Add<Control>(verticalSplitToolStripMenuItem, null, c => splitViewVertically(true));
 
-      var installCommand = new UiCommand("Install Package", "Import a package of metadata into an Innovator instance")
+      var installCommand = new UiCommand("安装包", "将元数据包导入 Innovator 实例")
         .WithIcon(new IconInfo("install-package", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
   <DrawingGroup.Children>
     <GeometryDrawing Brush='#00FFFFFF' Geometry='F1M16,16L0,16 0,0 16,0z' />
@@ -349,7 +349,7 @@ namespace InnovatorAdmin
           main.GoToStep(new InstallSource());
           main.Show();
         });
-      var createCommand = new UiCommand("Create Package", "Export a package of metadata from an Innovator instance")
+      var createCommand = new UiCommand("创建包", "从 Innovator 实例导出元数据包")
         .WithIcon(new IconInfo("create-package", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
   <DrawingGroup.Children>
     <GeometryDrawing Brush='#00FFFFFF' Geometry='F1M16,16L0,16 0,0 16,0z' />
@@ -369,7 +369,7 @@ namespace InnovatorAdmin
           });
           main.Show();
         });
-      var compareCommand = new UiCommand("Compare Packages", "Compare two packages of metadata")
+      var compareCommand = new UiCommand("比较包", "比较两个元数据包")
         .WithIcon(new IconInfo("compare-package", @"<DrawingGroup xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
   <DrawingGroup.Children>
     <GeometryDrawing Brush='#00FFFFFF' Geometry='F1M16,16L0,16 0,0 16,0z' />
@@ -428,7 +428,7 @@ namespace InnovatorAdmin
 
     private void Save(FullEditor editor, bool forceFilePrompt)
     {
-      lblProgress.Text = "Saving file...";
+      lblProgress.Text = "正在保存文件…";
       editor.Save(forceFilePrompt).ContinueWith(t =>
       {
         if (t.IsFaulted)
@@ -437,7 +437,7 @@ namespace InnovatorAdmin
           lblProgress.Text = "";
         else
         {
-          lblProgress.Text = "File saved";
+          lblProgress.Text = "文件已保存";
           if (_proxy != null && _proxy.ConnData != null)
           {
             SnippetManager.Instance.SetLastQueryByConnection(_proxy.ConnData.ConnectionName, new Snippet()
@@ -483,7 +483,7 @@ namespace InnovatorAdmin
 
         try
         {
-          btnEditConnections.Text = "Connecting... ▼";
+          btnEditConnections.Text = "正在连接… ▼";
           var proxy = await ProxyFactory.FromConn(conn);
           SetProxy(proxy);
           _disposeProxy = true;
@@ -491,7 +491,7 @@ namespace InnovatorAdmin
         catch (Exception ex)
         {
           lblProgress.Text = ex.Message;
-          btnEditConnections.Text = "Not Connected ▼";
+          btnEditConnections.Text = "未连接 ▼";
           btnEditConnections.Visible = true;
         }
         _loadingConnection = false;
@@ -674,13 +674,13 @@ namespace InnovatorAdmin
       {
         if (e.SelectionLength < 1)
         {
-          lblSelection.Text = string.Format("Ln: {0}  Col: {1}  Sel: {2} ['' = 0x0 = 0]"
+          lblSelection.Text = string.Format("行：{0}  列：{1}  选中：{2} ['' = 0x0 = 0]"
             , e.CaretLine, e.CaretColumn, e.SelectionLength);
         }
         else
         {
           var text = e.GetText(1);
-          lblSelection.Text = string.Format("Ln: {0}  Col: {1}  Sel: {2} ['{3}' = 0x{4:x} = {4}]"
+          lblSelection.Text = string.Format("行：{0}  列：{1}  选中：{2} ['{3}' = 0x{4:x} = {4}]"
             , e.CaretLine, e.CaretColumn, e.SelectionLength, text, (int)text[0]);
         }
       }
@@ -1182,8 +1182,8 @@ namespace InnovatorAdmin
 
       if (_proxy.ConnData != null && _proxy.ConnData.Confirm)
       {
-        if (Dialog.MessageDialog.Show("Do you want to run this query on " + _proxy.ConnData.ConnectionName + "?", "Confirm Execution"
-          , "&Run Query", "&Cancel", owner: Handle) != System.Windows.MessageBoxResult.OK)
+        if (Dialog.MessageDialog.Show("是否在以下连接上运行此查询：" + _proxy.ConnData.ConnectionName + "?", "确认运行"
+          , "运行查询(&R)", "取消(&C)", owner: Handle) != System.Windows.MessageBoxResult.OK)
         {
           return null;
         }
@@ -1210,14 +1210,14 @@ namespace InnovatorAdmin
           }
         }
 
-        outputEditor.Text = "Processing...";
-        lblProgress.Text = "Processing...";
+        outputEditor.Text = "处理中…";
+        lblProgress.Text = "处理中…";
         _start = DateTime.UtcNow;
         lblClock.Text = "";
         progQuery.Visible = true;
         _clock.Enabled = true;
         _outputTextSet = false;
-        btnSubmit.Text = "Cancel";
+        btnSubmit.Text = "取消";
 
         // Only reset if we are getting a new result
         if (preferred != OutputType.None)
@@ -1463,7 +1463,7 @@ namespace InnovatorAdmin
     {
       if (_proxy == null) return;
 
-      var action = FilterSelect.Show(_proxy.GetActions(), "Select an action to perform", Handle);
+      var action = FilterSelect.Show(_proxy.GetActions(), "请选择要执行的操作", Handle);
       if (action != null)
         this.SoapAction = action;
     }
@@ -1738,7 +1738,7 @@ namespace InnovatorAdmin
           dialog.Filter.Add(s => s.BatchSize);
           dialog.Filter.Add(s => s.ThreadCount);
           dialog.DataSource = Settings.Current;
-          dialog.Message = "Please verify the batch size and thread count settings";
+          dialog.Message = "请检查批大小和线程数设置。";
           if (dialog.ShowDialog() != System.Windows.Forms.DialogResult.OK)
             return;
         }
@@ -1808,7 +1808,7 @@ namespace InnovatorAdmin
 
     private void OpenFile(FullEditor control, string path)
     {
-      lblProgress.Text = "Opening file...";
+      lblProgress.Text = "正在打开文件…";
       control.OpenFile(path).ContinueWith(t =>
       {
         if (t.IsCanceled)
@@ -1817,7 +1817,7 @@ namespace InnovatorAdmin
           lblProgress.Text = t.Exception.Message;
         else
         {
-          lblProgress.Text = "File opened";
+          lblProgress.Text = "文件已打开";
           AddRecentDocument(path);
         }
         UpdateTitle(null);
@@ -1883,13 +1883,13 @@ namespace InnovatorAdmin
 
     private class MergeSettings
     {
-      [DisplayName("Continue Last Merge")]
+      [DisplayName("继续上次合并")]
       public bool ContinueLast { get; set; }
-      [DisplayName("Git Repository Path"), ParamControl(typeof(Editor.FilePathControl))]
+      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl))]
       public string RepoPath { get; set; }
-      [DisplayName("Local Branch Name")]
+      [DisplayName("本地分支名")]
       public string LocalBranch { get; set; }
-      [DisplayName("Remote Branch Name")]
+      [DisplayName("远程分支名")]
       public string RemoteBranch { get; set; }
     }
 
@@ -1900,13 +1900,13 @@ namespace InnovatorAdmin
 
     private class ScriptWriterSettings
     {
-      [DisplayName("Git Repository Path"), ParamControl(typeof(Editor.FilePathControl))]
+      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl))]
       public string RepoPath { get; set; }
-      [DisplayName("Initial Commit")]
+      [DisplayName("起始提交")]
       public string InitCommit { get; set; }
-      [DisplayName("Destination Commit")]
+      [DisplayName("目标提交")]
       public string DestCommit { get; set; }
-      [DisplayName("Script Save Directory"), ParamControl(typeof(Editor.FilePathControl))]
+      [DisplayName("脚本保存目录"), ParamControl(typeof(Editor.FilePathControl))]
       public string SaveDirectory { get; set; }
     }
 

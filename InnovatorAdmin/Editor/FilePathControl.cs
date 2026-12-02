@@ -53,7 +53,7 @@ namespace InnovatorAdmin.Editor
     {
       try
       {
-        var dialog = new Microsoft.Win32.OpenFileDialog();
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "选择文件" };
         if (dialog.ShowDialog() == true)
         {
           this.Text = dialog.FileName;

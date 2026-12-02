@@ -16,25 +16,25 @@ namespace InnovatorAdmin.Connections
     private const int DefaultTimeout = 100000;
     private BindingList<ConnectionParameter> _params = new BindingList<ConnectionParameter>();
 
-    [DisplayName("Type")]
+    [DisplayName("类型")]
     public ConnectionType Type { get; set; }
-    [DisplayName("Authentication")]
+    [DisplayName("身份验证")]
     public Authentication Authentication { get; set; }
-    [DisplayName("Connection Name")]
+    [DisplayName("连接名称")]
     public string ConnectionName { get; set; }
-    [DisplayName("Database")]
+    [DisplayName("数据库")]
     public string Database { get; set; }
-    [DisplayName("Password"), PasswordPropertyText(true)]
+    [DisplayName("密码"), PasswordPropertyText(true)]
     public string Password { get; set; }
-    [DisplayName("Url")]
+    [DisplayName("URL")]
     public string Url { get; set; }
-    [DisplayName("User Name")]
+    [DisplayName("用户名")]
     public string UserName { get; set; }
-    [DisplayName("Color")]
+    [DisplayName("颜色")]
     public Color Color { get; set; }
-    [DisplayName("Confirm")]
+    [DisplayName("执行前确认")]
     public Boolean Confirm { get; set; }
-    [DisplayName("Timeout")]
+    [DisplayName("超时")]
     public int Timeout { get; set; }
 
     [Browsable(false)]
@@ -253,7 +253,7 @@ namespace InnovatorAdmin.Connections
       if (hex.StartsWith("#"))
         hex = hex.Substring(1);
 
-      if (hex.Length != 6) throw new Exception("Color not valid");
+      if (hex.Length != 6) throw new Exception("颜色值无效");
 
       return System.Drawing.Color.FromArgb(
           int.Parse(hex.Substring(0, 2), System.Globalization.NumberStyles.HexNumber),

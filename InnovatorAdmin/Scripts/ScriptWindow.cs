@@ -28,17 +28,17 @@ namespace InnovatorAdmin.Scripts
     {
       _conn = null;
       _connData = null;
-      btnEditConnection.Text = "No Connection ▼";
+      btnEditConnection.Text = "未连接 ▼";
       lblConnColor.BackColor = Color.Transparent;
 
       if (connData.Type != ConnectionType.Innovator)
       {
-        Dialog.MessageDialog.Show("Only Innovator connections are supported");
+        Dialog.MessageDialog.Show("仅支持 Innovator 连接。");
         return;
       }
 
       _connData = connData;
-      btnEditConnection.Text = "Connecting... ▼";
+      btnEditConnection.Text = "正在连接… ▼";
       _conn = connData.ArasLogin(true);
       await _conn;
       btnEditConnection.Text = connData.ConnectionName + " ▼";
@@ -80,12 +80,12 @@ namespace InnovatorAdmin.Scripts
         {
           if (_conn == null)
           {
-            outputEditor.Text = "Please select a connection first";
+            outputEditor.Text = "请先选择连接。";
             return;
           }
 
-          btnSubmit.Text = "► Cancel";
-          outputEditor.Text = "Processing...";
+          btnSubmit.Text = "► 取消";
+          outputEditor.Text = "处理中…";
 
           var conn = await _conn;
           _currentRun = _script.Execute(conn);
@@ -94,7 +94,7 @@ namespace InnovatorAdmin.Scripts
         }
         else
         {
-          btnSubmit.Text = "► Run";
+          btnSubmit.Text = "► 运行";
           _currentRun.Cancel();
           _currentRun = null;
         }

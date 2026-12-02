@@ -39,7 +39,7 @@ namespace InnovatorAdmin.Testing
         {
           for (i = 0; i < _init.Count; i++)
           {
-            context.ReportProgress(pos, totalCount, "Running initialization...");
+            context.ReportProgress(pos, totalCount, "正在运行初始化…");
             await _init[i].Run(context);
             pos += 1;
           }
@@ -59,7 +59,7 @@ namespace InnovatorAdmin.Testing
 
         for (i = 0; i < _tests.Count; i++)
         {
-          context.ReportProgress(pos, totalCount, "Running test " + (i + 1) + "...");
+          context.ReportProgress(pos, totalCount, "正在运行测试 " + (i + 1) + "...");
           _results.Add(await _tests[i].Run(context));
           pos += 1;
         }
@@ -68,7 +68,7 @@ namespace InnovatorAdmin.Testing
         {
           for (i = 0; i < _cleanup.Count; i++)
           {
-            context.ReportProgress(pos, totalCount, "Running cleanup...");
+            context.ReportProgress(pos, totalCount, "正在运行清理…");
             await _cleanup[i].Run(context);
             pos += 1;
           }

@@ -30,14 +30,14 @@ namespace ICSharpCode.AvalonEdit.Search
 		/// Default: 'Match case'
 		/// </summary>
 		public virtual string MatchCaseText {
-			get { return "Match case"; }
+			get { return "区分大小写"; }
 		}
 		
 		/// <summary>
 		/// Default: 'Match whole words'
 		/// </summary>
 		public virtual string MatchWholeWordsText {
-			get { return "Match whole words"; }
+			get { return "全字匹配"; }
 		}
 		
 		
@@ -45,35 +45,35 @@ namespace ICSharpCode.AvalonEdit.Search
 		/// Default: 'Use regular expressions'
 		/// </summary>
 		public virtual string UseRegexText {
-			get { return "Use regular expressions"; }
+			get { return "使用正则表达式"; }
 		}
 		
 		/// <summary>
 		/// Default: 'Find next (F3)'
 		/// </summary>
 		public virtual string FindNextText {
-			get { return "Find next (F3)"; }
+			get { return "查找下一个（F3）"; }
 		}
 		
 		/// <summary>
 		/// Default: 'Find previous (Shift+F3)'
 		/// </summary>
 		public virtual string FindPreviousText {
-			get { return "Find previous (Shift+F3)"; }
+			get { return "查找上一个（Shift+F3）"; }
 		}
 		
 		/// <summary>
 		/// Default: 'Error: '
 		/// </summary>
 		public virtual string ErrorText {
-			get { return "Error: "; }
+			get { return "错误："; }
 		}
 		
 		/// <summary>
 		/// Default: 'No matches found!'
 		/// </summary>
 		public virtual string NoMatchesFoundText {
-			get { return "No matches found!"; }
+			get { return "未找到匹配项。"; }
 		}
 	}
 }

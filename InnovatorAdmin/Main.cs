@@ -139,7 +139,7 @@ namespace InnovatorAdmin
     {
       if (step is Controls.Welcome) _history.Clear();
       var ctrl = step as Control;
-      if (ctrl == null) throw new ArgumentException("Each step must be a control.");
+      if (ctrl == null) throw new ArgumentException("向导步骤必须是控件。");
 
       var curr = tblMain.GetControlFromPosition(1, 3);
       if (curr != null) tblMain.Controls.Remove(curr);
@@ -147,7 +147,7 @@ namespace InnovatorAdmin
       ctrl.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
       tblMain.Controls.Add(ctrl, 1, 3);
       this.Message = "";
-      this.NextLabel = "&Next";
+      this.NextLabel = "下一步(&N)";
       step.Configure(this);
 
       btnPrevious.Enabled = _history.Any();

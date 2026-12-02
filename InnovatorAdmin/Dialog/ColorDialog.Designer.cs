@@ -102,7 +102,7 @@
       this.btnCustom.Padding = new System.Windows.Forms.Padding(2);
       this.btnCustom.Size = new System.Drawing.Size(76, 33);
       this.btnCustom.TabIndex = 2;
-      this.btnCustom.Text = "&CUSTOM";
+      this.btnCustom.Text = "自定义(&C)";
       this.btnCustom.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Dialog;
       this.btnCustom.UseVisualStyleBackColor = false;
       this.btnCustom.Click += new System.EventHandler(this.btnCustom_Click);
@@ -124,7 +124,7 @@
       this.btnCancel.Padding = new System.Windows.Forms.Padding(2);
       this.btnCancel.Size = new System.Drawing.Size(73, 33);
       this.btnCancel.TabIndex = 3;
-      this.btnCancel.Text = "&CANCEL";
+      this.btnCancel.Text = "取消(&C)";
       this.btnCancel.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Dialog;
       this.btnCancel.UseVisualStyleBackColor = false;
       // 
@@ -218,7 +218,7 @@
       this.lblTitle.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
       this.lblTitle.Size = new System.Drawing.Size(474, 28);
       this.lblTitle.TabIndex = 16;
-      this.lblTitle.Text = "Colors";
+      this.lblTitle.Text = "颜色";
       // 
       // pnlLeft
       // 
@@ -284,7 +284,7 @@
       this.Location = new System.Drawing.Point(0, 0);
       this.Name = "ColorDialog";
       this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-      this.Text = "Colors";
+      this.Text = "颜色";
       this.tableLayoutPanel1.ResumeLayout(false);
       this.tableLayoutPanel1.PerformLayout();
       this.ResumeLayout(false);

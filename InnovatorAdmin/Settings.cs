@@ -12,13 +12,13 @@ namespace InnovatorAdmin
 {
   public class Settings
   {
-    [DisplayName("Batch Execution: Batch Size")]
+    [DisplayName("批量执行：每批数量")]
     public int BatchSize { get; set; }
-    [DisplayName("Batch Execution: Thread Count")]
+    [DisplayName("批量执行：线程数")]
     public int ThreadCount { get; set; }
-    [DisplayName("Diff Tool"), ParamControl(typeof(Editor.FilePathControl), "Base|Compare")]
+    [DisplayName("比较工具"), ParamControl(typeof(Editor.FilePathControl), "Base|Compare")]
     public string DiffToolCommand { get; set; }
-    [DisplayName("Merge Tool"), ParamControl(typeof(Editor.FilePathControl), "Base|Local|Remote|Merge")]
+    [DisplayName("合并工具"), ParamControl(typeof(Editor.FilePathControl), "Base|Local|Remote|Merge")]
     public string MergeToolCommand { get; set; }
 
     public string PromptMergeTool()

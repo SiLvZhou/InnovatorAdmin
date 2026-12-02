@@ -22,7 +22,7 @@ namespace InnovatorAdmin.Editor
         {
           TextWrapping = TextWrapping.Wrap
         };
-        block.Inlines.Add(new Run("property ")
+        block.Inlines.Add(new Run("属性 ")
         {
           Foreground = Brushes.Gray
         });

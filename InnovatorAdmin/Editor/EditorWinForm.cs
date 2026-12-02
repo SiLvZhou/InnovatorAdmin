@@ -316,7 +316,7 @@ namespace InnovatorAdmin.Editor
               _toolTip = new System.Windows.Controls.ToolTip();
               _toolTip.Closed += _toolTip_Closed;
               _toolTip.PlacementTarget = _extEditor.Editor;
-              _toolTip.Content = "CTRL+click to follow link";
+              _toolTip.Content = "按住 Ctrl 并单击可打开链接";
               _toolTip.IsOpen = true;
               e.Handled = true;
             }
@@ -799,21 +799,21 @@ namespace InnovatorAdmin.Editor
       this.mniCut.Name = "mniCut";
       this.mniCut.ShortcutKeyDisplayString = "Ctrl+X";
       this.mniCut.Size = new System.Drawing.Size(152, 22);
-      this.mniCut.Text = "Cut";
+      this.mniCut.Text = "剪切";
       //
       // mniCopy
       //
       this.mniCopy.Name = "mniCopy";
       this.mniCopy.ShortcutKeyDisplayString = "Ctrl+C";
       this.mniCopy.Size = new System.Drawing.Size(152, 22);
-      this.mniCopy.Text = "Copy";
+      this.mniCopy.Text = "复制";
       //
       // mniPaste
       //
       this.mniPaste.Name = "mniPaste";
       this.mniPaste.ShortcutKeyDisplayString = "Ctrl+V";
       this.mniPaste.Size = new System.Drawing.Size(152, 22);
-      this.mniPaste.Text = "Paste";
+      this.mniPaste.Text = "粘贴";
       //
       // toolStripSeparator2
       //
@@ -824,14 +824,14 @@ namespace InnovatorAdmin.Editor
       //
       this.mniCollapseAll.Name = "mniCollapseAll";
       this.mniCollapseAll.Size = new System.Drawing.Size(152, 22);
-      this.mniCollapseAll.Text = "Collapse All";
+      this.mniCollapseAll.Text = "全部折叠";
       this.mniCollapseAll.Click += new System.EventHandler(this.mniCollapseAll_Click);
       //
       // mniExpandAll
       //
       this.mniExpandAll.Name = "mniExpandAll";
       this.mniExpandAll.Size = new System.Drawing.Size(152, 22);
-      this.mniExpandAll.Text = "Expand All";
+      this.mniExpandAll.Text = "全部展开";
       this.mniExpandAll.Click += new System.EventHandler(this.mniExpandAll_Click);
       //
       // toolStripSeparator1
@@ -843,7 +843,7 @@ namespace InnovatorAdmin.Editor
       //
       this.mniOpenWith.Name = "mniOpenWith";
       this.mniOpenWith.Size = new System.Drawing.Size(152, 22);
-      this.mniOpenWith.Text = "Open With...";
+      this.mniOpenWith.Text = "打开方式…";
       this.mniOpenWith.Click += new System.EventHandler(this.mniOpenWith_Click);
       //
       // toolStripSeparator3
@@ -855,7 +855,7 @@ namespace InnovatorAdmin.Editor
       //
       this.mniCompareTo.Name = "mniCompareTo";
       this.mniCompareTo.Size = new System.Drawing.Size(152, 22);
-      this.mniCompareTo.Text = "Compare To...";
+      this.mniCompareTo.Text = "与其他文件比较…";
       this.mniCompareTo.DropDownOpening += new System.EventHandler(this.mniCompareTo_DropDownOpening);
       //
       // EditorWinForm

@@ -24,19 +24,19 @@ namespace InnovatorAdmin.Editor
     }
 
     private static string[][] _completionInfo = new string[][] {
-      new string[] { "\\", "Backslash"},
-      new string[] { "\'", "Single quote"},
-      new string[] { "\"", "Double quote"},
-      new string[] { "0", "Null Character (\\u0000)"},
-      new string[] { "b", "Backspace (in a character class) (\\u0008)"},
-      new string[] { "t", "Tab (\\u0009)"},
-      new string[] { "r", "Carriage Return (\\u000d)"},
-      new string[] { "v", "Vertical Tab (\\u000b)"},
-      new string[] { "f", "Form Feed (\\u000c)"},
-      new string[] { "n", "New Line (\\u000a)"},
-      new string[] { "x", "Hexadecimal code (e.g. '\\x20')"},
-      new string[] { "u", "Unicode hexadecimal code (e.g. '\\u0020')"},
-      new string[] { "U", "Unicode hexadecimal code (e.g. '\\U00000020')"},
+      new string[] { "\\", "反斜杠"},
+      new string[] { "\'", "单引号"},
+      new string[] { "\"", "双引号"},
+      new string[] { "0", "空字符 (\\u0000)"},
+      new string[] { "b", "退格（在字符组中） (\\u0008)"},
+      new string[] { "t", "制表符 (\\u0009)"},
+      new string[] { "r", "回车符 (\\u000d)"},
+      new string[] { "v", "垂直制表符 (\\u000b)"},
+      new string[] { "f", "换页符 (\\u000c)"},
+      new string[] { "n", "换行符 (\\u000a)"},
+      new string[] { "x", "十六进制代码（例如 '\\x20')"},
+      new string[] { "u", "Unicode 十六进制代码（例如 '\\u0020')"},
+      new string[] { "U", "Unicode 十六进制代码（例如 '\\U00000020')"},
     };
 
     public override Innovator.Client.IPromise<CompletionContext> ShowCompletions(EditorWinForm control)

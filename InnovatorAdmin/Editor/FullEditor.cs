@@ -178,7 +178,7 @@ namespace InnovatorAdmin.Editor
     {
       if (forceFilePrompt || string.IsNullOrWhiteSpace(Document.FileName))
       {
-        var dialog = new Microsoft.Win32.SaveFileDialog();
+        var dialog = new Microsoft.Win32.SaveFileDialog { Title = "保存文档" };
         if (dialog.ShowDialog() != true)
           return false;
         Document.FileName = dialog.FileName;
@@ -631,7 +631,7 @@ namespace InnovatorAdmin.Editor
 
       public string Title
       {
-        get { return "Matches"; }
+        get { return "匹配项"; }
       }
 
       public string Html

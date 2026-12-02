@@ -272,7 +272,7 @@
       this.lblTitle.Name = "lblTitle";
       this.lblTitle.Size = new System.Drawing.Size(864, 23);
       this.lblTitle.TabIndex = 11;
-      this.lblTitle.Text = "Title";
+      this.lblTitle.Text = "标题";
       this.lblTitle.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
       // 
       // menuStrip
@@ -306,8 +306,8 @@
       this.btnEditConnections.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.btnEditConnections.Name = "btnEditConnections";
       this.btnEditConnections.Size = new System.Drawing.Size(130, 24);
-      this.btnEditConnections.Text = "Not Connected ▼";
-      this.btnEditConnections.ToolTipText = "Change Connection (Ctrl+O)";
+      this.btnEditConnections.Text = "未连接 ▼";
+      this.btnEditConnections.ToolTipText = "切换连接（Ctrl+O）";
       // 
       // btnSoapAction
       // 
@@ -315,8 +315,8 @@
       this.btnSoapAction.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.btnSoapAction.Name = "btnSoapAction";
       this.btnSoapAction.Size = new System.Drawing.Size(56, 24);
-      this.btnSoapAction.Text = "Action";
-      this.btnSoapAction.ToolTipText = "Change Action (Ctrl+M)";
+      this.btnSoapAction.Text = "操作";
+      this.btnSoapAction.ToolTipText = "切换操作（Ctrl+M）";
       // 
       // toolStripSeparator2
       // 
@@ -341,42 +341,42 @@
       this.mniFile.Name = "mniFile";
       this.mniFile.ShowDropDownArrow = false;
       this.mniFile.Size = new System.Drawing.Size(36, 24);
-      this.mniFile.Text = "&File";
+      this.mniFile.Text = "文件(&F)";
       // 
       // mniNewDocument
       // 
       this.mniNewDocument.Name = "mniNewDocument";
       this.mniNewDocument.ShortcutKeyDisplayString = "Ctrl+N";
       this.mniNewDocument.Size = new System.Drawing.Size(274, 26);
-      this.mniNewDocument.Text = "New Document";
+      this.mniNewDocument.Text = "新建文档";
       // 
       // mniNewWindow
       // 
       this.mniNewWindow.Name = "mniNewWindow";
       this.mniNewWindow.ShortcutKeyDisplayString = "Ctrl+Shift+N";
       this.mniNewWindow.Size = new System.Drawing.Size(274, 26);
-      this.mniNewWindow.Text = "New Window";
+      this.mniNewWindow.Text = "新建窗口";
       // 
       // mniOpen
       // 
       this.mniOpen.Name = "mniOpen";
       this.mniOpen.ShortcutKeyDisplayString = "Ctrl+O";
       this.mniOpen.Size = new System.Drawing.Size(274, 26);
-      this.mniOpen.Text = "Open...";
+      this.mniOpen.Text = "打开…";
       // 
       // mniSave
       // 
       this.mniSave.Name = "mniSave";
       this.mniSave.ShortcutKeyDisplayString = "Ctrl+S";
       this.mniSave.Size = new System.Drawing.Size(274, 26);
-      this.mniSave.Text = "Save";
+      this.mniSave.Text = "保存";
       // 
       // mniSaveAs
       // 
       this.mniSaveAs.Name = "mniSaveAs";
       this.mniSaveAs.ShortcutKeyDisplayString = "Ctrl+Shift+S";
       this.mniSaveAs.Size = new System.Drawing.Size(274, 26);
-      this.mniSaveAs.Text = "Save As...";
+      this.mniSaveAs.Text = "另存为…";
       // 
       // mniRecentDocsStart
       // 
@@ -392,7 +392,7 @@
       // 
       this.mniClose.Name = "mniClose";
       this.mniClose.Size = new System.Drawing.Size(274, 26);
-      this.mniClose.Text = "Close";
+      this.mniClose.Text = "关闭";
       this.mniClose.Click += new System.EventHandler(this.mniClose_Click);
       // 
       // toolStripDropDownButton1
@@ -420,21 +420,21 @@
       this.toolStripDropDownButton1.Name = "toolStripDropDownButton1";
       this.toolStripDropDownButton1.ShowDropDownArrow = false;
       this.toolStripDropDownButton1.Size = new System.Drawing.Size(39, 24);
-      this.toolStripDropDownButton1.Text = "&Edit";
+      this.toolStripDropDownButton1.Text = "编辑(&E)";
       // 
       // mniUndo
       // 
       this.mniUndo.Name = "mniUndo";
       this.mniUndo.ShortcutKeyDisplayString = "Ctrl+Z";
       this.mniUndo.Size = new System.Drawing.Size(244, 26);
-      this.mniUndo.Text = "Undo";
+      this.mniUndo.Text = "撤销";
       // 
       // mniRedo
       // 
       this.mniRedo.Name = "mniRedo";
       this.mniRedo.ShortcutKeyDisplayString = "Ctrl+Y";
       this.mniRedo.Size = new System.Drawing.Size(244, 26);
-      this.mniRedo.Text = "Redo";
+      this.mniRedo.Text = "重做";
       // 
       // toolStripSeparator4
       // 
@@ -446,21 +446,21 @@
       this.mniCut.Name = "mniCut";
       this.mniCut.ShortcutKeyDisplayString = "Ctrl+X";
       this.mniCut.Size = new System.Drawing.Size(244, 26);
-      this.mniCut.Text = "Cut";
+      this.mniCut.Text = "剪切";
       // 
       // mniCopy
       // 
       this.mniCopy.Name = "mniCopy";
       this.mniCopy.ShortcutKeyDisplayString = "Ctrl+C";
       this.mniCopy.Size = new System.Drawing.Size(244, 26);
-      this.mniCopy.Text = "Copy";
+      this.mniCopy.Text = "复制";
       // 
       // mniPaste
       // 
       this.mniPaste.Name = "mniPaste";
       this.mniPaste.ShortcutKeyDisplayString = "Ctrl+V";
       this.mniPaste.Size = new System.Drawing.Size(244, 26);
-      this.mniPaste.Text = "Paste";
+      this.mniPaste.Text = "粘贴";
       // 
       // toolStripSeparator6
       // 
@@ -473,13 +473,13 @@
             this.mniInsertNewGuid});
       this.insertToolStripMenuItem.Name = "insertToolStripMenuItem";
       this.insertToolStripMenuItem.Size = new System.Drawing.Size(244, 26);
-      this.insertToolStripMenuItem.Text = "Insert";
+      this.insertToolStripMenuItem.Text = "插入";
       // 
       // mniInsertNewGuid
       // 
       this.mniInsertNewGuid.Name = "mniInsertNewGuid";
       this.mniInsertNewGuid.Size = new System.Drawing.Size(161, 26);
-      this.mniInsertNewGuid.Text = "New GUID";
+      this.mniInsertNewGuid.Text = "生成 GUID";
       // 
       // toolStripSeparator5
       // 
@@ -493,20 +493,20 @@
             this.mniMinify});
       this.codeToolStripMenuItem.Name = "codeToolStripMenuItem";
       this.codeToolStripMenuItem.Size = new System.Drawing.Size(244, 26);
-      this.codeToolStripMenuItem.Text = "Code";
+      this.codeToolStripMenuItem.Text = "代码";
       // 
       // mniTidy
       // 
       this.mniTidy.Name = "mniTidy";
       this.mniTidy.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.T)));
       this.mniTidy.Size = new System.Drawing.Size(273, 26);
-      this.mniTidy.Text = "Pretty Format / Tidy";
+      this.mniTidy.Text = "格式化代码";
       // 
       // mniMinify
       // 
       this.mniMinify.Name = "mniMinify";
       this.mniMinify.Size = new System.Drawing.Size(273, 26);
-      this.mniMinify.Text = "Minify";
+      this.mniMinify.Text = "压缩代码";
       // 
       // commentUncommentToolStripMenuItem
       // 
@@ -518,37 +518,37 @@
             this.mniBlockUncomment});
       this.commentUncommentToolStripMenuItem.Name = "commentUncommentToolStripMenuItem";
       this.commentUncommentToolStripMenuItem.Size = new System.Drawing.Size(244, 26);
-      this.commentUncommentToolStripMenuItem.Text = "Comment/Uncomment";
+      this.commentUncommentToolStripMenuItem.Text = "注释或取消注释";
       // 
       // mniToggleSingleLineComment
       // 
       this.mniToggleSingleLineComment.Name = "mniToggleSingleLineComment";
       this.mniToggleSingleLineComment.Size = new System.Drawing.Size(283, 26);
-      this.mniToggleSingleLineComment.Text = "Toggle Single Line Comment";
+      this.mniToggleSingleLineComment.Text = "切换行注释";
       // 
       // mniSingleLineComment
       // 
       this.mniSingleLineComment.Name = "mniSingleLineComment";
       this.mniSingleLineComment.Size = new System.Drawing.Size(283, 26);
-      this.mniSingleLineComment.Text = "Single Line Comment";
+      this.mniSingleLineComment.Text = "添加行注释";
       // 
       // mniSingleLineUncomment
       // 
       this.mniSingleLineUncomment.Name = "mniSingleLineUncomment";
       this.mniSingleLineUncomment.Size = new System.Drawing.Size(283, 26);
-      this.mniSingleLineUncomment.Text = "Single Line Uncomment";
+      this.mniSingleLineUncomment.Text = "取消行注释";
       // 
       // mniBlockComment
       // 
       this.mniBlockComment.Name = "mniBlockComment";
       this.mniBlockComment.Size = new System.Drawing.Size(283, 26);
-      this.mniBlockComment.Text = "Block Comment";
+      this.mniBlockComment.Text = "添加块注释";
       // 
       // mniBlockUncomment
       // 
       this.mniBlockUncomment.Name = "mniBlockUncomment";
       this.mniBlockUncomment.Size = new System.Drawing.Size(283, 26);
-      this.mniBlockUncomment.Text = "Block Uncomment";
+      this.mniBlockUncomment.Text = "取消块注释";
       // 
       // toolStripMenuItem1
       // 
@@ -565,21 +565,21 @@
             this.mniBase64Decode});
       this.toolStripMenuItem1.Name = "toolStripMenuItem1";
       this.toolStripMenuItem1.Size = new System.Drawing.Size(244, 26);
-      this.toolStripMenuItem1.Text = "Convert Characters";
+      this.toolStripMenuItem1.Text = "转换字符";
       // 
       // mniUppercase
       // 
       this.mniUppercase.Name = "mniUppercase";
       this.mniUppercase.ShortcutKeyDisplayString = "Ctrl+Shift+U";
       this.mniUppercase.Size = new System.Drawing.Size(262, 26);
-      this.mniUppercase.Text = "UPPERCASE";
+      this.mniUppercase.Text = "转为大写";
       // 
       // mniLowercase
       // 
       this.mniLowercase.Name = "mniLowercase";
       this.mniLowercase.ShortcutKeyDisplayString = "Ctrl+U";
       this.mniLowercase.Size = new System.Drawing.Size(262, 26);
-      this.mniLowercase.Text = "lowercase";
+      this.mniLowercase.Text = "转为小写";
       // 
       // toolStripSeparator7
       // 
@@ -590,13 +590,13 @@
       // 
       this.mniDoubleToSingleQuotes.Name = "mniDoubleToSingleQuotes";
       this.mniDoubleToSingleQuotes.Size = new System.Drawing.Size(262, 26);
-      this.mniDoubleToSingleQuotes.Text = "Convert \" -> \'";
+      this.mniDoubleToSingleQuotes.Text = "将双引号 \" 转为单引号 \'";
       // 
       // mniSingleToDoubleQuotes
       // 
       this.mniSingleToDoubleQuotes.Name = "mniSingleToDoubleQuotes";
       this.mniSingleToDoubleQuotes.Size = new System.Drawing.Size(262, 26);
-      this.mniSingleToDoubleQuotes.Text = "Convert \' -> \"";
+      this.mniSingleToDoubleQuotes.Text = "将单引号 \' 转为双引号 \"";
       // 
       // toolStripSeparator8
       // 
@@ -607,7 +607,7 @@
       // 
       this.mniMd5Encode.Name = "mniMd5Encode";
       this.mniMd5Encode.Size = new System.Drawing.Size(262, 26);
-      this.mniMd5Encode.Text = "MD5 Encode";
+      this.mniMd5Encode.Text = "计算 MD5";
       // 
       // toolStripSeparator1
       // 
@@ -618,13 +618,13 @@
       // 
       this.mniBase64Encode.Name = "mniBase64Encode";
       this.mniBase64Encode.Size = new System.Drawing.Size(262, 26);
-      this.mniBase64Encode.Text = "Base64 Encode";
+      this.mniBase64Encode.Text = "Base64 编码";
       // 
       // mniBase64Decode
       // 
       this.mniBase64Decode.Name = "mniBase64Decode";
       this.mniBase64Decode.Size = new System.Drawing.Size(262, 26);
-      this.mniBase64Decode.Text = "Base64 Decode";
+      this.mniBase64Decode.Text = "Base64 解码";
       // 
       // lineOperationsToolStripMenuItem
       // 
@@ -633,21 +633,21 @@
             this.mniMoveDownCurrentLine});
       this.lineOperationsToolStripMenuItem.Name = "lineOperationsToolStripMenuItem";
       this.lineOperationsToolStripMenuItem.Size = new System.Drawing.Size(244, 26);
-      this.lineOperationsToolStripMenuItem.Text = "Line Operations";
+      this.lineOperationsToolStripMenuItem.Text = "行操作";
       // 
       // mniMoveUpCurrentLine
       // 
       this.mniMoveUpCurrentLine.Name = "mniMoveUpCurrentLine";
       this.mniMoveUpCurrentLine.ShortcutKeyDisplayString = "Ctrl+Shift+Up";
       this.mniMoveUpCurrentLine.Size = new System.Drawing.Size(376, 26);
-      this.mniMoveUpCurrentLine.Text = "Move Up Current Line";
+      this.mniMoveUpCurrentLine.Text = "上移当前行";
       // 
       // mniMoveDownCurrentLine
       // 
       this.mniMoveDownCurrentLine.Name = "mniMoveDownCurrentLine";
       this.mniMoveDownCurrentLine.ShortcutKeyDisplayString = "Ctrl+Shift+Down";
       this.mniMoveDownCurrentLine.Size = new System.Drawing.Size(376, 26);
-      this.mniMoveDownCurrentLine.Text = "Move Down Current Line";
+      this.mniMoveDownCurrentLine.Text = "下移当前行";
       // 
       // xMLToolStripMenuItem
       // 
@@ -662,13 +662,13 @@
       // 
       this.mniXmlToEntity.Name = "mniXmlToEntity";
       this.mniXmlToEntity.Size = new System.Drawing.Size(405, 26);
-      this.mniXmlToEntity.Text = "Convert Selection XML to Text (<> => &&lt;&&gt;)";
+      this.mniXmlToEntity.Text = "将选中的 XML 转为文本（<> → &&lt;&&gt;）";
       // 
       // mniEntityToXml
       // 
       this.mniEntityToXml.Name = "mniEntityToXml";
       this.mniEntityToXml.Size = new System.Drawing.Size(405, 26);
-      this.mniEntityToXml.Text = "Convert Selection Text to XML (&&lt;&&gt; => <>)";
+      this.mniEntityToXml.Text = "将选中的文本转为 XML（&&lt;&&gt; → <>）";
       // 
       // toolStripDropDownButton4
       // 
@@ -684,42 +684,42 @@
       this.toolStripDropDownButton4.Name = "toolStripDropDownButton4";
       this.toolStripDropDownButton4.ShowDropDownArrow = false;
       this.toolStripDropDownButton4.Size = new System.Drawing.Size(57, 24);
-      this.toolStripDropDownButton4.Text = "&Search";
+      this.toolStripDropDownButton4.Text = "搜索(&S)";
       // 
       // mniFind
       // 
       this.mniFind.Name = "mniFind";
       this.mniFind.ShortcutKeyDisplayString = "Ctrl+F";
       this.mniFind.Size = new System.Drawing.Size(243, 26);
-      this.mniFind.Text = "Find...";
+      this.mniFind.Text = "查找…";
       // 
       // mniFindNext
       // 
       this.mniFindNext.Name = "mniFindNext";
       this.mniFindNext.ShortcutKeyDisplayString = "F3";
       this.mniFindNext.Size = new System.Drawing.Size(243, 26);
-      this.mniFindNext.Text = "Find Next";
+      this.mniFindNext.Text = "查找下一个";
       // 
       // mniFindPrevious
       // 
       this.mniFindPrevious.Name = "mniFindPrevious";
       this.mniFindPrevious.ShortcutKeyDisplayString = "Shift+F3";
       this.mniFindPrevious.Size = new System.Drawing.Size(243, 26);
-      this.mniFindPrevious.Text = "Find Previous";
+      this.mniFindPrevious.Text = "查找上一个";
       // 
       // mniReplace
       // 
       this.mniReplace.Name = "mniReplace";
       this.mniReplace.ShortcutKeyDisplayString = "Ctrl+H";
       this.mniReplace.Size = new System.Drawing.Size(243, 26);
-      this.mniReplace.Text = "Replace...";
+      this.mniReplace.Text = "替换…";
       // 
       // mniGoTo
       // 
       this.mniGoTo.Name = "mniGoTo";
       this.mniGoTo.ShortcutKeyDisplayString = "Ctrl+G";
       this.mniGoTo.Size = new System.Drawing.Size(243, 26);
-      this.mniGoTo.Text = "Go To...";
+      this.mniGoTo.Text = "跳转到行…";
       // 
       // toolStripDropDownView
       // 
@@ -732,19 +732,19 @@
       this.toolStripDropDownView.Name = "toolStripDropDownView";
       this.toolStripDropDownView.ShowDropDownArrow = false;
       this.toolStripDropDownView.Size = new System.Drawing.Size(45, 24);
-      this.toolStripDropDownView.Text = "&View";
+      this.toolStripDropDownView.Text = "视图(&V)";
       // 
       // horizontalSplitToolStripMenuItem
       // 
       this.horizontalSplitToolStripMenuItem.Name = "horizontalSplitToolStripMenuItem";
       this.horizontalSplitToolStripMenuItem.Size = new System.Drawing.Size(196, 26);
-      this.horizontalSplitToolStripMenuItem.Text = "Horizontal Split";
+      this.horizontalSplitToolStripMenuItem.Text = "水平拆分";
       // 
       // verticalSplitToolStripMenuItem
       // 
       this.verticalSplitToolStripMenuItem.Name = "verticalSplitToolStripMenuItem";
       this.verticalSplitToolStripMenuItem.Size = new System.Drawing.Size(196, 26);
-      this.verticalSplitToolStripMenuItem.Text = "Vertical Split";
+      this.verticalSplitToolStripMenuItem.Text = "垂直拆分";
       // 
       // toolStripDropDownButton2
       // 
@@ -761,25 +761,25 @@
       this.toolStripDropDownButton2.Name = "toolStripDropDownButton2";
       this.toolStripDropDownButton2.ShowDropDownArrow = false;
       this.toolStripDropDownButton2.Size = new System.Drawing.Size(48, 24);
-      this.toolStripDropDownButton2.Text = "&Tools";
+      this.toolStripDropDownButton2.Text = "工具(&T)";
       // 
       // mniInstall
       // 
       this.mniInstall.Name = "mniInstall";
       this.mniInstall.Size = new System.Drawing.Size(217, 26);
-      this.mniInstall.Text = "Install Package";
+      this.mniInstall.Text = "安装包";
       // 
       // mniCreate
       // 
       this.mniCreate.Name = "mniCreate";
       this.mniCreate.Size = new System.Drawing.Size(217, 26);
-      this.mniCreate.Text = "Create Package";
+      this.mniCreate.Text = "创建包";
       // 
       // mniCompare
       // 
       this.mniCompare.Name = "mniCompare";
       this.mniCompare.Size = new System.Drawing.Size(217, 26);
-      this.mniCompare.Text = "Compare Packages";
+      this.mniCompare.Text = "比较包";
       // 
       // otherToolStripMenuItem
       // 
@@ -789,27 +789,27 @@
             this.mniMergeScripts});
       this.otherToolStripMenuItem.Name = "otherToolStripMenuItem";
       this.otherToolStripMenuItem.Size = new System.Drawing.Size(217, 26);
-      this.otherToolStripMenuItem.Text = "Other";
+      this.otherToolStripMenuItem.Text = "其他";
       // 
       // mniGitMergeHelper
       // 
       this.mniGitMergeHelper.Name = "mniGitMergeHelper";
       this.mniGitMergeHelper.Size = new System.Drawing.Size(345, 26);
-      this.mniGitMergeHelper.Text = "Git AML Merge Helper";
+      this.mniGitMergeHelper.Text = "Git AML 合并助手";
       this.mniGitMergeHelper.Click += new System.EventHandler(this.mniGitMergeHelper_Click);
       // 
       // mniCreateModelFiles
       // 
       this.mniCreateModelFiles.Name = "mniCreateModelFiles";
       this.mniCreateModelFiles.Size = new System.Drawing.Size(345, 26);
-      this.mniCreateModelFiles.Text = "Innovator.Client Model Generator";
+      this.mniCreateModelFiles.Text = "Innovator.Client 模型生成器";
       this.mniCreateModelFiles.Click += new System.EventHandler(this.mniCreateModelFiles_Click);
       // 
       // mniMergeScripts
       // 
       this.mniMergeScripts.Name = "mniMergeScripts";
       this.mniMergeScripts.Size = new System.Drawing.Size(345, 26);
-      this.mniMergeScripts.Text = "Write Merge Scripts from Git Commits";
+      this.mniMergeScripts.Text = "根据 Git 提交生成合并脚本";
       this.mniMergeScripts.Click += new System.EventHandler(this.mniMergeScripts_Click);
       // 
       // toolStripSeparator9
@@ -821,7 +821,7 @@
       // 
       this.mniPreferences.Name = "mniPreferences";
       this.mniPreferences.Size = new System.Drawing.Size(217, 26);
-      this.mniPreferences.Text = "Preferences...";
+      this.mniPreferences.Text = "首选项…";
       // 
       // exploreButton
       // 
@@ -830,7 +830,7 @@
       this.exploreButton.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.exploreButton.Name = "exploreButton";
       this.exploreButton.Size = new System.Drawing.Size(72, 24);
-      this.exploreButton.Text = "E&xplore...";
+      this.exploreButton.Text = "浏览(&X)…";
       this.exploreButton.Click += new System.EventHandler(this.exploreButton_Click);
       // 
       // btnSubmit
@@ -846,8 +846,8 @@
       this.btnSubmit.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.btnSubmit.Name = "btnSubmit";
       this.btnSubmit.Size = new System.Drawing.Size(70, 24);
-      this.btnSubmit.Text = "► &Run";
-      this.btnSubmit.ToolTipText = "Run";
+      this.btnSubmit.Text = "► 运行(&R)";
+      this.btnSubmit.ToolTipText = "运行";
       this.btnSubmit.ButtonClick += new System.EventHandler(this.btnSubmit_Click);
       // 
       // mniRunAll
@@ -855,14 +855,14 @@
       this.mniRunAll.Name = "mniRunAll";
       this.mniRunAll.ShortcutKeyDisplayString = "F5";
       this.mniRunAll.Size = new System.Drawing.Size(278, 26);
-      this.mniRunAll.Text = "Run All";
+      this.mniRunAll.Text = "运行全部";
       this.mniRunAll.Click += new System.EventHandler(this.mniRunAll_Click);
       // 
       // mniRunBatch
       // 
       this.mniRunBatch.Name = "mniRunBatch";
       this.mniRunBatch.Size = new System.Drawing.Size(278, 26);
-      this.mniRunBatch.Text = "Run Batch...";
+      this.mniRunBatch.Text = "批量运行…";
       this.mniRunBatch.Click += new System.EventHandler(this.mniRunBatch_Click);
       // 
       // mniRunCurrent
@@ -870,14 +870,14 @@
       this.mniRunCurrent.Name = "mniRunCurrent";
       this.mniRunCurrent.ShortcutKeyDisplayString = "Ctrl+Enter";
       this.mniRunCurrent.Size = new System.Drawing.Size(278, 26);
-      this.mniRunCurrent.Text = "Run Current";
+      this.mniRunCurrent.Text = "运行当前查询";
       this.mniRunCurrent.Click += new System.EventHandler(this.mniRunCurrent_Click);
       // 
       // mniRunCurrentNewWindow
       // 
       this.mniRunCurrentNewWindow.Name = "mniRunCurrentNewWindow";
       this.mniRunCurrentNewWindow.Size = new System.Drawing.Size(278, 26);
-      this.mniRunCurrentNewWindow.Text = "Run Current in New Window";
+      this.mniRunCurrentNewWindow.Text = "在新窗口运行当前查询";
       this.mniRunCurrentNewWindow.Click += new System.EventHandler(this.mniRunCurrentNewWindow_Click);
       // 
       // lblMaximize
@@ -1057,14 +1057,14 @@
       // 
       this.colName.AspectName = "Name";
       this.colName.ImageAspectName = "";
-      this.colName.Text = "Name";
+      this.colName.Text = "名称";
       this.colName.Width = 150;
       // 
       // colDescription
       // 
       this.colDescription.AspectName = "Description";
       this.colDescription.FillsFreeSpace = true;
-      this.colDescription.Text = "Description";
+      this.colDescription.Text = "说明";
       this.colDescription.Width = 200;
       // 
       // btnPanelToggle
@@ -1086,7 +1086,7 @@
       this.btnPanelToggle.Padding = new System.Windows.Forms.Padding(2);
       this.btnPanelToggle.Size = new System.Drawing.Size(220, 36);
       this.btnPanelToggle.TabIndex = 1;
-      this.btnPanelToggle.Text = "Table of Contents";
+      this.btnPanelToggle.Text = "目录";
       this.btnPanelToggle.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnPanelToggle.UseVisualStyleBackColor = false;
       this.btnPanelToggle.Click += new System.EventHandler(this.btnPanelToggle_Click);
@@ -1185,7 +1185,7 @@
       this.pgTools.Padding = new System.Windows.Forms.Padding(3);
       this.pgTools.Size = new System.Drawing.Size(758, 378);
       this.pgTools.TabIndex = 3;
-      this.pgTools.Text = "Tools";
+      this.pgTools.Text = "工具";
       this.pgTools.UseVisualStyleBackColor = true;
       // 
       // tableLayoutPanel1
@@ -1208,7 +1208,7 @@
       this.pgTextOutput.Name = "pgTextOutput";
       this.pgTextOutput.Size = new System.Drawing.Size(758, 378);
       this.pgTextOutput.TabIndex = 0;
-      this.pgTextOutput.Text = "Code";
+      this.pgTextOutput.Text = "代码";
       this.pgTextOutput.UseVisualStyleBackColor = true;
       // 
       // outputEditor
@@ -1230,7 +1230,7 @@
       this.pgHtml.Padding = new System.Windows.Forms.Padding(3);
       this.pgHtml.Size = new System.Drawing.Size(758, 378);
       this.pgHtml.TabIndex = 2;
-      this.pgHtml.Text = "Report";
+      this.pgHtml.Text = "报表";
       this.pgHtml.UseVisualStyleBackColor = true;
       // 
       // browser
@@ -1269,7 +1269,7 @@
       this.btnOk.Padding = new System.Windows.Forms.Padding(2);
       this.btnOk.Size = new System.Drawing.Size(75, 36);
       this.btnOk.TabIndex = 1;
-      this.btnOk.Text = "&OK";
+      this.btnOk.Text = "确定(&O)";
       this.btnOk.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnOk.UseVisualStyleBackColor = true;
       // 
@@ -1290,7 +1290,7 @@
       this.btnCancel.Padding = new System.Windows.Forms.Padding(2);
       this.btnCancel.Size = new System.Drawing.Size(94, 36);
       this.btnCancel.TabIndex = 2;
-      this.btnCancel.Text = "&Cancel";
+      this.btnCancel.Text = "取消(&C)";
       this.btnCancel.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnCancel.UseVisualStyleBackColor = true;
       // 
@@ -1435,7 +1435,7 @@
       // 
       this.mniRefreshIntellisense.Name = "mniRefreshIntellisense";
       this.mniRefreshIntellisense.Size = new System.Drawing.Size(244, 26);
-      this.mniRefreshIntellisense.Text = "Refresh Intellisense";
+      this.mniRefreshIntellisense.Text = "刷新智能提示";
       // 
       // toolStripSeparator10
       // 

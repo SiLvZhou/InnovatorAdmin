@@ -73,7 +73,7 @@
       this.lblDatabase.Name = "lblDatabase";
       this.lblDatabase.Size = new System.Drawing.Size(73, 17);
       this.lblDatabase.TabIndex = 26;
-      this.lblDatabase.Text = "Database:";
+      this.lblDatabase.Text = "数据库：";
       this.lblDatabase.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
       // 
       // lblPassword
@@ -86,7 +86,7 @@
       this.lblPassword.Name = "lblPassword";
       this.lblPassword.Size = new System.Drawing.Size(73, 17);
       this.lblPassword.TabIndex = 24;
-      this.lblPassword.Text = "Password:";
+      this.lblPassword.Text = "密码：";
       // 
       // lblUser
       // 
@@ -98,7 +98,7 @@
       this.lblUser.Name = "lblUser";
       this.lblUser.Size = new System.Drawing.Size(42, 17);
       this.lblUser.TabIndex = 22;
-      this.lblUser.Text = "User:";
+      this.lblUser.Text = "用户：";
       this.lblUser.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
       // 
       // lblUrl
@@ -111,7 +111,7 @@
       this.lblUrl.Name = "lblUrl";
       this.lblUrl.Size = new System.Drawing.Size(40, 17);
       this.lblUrl.TabIndex = 20;
-      this.lblUrl.Text = "URL:";
+      this.lblUrl.Text = "URL：";
       this.lblUrl.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
       // 
       // lblName
@@ -124,7 +124,7 @@
       this.lblName.Name = "lblName";
       this.lblName.Size = new System.Drawing.Size(49, 17);
       this.lblName.TabIndex = 32;
-      this.lblName.Text = "Name:";
+      this.lblName.Text = "名称：";
       this.lblName.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
       // 
       // btnMoveDown
@@ -146,7 +146,7 @@
       this.btnMoveDown.TabIndex = 11;
       this.btnMoveDown.TabStop = false;
       this.btnMoveDown.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Icon;
-      this.toolTipManager.SetToolTip(this.btnMoveDown, "Move Down");
+      this.toolTipManager.SetToolTip(this.btnMoveDown, "下移");
       this.btnMoveDown.UseVisualStyleBackColor = false;
       this.btnMoveDown.Click += new System.EventHandler(this.btnMoveDown_Click);
       // 
@@ -169,7 +169,7 @@
       this.btnNew.TabIndex = 7;
       this.btnNew.TabStop = false;
       this.btnNew.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Icon;
-      this.toolTipManager.SetToolTip(this.btnNew, "Add New");
+      this.toolTipManager.SetToolTip(this.btnNew, "新建");
       this.btnNew.UseVisualStyleBackColor = false;
       this.btnNew.Click += new System.EventHandler(this.btnNew_Click);
       // 
@@ -192,7 +192,7 @@
       this.btnMoveUp.TabIndex = 10;
       this.btnMoveUp.TabStop = false;
       this.btnMoveUp.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Icon;
-      this.toolTipManager.SetToolTip(this.btnMoveUp, "Move Up");
+      this.toolTipManager.SetToolTip(this.btnMoveUp, "上移");
       this.btnMoveUp.UseVisualStyleBackColor = false;
       this.btnMoveUp.Click += new System.EventHandler(this.btnMoveUp_Click);
       // 
@@ -215,7 +215,7 @@
       this.btnCopy.TabIndex = 8;
       this.btnCopy.TabStop = false;
       this.btnCopy.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Icon;
-      this.toolTipManager.SetToolTip(this.btnCopy, "Duplicate");
+      this.toolTipManager.SetToolTip(this.btnCopy, "复制");
       this.btnCopy.UseVisualStyleBackColor = false;
       this.btnCopy.Click += new System.EventHandler(this.btnCopy_Click);
       // 
@@ -238,7 +238,7 @@
       this.btnDelete.TabIndex = 9;
       this.btnDelete.TabStop = false;
       this.btnDelete.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Icon;
-      this.toolTipManager.SetToolTip(this.btnDelete, "Delete");
+      this.toolTipManager.SetToolTip(this.btnDelete, "删除");
       this.btnDelete.UseVisualStyleBackColor = false;
       this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
       // 
@@ -369,7 +369,7 @@
       this.chkPassword.Name = "chkPassword";
       this.chkPassword.Size = new System.Drawing.Size(146, 27);
       this.chkPassword.TabIndex = 0;
-      this.chkPassword.Text = "Login with Password";
+      this.chkPassword.Text = "使用密码登录";
       this.chkPassword.UseVisualStyleBackColor = true;
       this.chkPassword.CheckedChanged += new System.EventHandler(this.chkPassword_CheckedChanged);
       // 
@@ -386,7 +386,7 @@
       this.chkWindows.Name = "chkWindows";
       this.chkWindows.Size = new System.Drawing.Size(141, 27);
       this.chkWindows.TabIndex = 1;
-      this.chkWindows.Text = "Login with Windows";
+      this.chkWindows.Text = "使用 Windows 身份登录";
       this.chkWindows.UseVisualStyleBackColor = true;
       this.chkWindows.CheckedChanged += new System.EventHandler(this.chkWindows_CheckedChanged);
       // 
@@ -400,7 +400,7 @@
       this.txtUrl.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
       this.txtUrl.MinimumSize = new System.Drawing.Size(4, 22);
       this.txtUrl.Name = "txtUrl";
-      this.txtUrl.PlaceholderText = "Address / URL";
+      this.txtUrl.PlaceholderText = "地址 / URL";
       this.txtUrl.Size = new System.Drawing.Size(505, 23);
       this.txtUrl.TabIndex = 3;
       // 
@@ -413,7 +413,7 @@
       this.txtName.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
       this.txtName.MinimumSize = new System.Drawing.Size(4, 22);
       this.txtName.Name = "txtName";
-      this.txtName.PlaceholderText = "Connection Name";
+      this.txtName.PlaceholderText = "连接名称";
       this.txtName.Size = new System.Drawing.Size(461, 23);
       this.txtName.TabIndex = 1;
       this.txtName.Validated += new System.EventHandler(this.txtName_Validated);
@@ -429,7 +429,7 @@
       this.txtUser.MaxLength = 32;
       this.txtUser.MinimumSize = new System.Drawing.Size(4, 22);
       this.txtUser.Name = "txtUser";
-      this.txtUser.PlaceholderText = "User name";
+      this.txtUser.PlaceholderText = "用户名";
       this.txtUser.Size = new System.Drawing.Size(505, 23);
       this.txtUser.TabIndex = 6;
       // 
@@ -466,7 +466,7 @@
       this.exploreButton.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.exploreButton.Size = new System.Drawing.Size(133, 44);
       this.exploreButton.TabIndex = 1;
-      this.exploreButton.Text = "E&xplore";
+      this.exploreButton.Text = "浏览(&X)";
       this.exploreButton.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.exploreButton.UseVisualStyleBackColor = false;
       this.exploreButton.Click += new System.EventHandler(this.exploreButton_Click);
@@ -488,7 +488,7 @@
       this.btnAdvanced.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.btnAdvanced.Size = new System.Drawing.Size(164, 44);
       this.btnAdvanced.TabIndex = 2;
-      this.btnAdvanced.Text = "&Advanced";
+      this.btnAdvanced.Text = "高级(&A)";
       this.btnAdvanced.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnAdvanced.UseVisualStyleBackColor = false;
       this.btnAdvanced.Click += new System.EventHandler(this.btnAdvanced_Click);
@@ -512,7 +512,7 @@
       this.btnTest.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
       this.btnTest.Size = new System.Drawing.Size(89, 38);
       this.btnTest.TabIndex = 0;
-      this.btnTest.Text = "&Test";
+      this.btnTest.Text = "测试(&T)";
       this.btnTest.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnTest.UseVisualStyleBackColor = true;
       this.btnTest.Click += new System.EventHandler(this.btnTest_Click);
@@ -529,7 +529,7 @@
       this.txtPassword.MinimumSize = new System.Drawing.Size(4, 22);
       this.txtPassword.Name = "txtPassword";
       this.txtPassword.PasswordChar = '*';
-      this.txtPassword.PlaceholderText = "Password";
+      this.txtPassword.PlaceholderText = "密码";
       this.txtPassword.Size = new System.Drawing.Size(505, 23);
       this.txtPassword.TabIndex = 7;
       this.txtPassword.WordWrap = false;

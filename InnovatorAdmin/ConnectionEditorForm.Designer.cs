@@ -98,7 +98,7 @@
       this.btnClose.Padding = new System.Windows.Forms.Padding(2);
       this.btnClose.Size = new System.Drawing.Size(122, 36);
       this.btnClose.TabIndex = 2;
-      this.btnClose.Text = "&CANCEL";
+      this.btnClose.Text = "取消(&C)";
       this.btnClose.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Dialog;
       this.btnClose.UseVisualStyleBackColor = false;
       // 
@@ -134,7 +134,7 @@
       this.btnOk.Padding = new System.Windows.Forms.Padding(2);
       this.btnOk.Size = new System.Drawing.Size(141, 36);
       this.btnOk.TabIndex = 1;
-      this.btnOk.Text = "&CONNECT";
+      this.btnOk.Text = "连接(&C)";
       this.btnOk.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Dialog;
       this.btnOk.UseVisualStyleBackColor = false;
       this.btnOk.Click += new System.EventHandler(this.btnOk_Click);
@@ -153,7 +153,7 @@
       this.lblTitle.Padding = new System.Windows.Forms.Padding(6, 6, 0, 0);
       this.lblTitle.Size = new System.Drawing.Size(1321, 47);
       this.lblTitle.TabIndex = 3;
-      this.lblTitle.Text = "Connect to a service.";
+      this.lblTitle.Text = "连接到服务。";
       this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
       // 
       // pnlTopLeft
@@ -263,7 +263,7 @@
       this.Name = "ConnectionEditorForm";
       this.ShowIcon = false;
       this.ShowInTaskbar = false;
-      this.Text = "Connect to a service.";
+      this.Text = "连接到服务。";
       this.tableLayoutPanel1.ResumeLayout(false);
       this.tableLayoutPanel1.PerformLayout();
       this.ResumeLayout(false);

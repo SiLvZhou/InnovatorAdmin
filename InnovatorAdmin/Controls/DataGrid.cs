@@ -167,7 +167,7 @@ namespace InnovatorAdmin.Controls
                         {
                           if (pasteErrorCount < 3)
                           {
-                            pasteErrors.AppendFormat("  '{0}' could not be pasted in {1} of type {2}"
+                            pasteErrors.AppendFormat("  无法将“{0}”粘贴到类型为 {2} 的列“{1}”。"
                               , fields[pasteCol]
                               , cell.OwningColumn.HeaderText ?? cell.OwningColumn.Name
                               , cell.OwningColumn.ValueType.Name).AppendLine();
@@ -202,7 +202,7 @@ namespace InnovatorAdmin.Controls
                       {
                         if (pasteErrorCount < 3)
                         {
-                          pasteErrors.AppendFormat("  '{0}' could not be pasted in {1} of type {2}"
+                          pasteErrors.AppendFormat("  无法将“{0}”粘贴到类型为 {2} 的列“{1}”。"
                             , fields[pasteCol]
                             , cell.OwningColumn.HeaderText ?? cell.OwningColumn.Name
                             , cell.OwningColumn.ValueType.Name).AppendLine();
@@ -219,7 +219,7 @@ namespace InnovatorAdmin.Controls
 
         if (pasteErrorCount > 0)
         {
-          var pasteError = new Exception(string.Format("Could not paste {0} values. For example:\r\n{1}", pasteErrorCount, pasteErrors.ToString()));
+          var pasteError = new Exception(string.Format("有 {0} 个值无法粘贴。例如：\r\n{1}", pasteErrorCount, pasteErrors.ToString()));
           Utils.HandleError(pasteError);
         }
       }

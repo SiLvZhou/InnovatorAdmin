@@ -30,7 +30,7 @@ namespace InnovatorAdmin
           {
             _connections.Connections.Add(new ConnectionData()
             {
-              ConnectionName = "New Connection"
+              ConnectionName = "新建连接"
             });
           }
         }

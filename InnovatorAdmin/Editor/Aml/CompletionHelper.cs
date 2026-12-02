@@ -314,15 +314,15 @@ namespace InnovatorAdmin.Editor
                   items = Attributes(notExisting, "condition", "is_null");
                   items = items.Concat(new[] {
                     new BasicCompletionData() { Text = "between", Action = () => "condition='between'", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "eq", Action = () => "condition='eq'", Content = "eq (=, Equals)", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "ge", Action = () => "condition='ge'", Content = "ge (>=, Greather than or equal to)", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "gt", Action = () => "condition='gt'", Content = "gt (>, Greather than)", Image = Icons.EnumValue16.Wpf },
+                    new BasicCompletionData() { Text = "eq", Action = () => "condition='eq'", Content = "eq（=，等于）", Image = Icons.EnumValue16.Wpf },
+                    new BasicCompletionData() { Text = "ge", Action = () => "condition='ge'", Content = "ge（>=，大于或等于）", Image = Icons.EnumValue16.Wpf },
+                    new BasicCompletionData() { Text = "gt", Action = () => "condition='gt'", Content = "gt（>，大于）", Image = Icons.EnumValue16.Wpf },
                     new BasicCompletionData() { Text = "in", Action = () => "condition='in'", Image = Icons.EnumValue16.Wpf },
                     new BasicCompletionData() { Text = "is", Action = () => "condition='is'", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "le", Action = () => "condition='le'", Content = "le (<=, Less than or equal to)", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "like", Action = () => "condition='like'", Description = "Both * and % are wildcards", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "lt", Action = () => "condition='lt'", Content = "lt (<, Less than)", Image = Icons.EnumValue16.Wpf },
-                    new BasicCompletionData() { Text = "ne", Action = () => "condition='ne'", Content = "ne (<>, !=, Not Equals)", Image = Icons.EnumValue16.Wpf }
+                    new BasicCompletionData() { Text = "le", Action = () => "condition='le'", Content = "le（<=，小于或等于）", Image = Icons.EnumValue16.Wpf },
+                    new BasicCompletionData() { Text = "like", Action = () => "condition='like'", Description = "* 和 % 都是通配符。", Image = Icons.EnumValue16.Wpf },
+                    new BasicCompletionData() { Text = "lt", Action = () => "condition='lt'", Content = "lt（<，小于）", Image = Icons.EnumValue16.Wpf },
+                    new BasicCompletionData() { Text = "ne", Action = () => "condition='ne'", Content = "ne（<>、!=，不等于）", Image = Icons.EnumValue16.Wpf }
                   });
                   if (path.Last().LocalName.StartsWith("xp-"))
                     items = items.Concat(Attributes(notExisting, "set", "permission_id", "explicit"));
@@ -534,17 +534,17 @@ namespace InnovatorAdmin.Editor
                 case "condition":
                   items = new ICompletionData[] {
                     new AttributeValueCompletionData() { Text = "between", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "eq", Content = "eq (=, Equals)", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "ge", Content = "ge (>=, Greather than or equal to)", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "gt", Content = "gt (>, Greather than)", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "eq", Content = "eq（=，等于）", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "ge", Content = "ge（>=，大于或等于）", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "gt", Content = "gt（>，大于）", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "in", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "is not null", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "is null", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "is", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "le", Content = "le (<=, Less than or equal to)", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "like", Description = "Both * and % are wildcards", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "lt", Content = "lt (<, Less than)", Image = Icons.EnumValue16.Wpf },
-                    new AttributeValueCompletionData() { Text = "ne", Content = "ne (<>, !=, Not Equals)", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "le", Content = "le（<=，小于或等于）", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "like", Description = "* 和 % 都是通配符。", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "lt", Content = "lt（<，小于）", Image = Icons.EnumValue16.Wpf },
+                    new AttributeValueCompletionData() { Text = "ne", Content = "ne（<>、!=，不等于）", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "not between", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "not in", Image = Icons.EnumValue16.Wpf },
                     new AttributeValueCompletionData() { Text = "not like", Image = Icons.EnumValue16.Wpf }
@@ -959,7 +959,7 @@ namespace InnovatorAdmin.Editor
                 {
                   results.Add(new T()
                   {
-                    Text = " (Paste Guid)",
+                    Text = "（粘贴 GUID）",
                     Content = FormatText.ColorText("(Paste Guid)", Brushes.Purple),
                     Action = () => clipboardText
                   });
@@ -970,7 +970,7 @@ namespace InnovatorAdmin.Editor
                 {
                   results.Add(new T()
                   {
-                    Text = " (Paste URL)",
+                    Text = "（粘贴 URL）",
                     Content = FormatText.ColorText("(Paste URL)", Brushes.Purple),
                     Action = () => query.Id
                   });
@@ -1007,8 +1007,8 @@ namespace InnovatorAdmin.Editor
                   default:
                     results.Add(new T()
                     {
-                      Text = "(New Guid)",
-                      Content = FormatText.ColorText("(New Guid)", Brushes.Purple),
+                      Text = "（生成 GUID）",
+                      Content = FormatText.ColorText("（生成 GUID）", Brushes.Purple),
                       Action = () => Guid.NewGuid().ToString("N").ToUpperInvariant()
                     });
                     break;
@@ -1088,11 +1088,11 @@ namespace InnovatorAdmin.Editor
                   {
                     results.Add(new T()
                     {
-                      Text = "Select file to upload...",
-                      Content = FormatText.ColorText("Select file to upload...", Brushes.Purple),
+                      Text = "选择要上传的文件…",
+                      Content = FormatText.ColorText("选择要上传的文件…", Brushes.Purple),
                       Action = () =>
                       {
-                        var dialog = new Microsoft.Win32.OpenFileDialog();
+                        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "选择要上传的文件" };
                         dialog.Multiselect = false;
                         if (dialog.ShowDialog() == true)
                         {
@@ -1659,8 +1659,8 @@ namespace InnovatorAdmin.Editor
         .WithElements(new CompletionDocumentation("Activity", async (conn, path, factory) =>
           {
             var result = factory();
-            result.Text = "Select context item...";
-            result.Content = FormatText.ColorText("Select context item...", Brushes.Purple);
+            result.Text = "选择上下文项…";
+            result.Content = FormatText.ColorText("选择上下文项…", Brushes.Purple);
             result.Action = () =>
             {
               var items = EditorWindow.GetItems(conn, "<Item action='get'", 18).ToArray();

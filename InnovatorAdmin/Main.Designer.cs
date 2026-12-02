@@ -75,7 +75,7 @@
       this.btnNext.Padding = new System.Windows.Forms.Padding(2);
       this.btnNext.Size = new System.Drawing.Size(71, 36);
       this.btnNext.TabIndex = 0;
-      this.btnNext.Text = "&Next";
+      this.btnNext.Text = "下一步(&N)";
       this.btnNext.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Red;
       this.btnNext.UseVisualStyleBackColor = false;
       this.btnNext.Click += new System.EventHandler(this.btnNext_Click);
@@ -96,7 +96,7 @@
       this.btnPrevious.Padding = new System.Windows.Forms.Padding(2);
       this.btnPrevious.Size = new System.Drawing.Size(111, 36);
       this.btnPrevious.TabIndex = 1;
-      this.btnPrevious.Text = "&Previous";
+      this.btnPrevious.Text = "上一步(&P)";
       this.btnPrevious.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnPrevious.UseVisualStyleBackColor = true;
       this.btnPrevious.Click += new System.EventHandler(this.btnPrevious_Click);
@@ -117,7 +117,7 @@
       this.btnClose.Padding = new System.Windows.Forms.Padding(2);
       this.btnClose.Size = new System.Drawing.Size(82, 36);
       this.btnClose.TabIndex = 2;
-      this.btnClose.Text = "&Close";
+      this.btnClose.Text = "关闭(&C)";
       this.btnClose.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnClose.UseVisualStyleBackColor = true;
       this.btnClose.Click += new System.EventHandler(this.btnClose_Click);
@@ -210,7 +210,7 @@
       this.lblTitle.Name = "lblTitle";
       this.lblTitle.Size = new System.Drawing.Size(437, 32);
       this.lblTitle.TabIndex = 11;
-      this.lblTitle.Text = "Title";
+      this.lblTitle.Text = "标题";
       this.lblTitle.TextAlign = System.Drawing.ContentAlignment.BottomLeft;
       // 
       // lblMaximize
@@ -434,7 +434,7 @@
       this.Location = new System.Drawing.Point(0, 0);
       this.Name = "Main";
       this.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
-      this.Text = "Innovator Installer";
+      this.Text = "Innovator 安装向导";
       this.tblMain.ResumeLayout(false);
       this.tblMain.PerformLayout();
       this.tblHeader.ResumeLayout(false);

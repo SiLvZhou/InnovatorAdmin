@@ -101,7 +101,7 @@
       this.btnOK.Padding = new System.Windows.Forms.Padding(2);
       this.btnOK.Size = new System.Drawing.Size(76, 33);
       this.btnOK.TabIndex = 2;
-      this.btnOK.Text = "&SAVE";
+      this.btnOK.Text = "保存(&S)";
       this.btnOK.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Dialog;
       this.btnOK.UseVisualStyleBackColor = false;
       this.btnOK.Click += new System.EventHandler(this.btnOK_Click);
@@ -123,7 +123,7 @@
       this.btnCancel.Padding = new System.Windows.Forms.Padding(2);
       this.btnCancel.Size = new System.Drawing.Size(73, 33);
       this.btnCancel.TabIndex = 3;
-      this.btnCancel.Text = "&CANCEL";
+      this.btnCancel.Text = "取消(&C)";
       this.btnCancel.Theme = InnovatorAdmin.Controls.FlatButtonTheme.Dialog;
       this.btnCancel.UseVisualStyleBackColor = false;
       //
@@ -233,7 +233,7 @@
       this.lblTitle.Padding = new System.Windows.Forms.Padding(0, 8, 0, 0);
       this.lblTitle.Size = new System.Drawing.Size(317, 28);
       this.lblTitle.TabIndex = 16;
-      this.lblTitle.Text = "Settings";
+      this.lblTitle.Text = "设置";
       //
       // pnlLeft
       //
@@ -283,7 +283,7 @@
       this.Location = new System.Drawing.Point(0, 0);
       this.Name = "SettingsDialog";
       this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-      this.Text = "Settings";
+      this.Text = "设置";
       this.tableLayoutPanel1.ResumeLayout(false);
       this.tableLayoutPanel1.PerformLayout();
       this.ResumeLayout(false);

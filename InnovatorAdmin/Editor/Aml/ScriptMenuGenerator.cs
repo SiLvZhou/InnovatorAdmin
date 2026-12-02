@@ -69,7 +69,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScriptExecute()
           {
-            Name = "Delete",
+            Name = "删除",
             Execute = () =>
             {
               foreach (var row in items.OfType<DataRowItemData>())
@@ -90,7 +90,7 @@ namespace InnovatorAdmin.Editor
           builder.AppendLine().Append("</AML>");
           yield return new EditorScript()
           {
-            Name = "Delete",
+            Name = "删除",
             Action = "ApplyAML",
             Script = builder.ToString()
           };
@@ -107,7 +107,7 @@ namespace InnovatorAdmin.Editor
           };
           yield return new EditorScriptExecute()
           {
-            Name = "Compare",
+            Name = "比较",
             Execute = async () =>
             {
               try
@@ -128,7 +128,7 @@ namespace InnovatorAdmin.Editor
         };
         yield return new EditorScriptExecute()
         {
-          Name = "Export",
+          Name = "导出",
           Execute = () =>
           {
             var refs = items.OfType<ItemRefData>().Select(i => i.Ref);
@@ -162,7 +162,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScript()
           {
-            Name = "Clone as New",
+            Name = "复制为新项",
             Action = "ApplyItem",
             ScriptGetter = () =>
             {
@@ -187,7 +187,7 @@ namespace InnovatorAdmin.Editor
 
           yield return new EditorScript()
           {
-            Name = "Edit",
+            Name = "编辑",
             Action = "ApplyItem",
             Script = script
           };
@@ -202,7 +202,7 @@ namespace InnovatorAdmin.Editor
               case PropertyType.item:
                 yield return new EditorScriptExecute()
                 {
-                  Name = "Edit Value",
+                  Name = "编辑值",
                   Execute = () =>
                   {
                     var query = string.Format("<Item type='{0}' action='get'><keyed_name condition='like'>**</keyed_name></Item>", prop.Restrictions.First());
@@ -225,7 +225,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScript()
           {
-            Name = "View \"" + (itemType.Label ?? itemType.Name) + "\"",
+            Name = "查看 \"" + (itemType.Label ?? itemType.Name) + "\"",
             Action = "ApplyItem",
             Script = string.Format("<Item type='{0}' {1} action='get' levels='1'></Item>", item.Type, GetCriteria(item.Id)),
             AutoRun = true,
@@ -236,7 +236,7 @@ namespace InnovatorAdmin.Editor
             var related = metadata.ItemTypeByName(itemType.RelatedTypeName);
             yield return new EditorScript()
             {
-              Name = "View \"" + (related.Label ?? related.Name) + "\"",
+              Name = "查看 \"" + (related.Label ?? related.Name) + "\"",
               Action = "ApplyItem",
               Script = string.Format("<Item type='{0}' id='{1}' action='get' levels='1'></Item>", related.Name, item.Property("related_id")),
               AutoRun = true,
@@ -252,7 +252,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScript()
           {
-            Name = "Delete",
+            Name = "删除",
             Action = "ApplyItem",
             Script = string.Format("<Item type='{0}' {1} action='delete'></Item>", item.Type, GetCriteria(item.Id))
           };
@@ -261,7 +261,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScriptExecute()
           {
-            Name = "Delete",
+            Name = "删除",
             Execute = () =>
             {
               rowItem.Delete();
@@ -273,7 +273,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScript()
           {
-            Name = "Replace Item",
+            Name = "替换项",
             Action = "ApplySql",
             ScriptGetter = async () =>
             {
@@ -296,7 +296,7 @@ namespace InnovatorAdmin.Editor
 
                 if (needsSql)
                 {
-                  if (Dialog.MessageDialog.Show("To run this action, InnovatorAdmin needs to install the SQL WhereUsed_General into the database.  Do you want to install this?", "Install SQL", "Install", "Cancel") == System.Windows.MessageBoxResult.OK)
+                  if (Dialog.MessageDialog.Show("运行此操作前，需要在数据库中安装 WhereUsed_General SQL 脚本。是否安装？", "安装 SQL", "安装", "取消") == System.Windows.MessageBoxResult.OK)
                   {
                     await Conn.ApplyAsync(_whereUsedSqlAml, true, false).ToTask();
                   }
@@ -343,7 +343,7 @@ namespace InnovatorAdmin.Editor
         };
         yield return new EditorScriptExecute()
         {
-          Name = "Export",
+          Name = "导出",
           Execute = () =>
           {
             var refs = new[] { new ItemReference(item.Type, item.Id) };
@@ -357,7 +357,7 @@ namespace InnovatorAdmin.Editor
         };
         yield return new EditorScript()
         {
-          Name = "Lock",
+          Name = "锁定",
           Action = "ApplyItem",
           Script = string.Format("<Item type='{0}' {1} action='lock'></Item>", item.Type, GetCriteria(item.Id))
         };
@@ -373,7 +373,7 @@ namespace InnovatorAdmin.Editor
 
           yield return new EditorScript()
           {
-            Name = "Revisions",
+            Name = "修订版",
             AutoRun = true,
             Action = "ApplyItem",
             PreferredOutput = OutputType.Table,
@@ -389,7 +389,7 @@ namespace InnovatorAdmin.Editor
         }
         yield return new EditorScript()
         {
-          Name = "Promote",
+          Name = "提升状态",
           Action = "ApplyItem",
           Script = string.Format("<Item type='{0}' {1} action='promoteItem'></Item>", item.Type, GetCriteria(item.Id))
         };
@@ -399,14 +399,14 @@ namespace InnovatorAdmin.Editor
         };
         yield return new EditorScript()
         {
-          Name = "Where Used",
+          Name = "使用位置",
           AutoRun = true,
           Action = "ApplyItem",
           Script = string.Format("<Item type='{0}' {1} action='getItemWhereUsed'></Item>", item.Type, GetCriteria(item.Id))
         };
         yield return new EditorScript()
         {
-          Name = "Structure Browser",
+          Name = "结构浏览器",
           Action = "ApplyItem",
           AutoRun = true,
           Script = string.Format(@"<Item type='Method' action='GetItemsForStructureBrowser'>
@@ -421,7 +421,7 @@ namespace InnovatorAdmin.Editor
         {
           var actions = new EditorScript()
           {
-            Name = "Actions"
+            Name = "操作"
           };
 
           var serverActions = metadata.ServerItemActions(item.Type)
@@ -443,7 +443,7 @@ namespace InnovatorAdmin.Editor
 
           var reports = new EditorScript()
           {
-            Name = "Reports"
+            Name = "报表"
           };
 
           var serverReports = metadata.ServerReports(item.Type)
@@ -472,7 +472,7 @@ namespace InnovatorAdmin.Editor
         {
           yield return new EditorScriptExecute()
           {
-            Name = "Copy ID",
+            Name = "复制 ID",
             Execute = () =>
             {
               System.Windows.Clipboard.SetText(item.Id);

@@ -262,7 +262,7 @@ namespace InnovatorAdmin.Editor
     public virtual IPromise<IResultObject> Process(ICommand request, bool async, Action<int, string> progressCallback)
     {
       if (!(request is InnovatorCommand innCmd))
-        throw new NotSupportedException("Cannot run commands created by a different proxy");
+        throw new NotSupportedException("无法运行由其他连接创建的命令。");
 
       var cmd = innCmd.Internal;
 
@@ -333,7 +333,7 @@ namespace InnovatorAdmin.Editor
       {
         var remote = Connection as IRemoteConnection;
         if (remote == null)
-          return Promises.Rejected<IResultObject>(new Exception("Connection must be an IRemoteConnection to use batch processing"));
+          return Promises.Rejected<IResultObject>(new Exception("批量执行需要支持 IRemoteConnection 的连接。"));
         return new DataPromise(queries, innCmd.ConcurrentCount, remote
           , (q) => GetCommand(q, cmd, innCmd.Parameters, false)
           , getResult)
@@ -601,9 +601,9 @@ namespace InnovatorAdmin.Editor
     private async Task<IResultObject> DownloadFile(XElement[] queries, Command cmd, InnovatorCommand innCmd, bool async)
     {
       if (queries.Length != 1)
-        throw new NotSupportedException("Can only download a single file");
+        throw new NotSupportedException("一次只能下载一个文件。");
       if (queries[0].Attribute("type").Value != "File")
-        throw new NotSupportedException("Can only download Items of type 'File'");
+        throw new NotSupportedException("仅可下载 File 类型的项。");
 
       queries[0].SetAttributeValue("action", "get");
       queries[0].SetAttributeValue("select", "filename,mimetype");
@@ -1022,15 +1022,15 @@ namespace InnovatorAdmin.Editor
       };
       yield return new EditorTreeNode()
       {
-        Name = "AML Cookbook",
+        Name = "AML 示例库",
         Image = Icons.FolderSpecial16,
-        Description = "Useful AML Scripts",
+        Description = "常用 AML 脚本",
         HasChildren = true,
         Children = Enumerable.Repeat(new EditorTreeNode()
         {
-          Name = "Exports",
+          Name = "导出",
           Image = Icons.FolderSpecial16,
-          Description = "Metadata Export Scripts",
+          Description = "元数据导出脚本",
           HasChildren = true,
           Children = _exports.Select(s => new EditorTreeNode()
           {
@@ -1049,7 +1049,7 @@ namespace InnovatorAdmin.Editor
       };
       yield return new EditorTreeNode()
       {
-        Name = "Item Types",
+        Name = "项类型",
         Image = Icons.FolderSpecial16,
         HasChildren = true,
         Children = ArasMetadataProvider.Cached(Connection).ItemTypes
@@ -1059,7 +1059,7 @@ namespace InnovatorAdmin.Editor
       };
       yield return new EditorTreeNode()
       {
-        Name = "Relationship Types",
+        Name = "关系类型",
         Image = Icons.FolderSpecial16,
         HasChildren = true,
         Children = ArasMetadataProvider.Cached(Connection).ItemTypes
@@ -1080,7 +1080,7 @@ namespace InnovatorAdmin.Editor
         return new EditorTreeNode()
         {
           Name = node.Label,
-          Description = "Saved Search",
+          Description = "已保存的搜索",
           Image = Icons.XmlTag16,
           HasChildren = node.Children.Any(),
           Children = node.Children.Select(ProcessTreeNode),
@@ -1100,7 +1100,7 @@ namespace InnovatorAdmin.Editor
         {
           Name = node.Label,
           Image = Icons.Class16,
-          Description = "ItemType: " + itemType.TypeName(),
+          Description = "项类型：" + itemType.TypeName(),
           HasChildren = true,
           ScriptGetter = () => ItemTypeScripts(ArasMetadataProvider.Cached(Connection).ItemTypeById(itemType.Id())),
           Children = ItemTypeChildren(itemType.Id())
@@ -1124,7 +1124,7 @@ namespace InnovatorAdmin.Editor
       var result = new List<IEditorTreeNode>() {
         new EditorTreeNode()
         {
-          Name = "Properties",
+          Name = "属性",
           Image = Icons.Folder16,
           HasChildren = true,
           ChildGetter = () => ArasMetadataProvider.Cached(Connection)
@@ -1136,7 +1136,7 @@ namespace InnovatorAdmin.Editor
               HasChildren = p.Type == PropertyType.item && p.Restrictions.Any()
                 && p.Name != "id" && p.Name != "config_id",
               ChildGetter = () => ItemTypeChildren(ArasMetadataProvider.Cached(Connection).ItemTypeByName(p.Restrictions.First()).Id),
-              Description = $"Property {p.Name}: {p.TypeDisplay()}"
+              Description = $"属性 {p.Name}：{p.TypeDisplay()}"
             })
             .OrderBy(n => n.Name)
         }
@@ -1146,7 +1146,7 @@ namespace InnovatorAdmin.Editor
       {
         result.Add(new EditorTreeNode()
         {
-          Name = "Relationships",
+          Name = "关系",
           Image = Icons.Folder16,
           HasChildren = true,
           ChildGetter = () => ArasMetadataProvider.Cached(Connection)
@@ -1164,7 +1164,7 @@ namespace InnovatorAdmin.Editor
       {
         Name = itemType.Label ?? itemType.Name,
         Image = Icons.ForItemType(itemType),
-        Description = "ItemType: " + itemType.Name,
+        Description = "项类型：" + itemType.Name,
         HasChildren = true,
         Children = ItemTypeChildren(itemType.Id),
         Scripts = ItemTypeScripts(itemType)

@@ -30,7 +30,7 @@ namespace InnovatorAdmin.Editor
         {
           // --- Handle escape sequences
           pos++;
-          if (pos >= source.Length) throw new ArgumentException("Missing escape sequence");
+          if (pos >= source.Length) throw new ArgumentException("缺少转义序列。");
           switch (source[pos])
           {
             // --- Simple character escapes
@@ -50,7 +50,7 @@ namespace InnovatorAdmin.Editor
               StringBuilder hexa = new StringBuilder(10);
               pos++;
               if (pos >= source.Length)
-                throw new ArgumentException("Missing escape sequence");
+                throw new ArgumentException("缺少转义序列。");
               c = source[pos];
               if (Char.IsDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))
               {
@@ -93,7 +93,7 @@ namespace InnovatorAdmin.Editor
               // Unicode hexa escape (exactly 4 digits)
               pos++;
               if (pos + 3 >= source.Length)
-                throw new ArgumentException("Unrecognized escape sequence");
+                throw new ArgumentException("无法识别转义序列。");
               try
               {
                 uint charValue = UInt32.Parse(source.Substring(pos, 4),
@@ -103,30 +103,30 @@ namespace InnovatorAdmin.Editor
               }
               catch (SystemException)
               {
-                throw new ArgumentException("Unrecognized escape sequence");
+                throw new ArgumentException("无法识别转义序列。");
               }
               break;
             case 'U':
               // Unicode hexa escape (exactly 8 digits, first four must be 0000)
               pos++;
               if (pos + 7 >= source.Length)
-                throw new ArgumentException("Unrecognized escape sequence");
+                throw new ArgumentException("无法识别转义序列。");
               try
               {
                 uint charValue = UInt32.Parse(source.Substring(pos, 8),
                   NumberStyles.HexNumber);
                 if (charValue > 0xffff)
-                  throw new ArgumentException("Unrecognized escape sequence");
+                  throw new ArgumentException("无法识别转义序列。");
                 c = (char)charValue;
                 pos += 7;
               }
               catch (SystemException)
               {
-                throw new ArgumentException("Unrecognized escape sequence");
+                throw new ArgumentException("无法识别转义序列。");
               }
               break;
             default:
-              throw new ArgumentException("Unrecognized escape sequence");
+              throw new ArgumentException("无法识别转义序列。");
           }
         }
         pos++;
@@ -153,9 +153,9 @@ namespace InnovatorAdmin.Editor
         {
           // --- Handle escape sequences
           pos++;
-          if (pos >= source.Length) throw new ArgumentException("Missing escape sequence");
+          if (pos >= source.Length) throw new ArgumentException("缺少转义序列。");
           if (source[pos] == '\"') c = '\"';
-          else throw new ArgumentException("Unrecognized escape sequence");
+          else throw new ArgumentException("无法识别转义序列。");
         }
         pos++;
         sb.Append(c);
@@ -174,7 +174,7 @@ namespace InnovatorAdmin.Editor
     {
       string result = StringFromCSharpLiteral(source);
       if (result.Length != 1)
-        throw new ArgumentException("Invalid char literal");
+        throw new ArgumentException("字符字面量无效。");
       return result[0];
     }
   }

@@ -115,7 +115,7 @@
       this.toolStripLabel1.ForeColor = System.Drawing.Color.DimGray;
       this.toolStripLabel1.Name = "toolStripLabel1";
       this.toolStripLabel1.Size = new System.Drawing.Size(69, 22);
-      this.toolStripLabel1.Text = "Connection:";
+      this.toolStripLabel1.Text = "连接：";
       // 
       // btnEditConnection
       // 
@@ -124,7 +124,7 @@
       this.btnEditConnection.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.btnEditConnection.Name = "btnEditConnection";
       this.btnEditConnection.Size = new System.Drawing.Size(105, 22);
-      this.btnEditConnection.Text = "No Connection ▼";
+      this.btnEditConnection.Text = "未连接 ▼";
       this.btnEditConnection.Click += new System.EventHandler(this.btnEditConnection_Click);
       // 
       // toolStripSeparator3
@@ -143,13 +143,13 @@
       this.toolStripDropDownButton1.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.toolStripDropDownButton1.Name = "toolStripDropDownButton1";
       this.toolStripDropDownButton1.Size = new System.Drawing.Size(38, 22);
-      this.toolStripDropDownButton1.Text = "&File";
+      this.toolStripDropDownButton1.Text = "文件(&F)";
       // 
       // mniOtherScripts
       // 
       this.mniOtherScripts.Name = "mniOtherScripts";
       this.mniOtherScripts.Size = new System.Drawing.Size(151, 22);
-      this.mniOtherScripts.Text = "Other Scripts...";
+      this.mniOtherScripts.Text = "其他脚本…";
       this.mniOtherScripts.Click += new System.EventHandler(this.mniOtherScripts_Click);
       // 
       // toolStripSeparator1
@@ -161,7 +161,7 @@
       // 
       this.mniClose.Name = "mniClose";
       this.mniClose.Size = new System.Drawing.Size(151, 22);
-      this.mniClose.Text = "Close";
+      this.mniClose.Text = "关闭";
       this.mniClose.Click += new System.EventHandler(this.mniClose_Click);
       // 
       // btnSubmit
@@ -172,7 +172,7 @@
       this.btnSubmit.ImageTransparentColor = System.Drawing.Color.Magenta;
       this.btnSubmit.Name = "btnSubmit";
       this.btnSubmit.Size = new System.Drawing.Size(45, 22);
-      this.btnSubmit.Text = "► Run";
+      this.btnSubmit.Text = "► 运行";
       this.btnSubmit.Click += new System.EventHandler(this.btnSubmit_Click);
       // 
       // tableLayoutPanel1
@@ -217,7 +217,7 @@
       this.ClientSize = new System.Drawing.Size(519, 478);
       this.Controls.Add(this.splitContainer1);
       this.Name = "ScriptWindow";
-      this.Text = "Script";
+      this.Text = "脚本";
       this.splitContainer1.Panel1.ResumeLayout(false);
       this.splitContainer1.Panel1.PerformLayout();
       this.splitContainer1.Panel2.ResumeLayout(false);

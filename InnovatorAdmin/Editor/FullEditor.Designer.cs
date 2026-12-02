@@ -103,7 +103,7 @@
       this.txtFind.Location = new System.Drawing.Point(22, 4);
       this.txtFind.Margin = new System.Windows.Forms.Padding(22, 3, 3, 3);
       this.txtFind.Name = "txtFind";
-      this.txtFind.PlaceholderText = "Find...";
+      this.txtFind.PlaceholderText = "查找…";
       this.txtFind.ReadOnly = false;
       this.txtFind.ShowLineNumbers = false;
       this.txtFind.ShowScrollbars = false;
@@ -117,7 +117,7 @@
       this.txtReplace.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
       this.txtReplace.Location = new System.Drawing.Point(289, 5);
       this.txtReplace.Name = "txtReplace";
-      this.txtReplace.PlaceholderText = "Replace with...";
+      this.txtReplace.PlaceholderText = "替换为…";
       this.txtReplace.ReadOnly = false;
       this.txtReplace.ShowLineNumbers = false;
       this.txtReplace.ShowScrollbars = false;
@@ -136,7 +136,7 @@
       this.btnReplaceNext.Size = new System.Drawing.Size(59, 25);
       this.btnReplaceNext.TabIndex = 5;
       this.btnReplaceNext.TabStop = false;
-      this.btnReplaceNext.Text = "Replace";
+      this.btnReplaceNext.Text = "替换";
       this.btnReplaceNext.UseVisualStyleBackColor = true;
       this.btnReplaceNext.Click += new System.EventHandler(this.btnReplaceNext_Click);
       // 
@@ -151,7 +151,7 @@
       this.btnReplaceAll.Size = new System.Drawing.Size(73, 25);
       this.btnReplaceAll.TabIndex = 6;
       this.btnReplaceAll.TabStop = false;
-      this.btnReplaceAll.Text = "Replace All";
+      this.btnReplaceAll.Text = "全部替换";
       this.btnReplaceAll.UseVisualStyleBackColor = true;
       this.btnReplaceAll.Click += new System.EventHandler(this.btnReplaceAll_Click);
       // 
@@ -166,7 +166,7 @@
       this.btnFind.Size = new System.Drawing.Size(41, 25);
       this.btnFind.TabIndex = 2;
       this.btnFind.TabStop = false;
-      this.btnFind.Text = "Next";
+      this.btnFind.Text = "下一个";
       this.btnFind.UseVisualStyleBackColor = true;
       this.btnFind.Click += new System.EventHandler(this.btnFind_Click);
       // 
@@ -211,7 +211,7 @@
       this.btnFindAll.Size = new System.Drawing.Size(30, 25);
       this.btnFindAll.TabIndex = 3;
       this.btnFindAll.TabStop = false;
-      this.btnFindAll.Text = "All";
+      this.btnFindAll.Text = "全部";
       this.btnFindAll.UseVisualStyleBackColor = true;
       this.btnFindAll.Click += new System.EventHandler(this.btnFindAll_Click);
       // 
@@ -250,7 +250,7 @@
       this.mniNormal.CheckState = System.Windows.Forms.CheckState.Checked;
       this.mniNormal.Name = "mniNormal";
       this.mniNormal.Size = new System.Drawing.Size(217, 22);
-      this.mniNormal.Text = "Normal";
+      this.mniNormal.Text = "普通";
       this.mniNormal.Click += new System.EventHandler(this.mniNormal_Click);
       // 
       // mniExtended
@@ -258,7 +258,7 @@
       this.mniExtended.CheckOnClick = true;
       this.mniExtended.Name = "mniExtended";
       this.mniExtended.Size = new System.Drawing.Size(217, 22);
-      this.mniExtended.Text = "Extended (\\n, \\r, \\t, \\0, \\x...)";
+      this.mniExtended.Text = "扩展模式（\\n、\\r、\\t、\\0、\\x…）";
       this.mniExtended.Click += new System.EventHandler(this.mniExtended_Click);
       // 
       // mniRegex
@@ -266,7 +266,7 @@
       this.mniRegex.CheckOnClick = true;
       this.mniRegex.Name = "mniRegex";
       this.mniRegex.Size = new System.Drawing.Size(217, 22);
-      this.mniRegex.Text = "Regular Expression";
+      this.mniRegex.Text = "正则表达式";
       this.mniRegex.Click += new System.EventHandler(this.mniRegex_Click);
       // 
       // mniXpath
@@ -287,7 +287,7 @@
       this.mniMatchCase.CheckOnClick = true;
       this.mniMatchCase.Name = "mniMatchCase";
       this.mniMatchCase.Size = new System.Drawing.Size(217, 22);
-      this.mniMatchCase.Text = "Match Case";
+      this.mniMatchCase.Text = "区分大小写";
       // 
       // FullEditor
       // 

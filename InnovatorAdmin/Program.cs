@@ -6,6 +6,7 @@ using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
@@ -54,6 +55,9 @@ namespace InnovatorAdmin
     [STAThread]
     static void Main(string[] args)
     {
+      var uiCulture = CultureInfo.GetCultureInfo("zh-CN");
+      CultureInfo.DefaultThreadCurrentUICulture = uiCulture;
+      CultureInfo.CurrentUICulture = uiCulture;
       UiDispatcher = Dispatcher.CurrentDispatcher;
       var resourceBuilder = ResourceBuilder.CreateDefault().AddService("InnovatorAdmin");
       var tags = new Dictionary<string, object>
@@ -121,7 +125,7 @@ namespace InnovatorAdmin
         catch (Exception ex)
         {
           Utils.Logger.LogError(ex, null);
-          MessageBox.Show(ex.ToString(), "Innovator Admin: Crash");
+          MessageBox.Show(ex.ToString(), "Innovator Admin：程序错误");
         }
       }
     }

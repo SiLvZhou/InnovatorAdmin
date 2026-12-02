@@ -8,16 +8,16 @@ using System.Threading.Tasks;
 
 namespace InnovatorAdmin.Scripts
 {
-  [DisplayName("Replace Item")]
+  [DisplayName("替换项")]
   public class ReplaceItem : IAsyncScript
   {
-    [DisplayName("Original ID"), Description("The ID of the original item which will be replaced")]
+    [DisplayName("原始项 ID"), Description("待替换的原始项 ID")]
     public string OrigId { get; set; }
-    [DisplayName("Replace ID"), Description("The ID of the replacement item with which the original will be replaced")]
+    [DisplayName("替换项 ID"), Description("用于替换原始项的项 ID")]
     public string ReplaceId { get; set; }
-    [DisplayName("Item Type"), Description("The type of the item to replace")]
+    [DisplayName("项类型"), Description("待替换项的类型")]
     public string Type { get; set; }
-    [DisplayName("Generate SQL"), Description("Whether to generate the SQL for the replace instead of actually doing the replace")]
+    [DisplayName("生成 SQL"), Description("仅生成替换所需的 SQL，不执行替换")]
     public bool GenerateSql { get; set; }
 
     public IPromise<string> Execute(IAsyncConnection conn)

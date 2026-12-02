@@ -91,7 +91,7 @@
       this.btnShowDetails.Padding = new System.Windows.Forms.Padding(2);
       this.btnShowDetails.Size = new System.Drawing.Size(91, 29);
       this.btnShowDetails.TabIndex = 1;
-      this.btnShowDetails.Text = "Toggle Details";
+      this.btnShowDetails.Text = "显示或隐藏详情";
       this.btnShowDetails.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnShowDetails.UseVisualStyleBackColor = true;
       this.btnShowDetails.Click += new System.EventHandler(this.btnShowDetails_Click);
@@ -113,7 +113,7 @@
       this.btnRetry.Padding = new System.Windows.Forms.Padding(2);
       this.btnRetry.Size = new System.Drawing.Size(61, 29);
       this.btnRetry.TabIndex = 3;
-      this.btnRetry.Text = "&Retry";
+      this.btnRetry.Text = "重试(&R)";
       this.btnRetry.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnRetry.UseVisualStyleBackColor = true;
       // 
@@ -134,7 +134,7 @@
       this.btnIgnore.Padding = new System.Windows.Forms.Padding(2);
       this.btnIgnore.Size = new System.Drawing.Size(53, 29);
       this.btnIgnore.TabIndex = 4;
-      this.btnIgnore.Text = "&Ignore";
+      this.btnIgnore.Text = "忽略(&I)";
       this.btnIgnore.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnIgnore.UseVisualStyleBackColor = true;
       // 
@@ -155,7 +155,7 @@
       this.btnAbort.Padding = new System.Windows.Forms.Padding(2);
       this.btnAbort.Size = new System.Drawing.Size(53, 29);
       this.btnAbort.TabIndex = 5;
-      this.btnAbort.Text = "&Abort";
+      this.btnAbort.Text = "中止(&A)";
       this.btnAbort.Theme = InnovatorAdmin.Controls.FlatButtonTheme.LightGray;
       this.btnAbort.UseVisualStyleBackColor = true;
       // 
@@ -199,7 +199,7 @@
       this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
       this.tabPage1.Size = new System.Drawing.Size(405, 194);
       this.tabPage1.TabIndex = 0;
-      this.tabPage1.Text = "Error Details";
+      this.tabPage1.Text = "错误详情";
       this.tabPage1.UseVisualStyleBackColor = true;
       // 
       // txtErrorDetails
@@ -220,7 +220,7 @@
       this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
       this.tabPage2.Size = new System.Drawing.Size(405, 194);
       this.tabPage2.TabIndex = 1;
-      this.tabPage2.Text = "Query";
+      this.tabPage2.Text = "查询";
       this.tabPage2.UseVisualStyleBackColor = true;
       // 
       // tableLayoutPanel2
@@ -258,7 +258,7 @@
       this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
       this.tabPage3.Size = new System.Drawing.Size(405, 0);
       this.tabPage3.TabIndex = 2;
-      this.tabPage3.Text = "Tools";
+      this.tabPage3.Text = "工具";
       this.tabPage3.UseVisualStyleBackColor = true;
       // 
       // btnAmlStudio
@@ -292,7 +292,7 @@
       this.Controls.Add(this.tableLayout);
       this.Name = "ErrorWindow";
       this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-      this.Text = "Error";
+      this.Text = "错误";
       this.tableLayout.ResumeLayout(false);
       this.tableLayout.PerformLayout();
       this.tbcMain.ResumeLayout(false);
