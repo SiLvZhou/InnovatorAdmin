@@ -100,7 +100,7 @@ namespace InnovatorAdmin
     public void GoToStep(IWizardStep step)
     {
       var previous = _current;
-      ShowStep(step);
+      ShowStep(step, backwards: step is Welcome);
       if (step is Welcome)
         _history.Clear();
       else if (previous != null && previous is not IProgessStep && !ReferenceEquals(previous, step))
@@ -108,7 +108,7 @@ namespace InnovatorAdmin
       previousButton.IsEnabled = _history.Count > 0;
     }
 
-    private void ShowStep(IWizardStep step)
+    private void ShowStep(IWizardStep step, bool backwards = false)
     {
       if (step is not UIElement content)
         throw new ArgumentException("向导步骤必须是 WPF 控件。", nameof(step));
@@ -133,11 +133,17 @@ namespace InnovatorAdmin
         throw;
       }
 
-      if (!ReferenceEquals(_current, step) && _current is IProgessStep progress)
+      var transitioning = _current != null && !ReferenceEquals(_current, step);
+      if (transitioning && _current is IProgessStep progress)
         progress.Dispose();
       _current = step;
       stepContent.Content = content;
       homeButton.IsEnabled = step is not Welcome;
+
+      if (transitioning && _started && IsVisible && WindowState != WindowState.Minimized)
+        WorkspaceMotion.Enter(stepContent, stepOffset, x: backwards ? -16 : 16);
+      else
+        WorkspaceMotion.Reset(stepContent, stepOffset);
     }
 
     private void Previous_Click(object sender, RoutedEventArgs e)
@@ -146,7 +152,7 @@ namespace InnovatorAdmin
       {
         if (_history.TryPeek(out var previous))
         {
-          ShowStep(previous);
+          ShowStep(previous, backwards: true);
           _history.Pop();
           previousButton.IsEnabled = _history.Count > 0;
         }
@@ -192,7 +198,7 @@ namespace InnovatorAdmin
       _connectionColor = color;
       if (color.IsEmpty)
       {
-        connectionAccent.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, SystemColors.HighlightBrushKey);
+        connectionAccent.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "WorkspaceAccentBrush");
         Icon = brandImage.Source = Logo.Neutral;
         return;
       }
@@ -207,6 +213,7 @@ namespace InnovatorAdmin
       if (e.Cancel)
         return;
 
+      WorkspaceMotion.Reset(stepContent, stepOffset);
       RememberBounds();
       if (_current is IProgessStep progress)
         progress.Dispose();
