@@ -78,14 +78,19 @@ namespace InnovatorAdmin.Controls
     private void SetMetadata(string title, InstallScript package = null)
     {
       var website = package?.Website;
-      packageName.Text = title ?? string.Empty;
-      packageAuthor.Text = package?.Creator ?? string.Empty;
-      packageWebsite.Text = website?.ToString() ?? string.Empty;
-      packageDescription.Text = package?.Description ?? string.Empty;
+      var loaded = package != null || _readManifest != null;
+      packageHeading.Text = loaded ? "安装包信息" : "选择安装包";
+      packageDetails.Visibility = loaded ? Visibility.Visible : Visibility.Collapsed;
+      packageName.Text = loaded && string.IsNullOrWhiteSpace(title) ? "未命名包" : title ?? "";
+      packageAuthor.Text = DisplayMetadata(package?.Creator);
+      packageWebsite.Text = DisplayMetadata(website?.ToString());
+      packageDescription.Text = DisplayMetadata(package?.Description);
       websiteLink.NavigateUri = website;
       websiteLink.IsEnabled = website?.IsAbsoluteUri == true
         && (website.Scheme == Uri.UriSchemeHttp || website.Scheme == Uri.UriSchemeHttps);
     }
+
+    private static string DisplayMetadata(string value) => string.IsNullOrWhiteSpace(value) ? "未提供" : value;
 
     public void GoNext()
     {

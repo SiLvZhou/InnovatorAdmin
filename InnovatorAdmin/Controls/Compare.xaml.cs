@@ -1,6 +1,5 @@
 using InnovatorAdmin.Dialog;
 using System;
-using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,21 +10,22 @@ namespace InnovatorAdmin.Controls
 {
   public partial class Compare : UserControl, IWizardStep
   {
-    private sealed record StatusOption(DiffType? Type, string Label);
+    private sealed record StatusOption(DiffType? Type, string Label, int Count)
+    {
+      public string AccessibleName => $"{Label}，{Count:N0} 项";
+    }
     private sealed record DiffRow(InstallItemDiff Diff, string Name, string Status);
 
     private IWizard _wizard;
     private InstallScript _right;
-    private ICollectionView _view;
+    private ListCollectionView _view;
+    private int _totalCount;
 
     public InstallScript BaseInstall { get; set; }
 
     public Compare()
     {
       InitializeComponent();
-      statusBox.ItemsSource = new[] { new StatusOption(null, "全部类型") }
-        .Concat(Enum.GetValues<DiffType>().Select(type => new StatusOption(type, StatusLabel(type))));
-      statusBox.SelectedIndex = 0;
     }
 
     public void Configure(IWizard wizard)
@@ -42,15 +42,15 @@ namespace InnovatorAdmin.Controls
       _right = wizard.InstallScript;
       var rows = InstallItemDiff.GetDiffs(BaseInstall, _right)
         .Select(diff => new DiffRow(diff, DisplayName(diff), StatusLabel(diff.DiffType))).ToArray();
-      _view = CollectionViewSource.GetDefaultView(rows);
-      _view.Filter = item =>
-      {
-        var row = (DiffRow)item;
-        var selectedStatus = (statusBox.SelectedItem as StatusOption)?.Type;
-        return (!selectedStatus.HasValue || row.Diff.DiffType == selectedStatus)
-          && row.Name.Contains(filterText.Text, StringComparison.OrdinalIgnoreCase);
-      };
+      _totalCount = rows.Length;
+      var counts = rows.GroupBy(row => row.Diff.DiffType).ToDictionary(group => group.Key, group => group.Count());
+      var kinds = new[] { DiffType.Different, DiffType.LeftOnly, DiffType.RightOnly, DiffType.Identical };
+      categoryList.ItemsSource = new[] { new StatusOption(null, "全部", _totalCount) }
+        .Concat(kinds.Select(type => new StatusOption(type, StatusLabel(type), counts.TryGetValue(type, out var count) ? count : 0))).ToArray();
+      categoryList.SelectedIndex = 0;
+      _view = new ListCollectionView(rows);
       diffGrid.ItemsSource = _view;
+      RefreshFilter();
     }
 
     public void GoNext() { }
@@ -60,7 +60,7 @@ namespace InnovatorAdmin.Controls
       DiffType.LeftOnly => "仅左侧有",
       DiffType.RightOnly => "仅右侧有",
       DiffType.Identical => "相同",
-      DiffType.Different => "不同",
+      DiffType.Different => "内容不同",
       _ => type.ToString()
     };
 
@@ -71,7 +71,38 @@ namespace InnovatorAdmin.Controls
       var name => name ?? string.Empty
     };
 
-    private void Filter_Changed(object sender, RoutedEventArgs e) => _view?.Refresh();
+    private void Filter_Changed(object sender, RoutedEventArgs e)
+    {
+      if (sender == categoryList && categoryList.SelectedIndex < 0 && categoryList.HasItems)
+      {
+        categoryList.SelectedIndex = 0;
+        return;
+      }
+
+      RefreshFilter();
+    }
+
+    private void RefreshFilter()
+    {
+      if (_view == null)
+        return;
+
+      var search = filterText.Text.Trim();
+      var status = (categoryList.SelectedItem as StatusOption)?.Type;
+      _view.Filter = item => item is DiffRow row && (!status.HasValue || row.Diff.DiffType == status)
+        && row.Name.Contains(search, StringComparison.OrdinalIgnoreCase);
+      filteredCount.Text = $"显示 {_view.Count:N0} / {_totalCount:N0} 项";
+      clearFilters.IsEnabled = categoryList.SelectedIndex > 0 || filterText.Text.Length > 0;
+      emptyMessage.Text = _totalCount == 0 ? "两个包里都没有可比较的项。" : "没有符合筛选条件的项。";
+      emptyMessage.Visibility = _view.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ClearFilters_Click(object sender, RoutedEventArgs e)
+    {
+      categoryList.SelectedIndex = 0;
+      filterText.Clear();
+      filterText.Focus();
+    }
 
     private void Details_Click(object sender, RoutedEventArgs e)
     {

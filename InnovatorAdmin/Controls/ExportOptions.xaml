@@ -3,41 +3,43 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <DockPanel Margin="16,12" MaxWidth="790">
     <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-      <Button x:Name="packageFileButton" Content="保存包文件(_P)…" Padding="10,5" Margin="0,0,6,6" Click="PackageFile_Click" />
+      <Button x:Name="packageFileButton" Style="{DynamicResource WorkspacePrimaryButton}" Content="保存包文件(_P)…" Padding="10,5" Margin="0,0,6,6" Click="PackageFile_Click" />
       <Button x:Name="databaseButton" Content="数据库包定义(_D)" Padding="10,5" Margin="0,0,6,6" Click="DatabasePackage_Click" />
       <Button x:Name="installButton" Content="安装到数据库(_I)" Padding="10,5" Margin="0,0,6,6" Click="Install_Click" />
       <Button x:Name="compareButton" Content="比较(_C)…" Padding="10,5" Margin="0,0,6,6" Click="Compare_Click" />
     </WrapPanel>
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto" />
-        <ColumnDefinition />
-      </Grid.ColumnDefinitions>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="*" />
-      </Grid.RowDefinitions>
-      <Grid.Resources>
-        <Style TargetType="Label">
-          <Setter Property="Padding" Value="0,4,14,0" />
-          <Setter Property="VerticalAlignment" Value="Top" />
-        </Style>
-        <Style TargetType="TextBox">
-          <Setter Property="Padding" Value="6,4" />
-          <Setter Property="Margin" Value="0,0,0,8" />
-        </Style>
-      </Grid.Resources>
-      <Label Content="名称" Target="{Binding ElementName=packageName}" />
-      <TextBox x:Name="packageName" Grid.Column="1" />
-      <Label Grid.Row="1" Content="作者" Target="{Binding ElementName=packageAuthor}" />
-      <TextBox x:Name="packageAuthor" Grid.Row="1" Grid.Column="1" />
-      <Label Grid.Row="2" Content="网站" Target="{Binding ElementName=packageWebsite}" />
-      <TextBox x:Name="packageWebsite" Grid.Row="2" Grid.Column="1" />
-      <Label Grid.Row="3" Content="说明" Target="{Binding ElementName=packageDescription}" />
-      <TextBox x:Name="packageDescription" Grid.Row="3" Grid.Column="1"
-               AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-    </Grid>
+    <GroupBox Header="包信息" Padding="11">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.Resources>
+          <Style TargetType="Label">
+            <Setter Property="Padding" Value="0,4,14,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+          </Style>
+          <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+          </Style>
+        </Grid.Resources>
+        <Label Content="名称" Target="{Binding ElementName=packageName}" />
+        <TextBox x:Name="packageName" Grid.Column="1" />
+        <Label Grid.Row="1" Content="作者" Target="{Binding ElementName=packageAuthor}" />
+        <TextBox x:Name="packageAuthor" Grid.Row="1" Grid.Column="1" />
+        <Label Grid.Row="2" Content="网站" Target="{Binding ElementName=packageWebsite}" />
+        <TextBox x:Name="packageWebsite" Grid.Row="2" Grid.Column="1" />
+        <Label Grid.Row="3" Content="说明" Target="{Binding ElementName=packageDescription}" />
+        <TextBox x:Name="packageDescription" Grid.Row="3" Grid.Column="1"
+                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+      </Grid>
+    </GroupBox>
   </DockPanel>
 </UserControl>

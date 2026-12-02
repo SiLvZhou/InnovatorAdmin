@@ -44,8 +44,18 @@ namespace InnovatorAdmin.Controls
 
     private void UpdateNext()
     {
-      if (_wizard != null)
-        _wizard.NextEnabled = !string.IsNullOrWhiteSpace(leftPath.Text) && !string.IsNullOrWhiteSpace(rightPath.Text);
+      if (_wizard == null)
+        return;
+
+      var hasLeft = !string.IsNullOrWhiteSpace(leftPath.Text);
+      var hasRight = !string.IsNullOrWhiteSpace(rightPath.Text);
+      _wizard.NextEnabled = hasLeft && hasRight;
+      swapSources.IsEnabled = hasLeft || hasRight;
+    }
+
+    private void SwapSources_Click(object sender, RoutedEventArgs e)
+    {
+      (leftPath.Text, rightPath.Text) = (rightPath.Text, leftPath.Text);
     }
 
     private void BrowseFile_Click(object sender, RoutedEventArgs e)

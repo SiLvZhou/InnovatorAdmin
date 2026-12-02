@@ -15,6 +15,7 @@ namespace InnovatorAdmin
     private ProgressDialog(string title)
     {
       Title = title;
+      SetResourceReference(StyleProperty, "WorkspaceDialog");
       Width = 390;
       SizeToContent = SizeToContent.Height;
       ResizeMode = ResizeMode.NoResize;

@@ -382,7 +382,8 @@ namespace InnovatorAdmin.Controls
     {
       public FileCompare File { get; }
       public string Path => File.Path;
-      public string StatusLabel => MergeInterface.StatusLabel(File.ResolutionStatus);
+      public MergeStatus Status => File.ResolutionStatus;
+      public string StatusLabel => MergeInterface.StatusLabel(Status);
       public string Description => File.StatusDescription;
 
       public MergeRow(FileCompare file) => File = file;
@@ -390,6 +391,7 @@ namespace InnovatorAdmin.Controls
       public void SetStatus(MergeStatus status)
       {
         File.ResolutionStatus = status;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Status)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusLabel)));
       }
 

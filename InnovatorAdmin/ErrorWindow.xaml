@@ -3,13 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:editor="clr-namespace:InnovatorAdmin.Editor"
         Title="安装错误" Width="690" SizeToContent="Height" ResizeMode="NoResize"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{DynamicResource WorkspaceDialog}">
   <StackPanel Margin="18">
-    <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto">
-      <TextBlock x:Name="errorMessage" TextWrapping="Wrap" />
-    </ScrollViewer>
+    <Border Style="{DynamicResource WorkspaceInset}" Background="{DynamicResource WorkspaceStopSurface}" Padding="12">
+      <ScrollViewer MaxHeight="140" VerticalScrollBarVisibility="Auto">
+        <TextBlock x:Name="errorMessage" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceErrorText}" />
+      </ScrollViewer>
+    </Border>
     <Expander x:Name="details" Header="详细信息" Margin="0,14,0,0">
-      <TabControl x:Name="detailTabs" Height="260" Margin="0,6,0,0">
+      <TabControl x:Name="detailTabs" Style="{DynamicResource WorkspaceResultTabs}" ItemContainerStyle="{DynamicResource WorkspaceResultTab}" Height="260" Margin="0,6,0,0">
         <TabItem Header="错误详情">
           <editor:ExtendedEditor x:Name="errorEditor" />
         </TabItem>
@@ -26,12 +29,13 @@
         </TabItem>
       </TabControl>
     </Expander>
-    <TextBlock x:Name="validationMessage" TextWrapping="Wrap" Foreground="Firebrick" Margin="0,10,0,0"
+    <TextBlock x:Name="validationMessage" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceErrorText}" Margin="0,10,0,0"
                Visibility="Collapsed" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <Button x:Name="retryButton" Content="重试(_R)" Click="Retry_Click" IsDefault="True" MinWidth="84" Padding="9,4" />
+      <Button Style="{DynamicResource WorkspacePrimaryButton}" x:Name="retryButton" Content="重试(_R)" Click="Retry_Click" IsDefault="True" MinWidth="84" Padding="9,4" />
       <Button x:Name="skipButton" Content="忽略(_I)" Click="Skip_Click" MinWidth="84" Margin="8,0,0,0" Padding="9,4" />
-      <Button x:Name="abortButton" Content="中止(_A)" IsCancel="True" MinWidth="84" Margin="8,0,0,0" Padding="9,4" />
+      <Button x:Name="abortButton" Style="{DynamicResource WorkspaceStopButton}" Content="中止(_A)"
+              IsCancel="True" MinWidth="84" Margin="8,0,0,0" Padding="9,4" />
     </StackPanel>
   </StackPanel>
 </Window>
