@@ -10,6 +10,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 
 namespace InnovatorAdmin.Scripts
@@ -36,6 +37,7 @@ namespace InnovatorAdmin.Scripts
     {
       _login = login;
       InitializeComponent();
+      ContentRendered += (_, _) => WorkspaceMotion.Enter(scriptBody);
       RefreshActions();
     }
 
@@ -107,8 +109,10 @@ namespace InnovatorAdmin.Scripts
         _connectionData = data;
         _connecting = false;
         var color = data.Color;
-        connectionAccent.Background = color.IsEmpty ? Brushes.Transparent
-          : new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B));
+        if (color.IsEmpty)
+          connectionAccent.SetResourceReference(Border.BackgroundProperty, "WorkspaceAccentBrush");
+        else
+          connectionAccent.Background = new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B));
         statusText.Text = "已连接。";
         RefreshActions();
         if (!ReferenceEquals(previous, connection))
@@ -240,6 +244,7 @@ namespace InnovatorAdmin.Scripts
       parameters.IsEnabled = !_running;
       outputEditor.IsReadOnly = _running;
       runButton.Content = _running ? "取消(_R)" : "运行(_R)";
+      runButton.SetResourceReference(StyleProperty, _running ? "WorkspaceStopButton" : "WorkspacePrimaryButton");
       runButton.IsEnabled = _running ? _completion != null && !_cancelRequested
         : _connection != null && _script != null && !_connecting;
       UpdateSave();

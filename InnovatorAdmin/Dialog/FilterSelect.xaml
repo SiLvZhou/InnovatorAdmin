@@ -3,18 +3,35 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="选择" Width="480" Height="380" MinWidth="320" MinHeight="260"
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FocusManager.FocusedElement="{Binding ElementName=searchText}">
+        FocusManager.FocusedElement="{Binding ElementName=searchText}"
+        Style="{DynamicResource WorkspaceDialog}">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top">
-      <TextBlock x:Name="promptText" TextWrapping="Wrap" Margin="0,0,0,8" />
+      <TextBlock x:Name="promptText" Style="{DynamicResource WorkspaceWindowTitle}" FontSize="18" Margin="0,0,0,8" />
       <TextBox x:Name="searchText" Padding="4" Margin="0,0,0,8" AutomationProperties.Name="筛选"
                TextChanged="Search_TextChanged" PreviewKeyDown="Search_PreviewKeyDown" />
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button x:Name="selectButton" Content="选择(_S)" IsDefault="True" MinWidth="82" Padding="10,4" Click="Accept_Click" />
+      <Button Style="{DynamicResource WorkspacePrimaryButton}" x:Name="selectButton" Content="选择(_S)" IsDefault="True" MinWidth="82" Padding="10,4" Click="Accept_Click" />
       <Button Content="取消(_C)" IsCancel="True" MinWidth="82" Padding="10,4" Margin="8,0,0,0" />
     </StackPanel>
-    <ListBox x:Name="optionsList" DisplayMemberPath="Text" MouseDoubleClick="Options_MouseDoubleClick"
-             AutomationProperties.Name="结果" />
+    <GroupBox Header="筛选结果" Padding="3">
+      <Grid>
+        <ListBox x:Name="optionsList" DisplayMemberPath="Text" MouseDoubleClick="Options_MouseDoubleClick"
+                 BorderThickness="0" AutomationProperties.Name="结果" />
+        <Border Margin="6" VerticalAlignment="Top" IsHitTestVisible="False">
+          <Border.Style>
+            <Style TargetType="Border" BasedOn="{StaticResource WorkspaceInset}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HasItems, ElementName=optionsList}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <TextBlock Text="没有符合条件的选项。" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceSecondaryText}" />
+        </Border>
+      </Grid>
+    </GroupBox>
   </DockPanel>
 </Window>

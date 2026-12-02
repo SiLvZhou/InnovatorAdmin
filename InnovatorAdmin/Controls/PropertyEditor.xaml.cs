@@ -29,6 +29,7 @@ namespace InnovatorAdmin.Controls
       _fields.Clear();
       fieldsGrid.Children.Clear();
       fieldsGrid.RowDefinitions.Clear();
+      emptyFields.Visibility = Visibility.Visible;
       if (source == null)
         return;
 
@@ -59,6 +60,8 @@ namespace InnovatorAdmin.Controls
         fieldsGrid.Children.Add(caption);
         fieldsGrid.Children.Add(field.Input);
       }
+      if (fieldsGrid.RowDefinitions.Count > 0)
+        emptyFields.Visibility = Visibility.Collapsed;
     }
 
     internal bool TryApply(out string error, Action confirm = null)

@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <DockPanel>
-    <Button x:Name="browseButton" DockPanel.Dock="Right" Content="浏览…" Padding="7,3"
+    <Button x:Name="browseButton" DockPanel.Dock="Right" Content="浏览…" Style="{DynamicResource WorkspaceHeaderButton}"
+            MinHeight="30" Padding="8,3"
             Margin="5,0,0,0" Click="Browse_Click" />
     <Button x:Name="macroButton" DockPanel.Dock="Right" Content="插入占位符 ▾" Padding="7,3"
             Margin="5,0,0,0" Visibility="Collapsed" Click="Macro_Click" />

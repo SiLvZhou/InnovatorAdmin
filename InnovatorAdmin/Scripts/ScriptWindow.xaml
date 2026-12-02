@@ -4,9 +4,34 @@
         xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
         xmlns:controls="clr-namespace:InnovatorAdmin.Controls"
         Title="脚本" Width="730" Height="560" MinWidth="560" MinHeight="380"
-        WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
-  <DockPanel Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
-    <Menu DockPanel.Dock="Top">
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Style="{DynamicResource WorkspaceWindow}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{DynamicResource WorkspaceBanner}" Padding="15,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+          <Button x:Name="connectionButton" Content="选择连接…" Style="{DynamicResource WorkspaceHeaderButton}"
+                  MinWidth="108" MaxWidth="208" Padding="9,4" Click="Connection_Click">
+            <Button.ContentTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding}" />
+              </DataTemplate>
+            </Button.ContentTemplate>
+          </Button>
+          <Button x:Name="runButton" Style="{DynamicResource WorkspacePrimaryButton}" Content="运行(_R)" MinWidth="82" Padding="9,4" Margin="7,0,0,0"
+                  Click="Run_Click" IsEnabled="False" />
+        </StackPanel>
+        <Border DockPanel.Dock="Left" Style="{DynamicResource WorkspaceCard}" Width="42" Height="42" CornerRadius="11"
+                Margin="0,0,12,0" VerticalAlignment="Center">
+          <TextBlock Text="&#xE756;" Style="{DynamicResource WorkspaceSymbol}" FontSize="18"
+                     Foreground="{DynamicResource WorkspaceBluePressed}" />
+        </Border>
+        <TextBlock x:Name="scriptName" Text="维护脚本" Style="{DynamicResource WorkspaceWindowTitle}" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <Border x:Name="connectionAccent" Height="2" DockPanel.Dock="Top" Background="{DynamicResource WorkspaceAccentBrush}" />
+    <Menu DockPanel.Dock="Top" Background="{DynamicResource WorkspaceSurface}" Padding="10,4">
       <MenuItem Header="文件(_F)">
         <MenuItem x:Name="otherScriptsItem" Header="其他脚本…" Click="OtherScripts_Click" />
         <MenuItem x:Name="saveMenuItem" Header="保存输出…" Click="Save_Click" IsEnabled="False" />
@@ -14,17 +39,7 @@
         <MenuItem Header="关闭(_C)" Click="Close_Click" />
       </MenuItem>
     </Menu>
-    <Border x:Name="connectionAccent" Height="3" DockPanel.Dock="Top" Background="Transparent" />
-    <DockPanel DockPanel.Dock="Top" Margin="14,10,14,8">
-      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
-        <Button x:Name="connectionButton" Content="选择连接…" MinWidth="108" Padding="9,4" Click="Connection_Click" />
-        <Button x:Name="runButton" Content="运行(_R)" MinWidth="82" Padding="9,4" Margin="7,0,0,0"
-                Click="Run_Click" IsEnabled="False" />
-      </StackPanel>
-      <TextBlock x:Name="scriptName" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-    </DockPanel>
-    <Border DockPanel.Dock="Bottom" Padding="14,8"
-            BorderThickness="0,1,0,0" BorderBrush="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}">
+    <Border DockPanel.Dock="Bottom" Style="{DynamicResource WorkspaceFooter}">
       <DockPanel>
         <Button x:Name="saveButton" DockPanel.Dock="Right" Content="保存输出…" Padding="9,4" Margin="9,0,0,0"
                 Click="Save_Click" IsEnabled="False" />
@@ -32,11 +47,11 @@
                    AutomationProperties.LiveSetting="Polite" />
       </DockPanel>
     </Border>
-    <Grid Margin="14,0,14,12">
+    <Grid x:Name="scriptBody" Margin="14,9,14,12">
       <Grid.RowDefinitions>
-        <RowDefinition Height="*" MinHeight="78" />
+        <RowDefinition Height="*" MinHeight="62" />
         <RowDefinition Height="6" />
-        <RowDefinition Height="1.35*" MinHeight="114" />
+        <RowDefinition Height="*" MinHeight="79" />
       </Grid.RowDefinitions>
       <GroupBox Header="脚本参数" Padding="8">
         <controls:PropertyEditor x:Name="parameters" />

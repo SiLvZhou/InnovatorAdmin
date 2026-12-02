@@ -2,58 +2,65 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="连接高级设置" Width="660" Height="460" MinWidth="560" MinHeight="320"
-        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Style="{DynamicResource WorkspaceDialog}">
   <DockPanel Margin="16">
-    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-      <TextBlock x:Name="connectionName" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"
-                 Margin="0,0,0,10" />
-      <CheckBox x:Name="confirmQuery" Content="执行查询前确认" Margin="0,0,0,10" />
-      <StackPanel Orientation="Horizontal">
-        <Label Content="超时（毫秒）" Target="{Binding ElementName=timeoutText}"
-               Padding="0" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <TextBox x:Name="timeoutText" Width="120" Padding="4,2" />
+    <Border DockPanel.Dock="Top" Style="{DynamicResource WorkspaceInset}" Padding="11" Margin="0,0,0,9">
+      <StackPanel>
+        <TextBlock x:Name="connectionName" Style="{DynamicResource WorkspacePaneTitle}" TextWrapping="Wrap"
+                   Margin="0,0,0,10" />
+        <CheckBox x:Name="confirmQuery" Content="执行查询前确认" Margin="0,0,0,10" />
+        <StackPanel Orientation="Horizontal">
+          <Label Content="超时（毫秒）" Target="{Binding ElementName=timeoutText}"
+                 Padding="0" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <TextBox x:Name="timeoutText" Width="120" Padding="4,2" />
+        </StackPanel>
       </StackPanel>
-    </StackPanel>
+    </Border>
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-      <Button x:Name="doneButton" Content="完成(_D)" IsDefault="True" MinWidth="82"
+      <Button Style="{DynamicResource WorkspacePrimaryButton}" x:Name="doneButton" Content="完成(_D)" IsDefault="True" MinWidth="82"
               Padding="10,4" Click="Done_Click" />
       <Button x:Name="cancelButton" Content="取消(_C)" IsCancel="True" MinWidth="82"
               Padding="10,4" Margin="8,0,0,0" />
     </StackPanel>
     <TextBlock x:Name="validationMessage" DockPanel.Dock="Bottom" Margin="0,8,0,0"
-               TextWrapping="Wrap" Foreground="Firebrick" Visibility="Collapsed"
+               TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceErrorText}" Visibility="Collapsed"
                AutomationProperties.LiveSetting="Polite" />
-    <DockPanel>
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-        <Button x:Name="addButton" DockPanel.Dock="Right" Content="添加请求头(_A)"
-                Padding="8,3" Click="Add_Click" />
-        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="请求头" />
+    <Border Style="{DynamicResource WorkspaceCard}">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Style="{DynamicResource WorkspacePaneHeader}">
+          <DockPanel>
+            <Button x:Name="addButton" DockPanel.Dock="Right" Content="添加请求头(_A)"
+                    Padding="8,3" Click="Add_Click" />
+            <TextBlock Style="{DynamicResource WorkspacePaneTitle}" Text="请求头" />
+          </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="10,8">
+          <ItemsControl x:Name="headerItems" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,0,4,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" SharedSizeGroup="HeaderName" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="HeaderAction" />
+                  </Grid.ColumnDefinitions>
+                  <ComboBox IsEditable="True" IsTextSearchEnabled="False"
+                            ItemsSource="{Binding HeaderNames}"
+                            Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="请求头名称" Margin="0,0,8,0" />
+                  <ComboBox Grid.Column="1" IsEditable="True" IsTextSearchEnabled="False"
+                            ItemsSource="{Binding ValueOptions}"
+                            Text="{Binding DisplayValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            AutomationProperties.Name="请求头值" Margin="0,0,8,0" />
+                  <Button Grid.Column="2" Content="移除" Padding="8,3" Click="Remove_Click"
+                          IsTabStop="True" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
       </DockPanel>
-      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <ItemsControl x:Name="headerItems" Grid.IsSharedSizeScope="True">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Grid Margin="0,0,4,8">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="150" SharedSizeGroup="HeaderName" />
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" SharedSizeGroup="HeaderAction" />
-                </Grid.ColumnDefinitions>
-                <ComboBox IsEditable="True" IsTextSearchEnabled="False"
-                          ItemsSource="{Binding HeaderNames}"
-                          Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          AutomationProperties.Name="请求头名称" Margin="0,0,8,0" />
-                <ComboBox Grid.Column="1" IsEditable="True" IsTextSearchEnabled="False"
-                          ItemsSource="{Binding ValueOptions}"
-                          Text="{Binding DisplayValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          AutomationProperties.Name="请求头值" Margin="0,0,8,0" />
-                <Button Grid.Column="2" Content="移除" Padding="8,3" Click="Remove_Click"
-                        IsTabStop="True" />
-              </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
-    </DockPanel>
+    </Border>
   </DockPanel>
 </Window>
