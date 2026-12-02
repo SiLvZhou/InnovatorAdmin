@@ -960,7 +960,7 @@ namespace InnovatorAdmin.Editor
                   results.Add(new T()
                   {
                     Text = "（粘贴 GUID）",
-                    Content = FormatText.ColorText("(Paste Guid)", Brushes.Purple),
+                    Content = FormatText.ColorText("（粘贴 GUID）", Brushes.Purple),
                     Action = () => clipboardText
                   });
                 }
@@ -971,7 +971,7 @@ namespace InnovatorAdmin.Editor
                   results.Add(new T()
                   {
                     Text = "（粘贴 URL）",
-                    Content = FormatText.ColorText("(Paste URL)", Brushes.Purple),
+                    Content = FormatText.ColorText("（粘贴 URL）", Brushes.Purple),
                     Action = () => query.Id
                   });
                 }

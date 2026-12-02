@@ -19,7 +19,7 @@ namespace InnovatorAdmin.Editor
   public class StudioTextEditor : UserControl, IDisposable
   {
     private static System.Windows.Media.FontFamily _fixedWidth = new System.Windows.Media.FontFamily("Consolas");
-    private static System.Windows.Media.FontFamily _sansSerif = new System.Windows.Media.FontFamily("Helvetica");
+    private static System.Windows.Media.FontFamily _sansSerif = new System.Windows.Media.FontFamily("Segoe UI, Microsoft YaHei UI");
 
     private System.Windows.Controls.ToolTip _toolTip;
     private ExtendedEditor _extEditor;
@@ -104,6 +104,8 @@ namespace InnovatorAdmin.Editor
       var editor = _extEditor.editor;
       editor.FontFamily = _fixedWidth;
       editor.FontSize = 12.0;
+      editor.HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+      editor.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
       editor.Options.ConvertTabsToSpaces = true;
       editor.Options.EnableRectangularSelection = true;
       editor.Options.IndentationSize = 2;

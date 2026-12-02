@@ -3,12 +3,18 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="输入" Width="460" SizeToContent="Height"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FocusManager.FocusedElement="{Binding ElementName=txtInput}">
+        FocusManager.FocusedElement="{Binding ElementName=txtInput}"
+        Style="{DynamicResource WorkspaceDialog}">
   <StackPanel Margin="16">
-    <Label x:Name="lblMessage" Target="{Binding ElementName=txtInput}" Padding="0" Margin="0,0,0,8" />
-    <TextBox x:Name="txtInput" Padding="4" />
+    <Border Style="{DynamicResource WorkspaceCard}" Padding="11">
+      <StackPanel>
+        <Label x:Name="lblMessage" Target="{Binding ElementName=txtInput}" Padding="0" Margin="0,0,0,8"
+               FontWeight="SemiBold" />
+        <TextBox x:Name="txtInput" Padding="4" />
+      </StackPanel>
+    </Border>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <Button Content="确定(_O)" IsDefault="True" MinWidth="78" Padding="10,4" Click="Accept_Click" />
+      <Button Style="{DynamicResource WorkspacePrimaryButton}" Content="确定(_O)" IsDefault="True" MinWidth="78" Padding="10,4" Click="Accept_Click" />
       <Button Content="取消(_C)" IsCancel="True" MinWidth="78" Padding="10,4" Margin="8,0,0,0" />
     </StackPanel>
   </StackPanel>

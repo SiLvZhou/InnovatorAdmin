@@ -3,10 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:editor="clr-namespace:InnovatorAdmin.Editor">
   <DockPanel>
-    <StackPanel x:Name="findReplacePanel" DockPanel.Dock="Top" Background="#F4F6F8" Visibility="Collapsed">
+    <StackPanel x:Name="findReplacePanel" DockPanel.Dock="Top" Background="{DynamicResource WorkspacePaneBrush}" Visibility="Collapsed">
       <DockPanel LastChildFill="True" Margin="4">
-        <Button DockPanel.Dock="Right" Content="关闭" Click="btnClose_Click" Padding="8,2" />
-        <Button x:Name="btnOptions" DockPanel.Dock="Right" Content="选项 ▾" Click="btnOptions_Click" Padding="8,2">
+        <Button DockPanel.Dock="Right" Content="关闭" Click="btnClose_Click" Padding="8,2" MinHeight="26" Margin="3,0,0,0" />
+        <Button x:Name="btnOptions" DockPanel.Dock="Right" Content="选项 ▾" Click="btnOptions_Click" Padding="8,2" MinHeight="26" Margin="3,0,0,0">
           <Button.ContextMenu>
             <ContextMenu Placement="Bottom">
               <MenuItem x:Name="mniNormal" Header="普通" IsCheckable="True" Click="mniNormal_Click" />
@@ -18,18 +18,18 @@
             </ContextMenu>
           </Button.ContextMenu>
         </Button>
-        <Button x:Name="btnFindAll" DockPanel.Dock="Right" Content="查找全部" Click="btnFindAll_Click" Padding="8,2" />
-        <Button DockPanel.Dock="Right" Content="查找下一个" Click="btnFind_Click" Padding="8,2" />
+        <Button x:Name="btnFindAll" DockPanel.Dock="Right" Content="查找全部" Click="btnFindAll_Click" Padding="8,2" MinHeight="26" Margin="3,0,0,0" />
+        <Button DockPanel.Dock="Right" Content="查找下一个" Click="btnFind_Click" Padding="8,2" MinHeight="26" Margin="3,0,0,0" />
         <TextBlock DockPanel.Dock="Left" Text="查找" VerticalAlignment="Center" Width="38" />
-        <Border Margin="0,0,4,0" Background="White" BorderBrush="#BBC3CD" BorderThickness="1">
+        <Border Margin="0,0,4,0" Background="{DynamicResource WorkspaceSurface}" BorderBrush="{DynamicResource WorkspaceOutline}" BorderThickness="1" CornerRadius="5">
           <editor:StudioTextEditor x:Name="txtFind" SingleLine="True" ShowLineNumbers="False" ShowScrollbars="False" />
         </Border>
       </DockPanel>
       <DockPanel x:Name="replaceRow" LastChildFill="True" Margin="4,0,4,4">
-        <Button DockPanel.Dock="Right" Content="全部替换" Click="btnReplaceAll_Click" Padding="8,2" />
-        <Button DockPanel.Dock="Right" Content="替换下一个" Click="btnReplaceNext_Click" Padding="8,2" />
+        <Button DockPanel.Dock="Right" Content="全部替换" Click="btnReplaceAll_Click" Padding="8,2" MinHeight="26" Margin="3,0,0,0" />
+        <Button DockPanel.Dock="Right" Content="替换下一个" Click="btnReplaceNext_Click" Padding="8,2" MinHeight="26" Margin="3,0,0,0" />
         <TextBlock DockPanel.Dock="Left" Text="替换" VerticalAlignment="Center" Width="38" />
-        <Border Margin="0,0,4,0" Background="White" BorderBrush="#BBC3CD" BorderThickness="1">
+        <Border Margin="0,0,4,0" Background="{DynamicResource WorkspaceSurface}" BorderBrush="{DynamicResource WorkspaceOutline}" BorderThickness="1" CornerRadius="5">
           <editor:StudioTextEditor x:Name="txtReplace" SingleLine="True" ShowLineNumbers="False" ShowScrollbars="False" />
         </Border>
       </DockPanel>

@@ -21,6 +21,7 @@ using System.Threading.Tasks;
 using System.Windows.Documents;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -116,7 +117,13 @@ namespace InnovatorAdmin
 
       Icon = brandImage.Source = Logo.Neutral;
       PreferredMode = OutputType.Any;
-      lblVersion.Text = $"v{Assembly.GetExecutingAssembly().GetName().Version}，端口 {Program.PortNumber}";
+      mniReduceMotion.SetBinding(MenuItem.IsCheckedProperty, new Binding(nameof(Properties.Settings.ReduceWelcomeMotion))
+      {
+        Source = Properties.Settings.Default,
+        Mode = BindingMode.OneWay
+      });
+      lblVersion.Text = $"v{Assembly.GetExecutingAssembly().GetName().Version}";
+      lblVersion.ToolTip = $"本地报表端口 {Program.PortNumber}";
       tbcOutputView.Tag = false;
       tbcOutputView.SelectedItem = pgTools;
       progQuery.Visibility = Visibility.Collapsed;
@@ -157,14 +164,11 @@ namespace InnovatorAdmin
         UpdateTitle(null);
       });
       BindCommand(mniNewWindow, Key.N, ModifierKeys.Control | ModifierKeys.Shift, () => NewWindow().Show());
-      BindEditorCommand(mniOpen, Key.O, ModifierKeys.Control, c =>
-      {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "打开文档" };
-        if (dialog.ShowDialog(this) == true)
-        {
-          OpenFile(c, dialog.FileName);
-        }
-      });
+      BindEditorCommand(mniOpen, Key.O, ModifierKeys.Control, ChooseFile);
+      BindCommand(btnQuickOpen, null, ModifierKeys.None, () => ChooseFile(inputEditor));
+      BindCommand(btnQuickSave, null, ModifierKeys.None, () => Save(inputEditor, false));
+      BindCommand(btnQuickFormat, null, ModifierKeys.None, () => FormatEditor(inputEditor));
+      BindCommand(btnQuickFind, null, ModifierKeys.None, () => inputEditor.Find());
       BindEditorCommand(mniSave, Key.S, ModifierKeys.Control, c => Save(c, false));
       BindEditorCommand(mniSaveAs, Key.S, ModifierKeys.Control | ModifierKeys.Shift, c => Save(c, true));
       BindEditorCommand(mniFind, null, c => c.Find());
@@ -191,7 +195,7 @@ namespace InnovatorAdmin
           c.Editor.TextArea.Caret.Line = line;
         }
       });
-      BindEditorCommand(mniTidy, Key.T, ModifierKeys.Control, c => TransformSelection(c, c.Helper.Format));
+      BindEditorCommand(mniTidy, Key.T, ModifierKeys.Control, FormatEditor);
       BindEditorCommand(mniMinify, null, c => TransformSelection(c, c.Helper.Minify));
       BindEditorCommand(mniMd5Encode, null, c => c.ReplaceSelectionSegments(t => ConnectionDataExtensions.CalcMD5(t)));
       BindEditorCommand(mniBase64Encode, null, c => c.ReplaceSelectionSegments(t => Convert.ToBase64String(Encoding.UTF8.GetBytes(t))));
@@ -320,17 +324,36 @@ namespace InnovatorAdmin
       _docViewer.AddTopic("快速入门", () =>
       {
         var document = _docViewer.CreateDocument();
-        document.Blocks.Add(new Paragraph(new Run("快速入门") { FontSize = document.FontSize * 1.5 }));
-        document.Blocks.Add(new System.Windows.Documents.List
+        document.PagePadding = new Thickness(14);
+        var guide = new Section { Padding = new Thickness(14, 10, 14, 12), BorderThickness = new Thickness(1) };
+        guide.SetResourceReference(TextElement.BackgroundProperty, "WorkspaceTint");
+        guide.SetResourceReference(Block.BorderBrushProperty, "WorkspaceOutline");
+        guide.SetResourceReference(TextElement.ForegroundProperty, "WorkspaceText");
+        guide.Blocks.Add(new Paragraph(new Run("运行第一条 AML 查询"))
         {
+          FontSize = 18,
+          FontWeight = FontWeights.SemiBold,
+          Margin = new Thickness(0, 0, 0, 8)
+        });
+        guide.Blocks.Add(new System.Windows.Documents.List
+        {
+          Margin = new Thickness(0),
+          Padding = new Thickness(20, 0, 0, 0),
           MarkerStyle = System.Windows.TextMarkerStyle.Decimal,
           ListItems =
           {
-            new ListItem(new Paragraph(new Run("在上方输入 AML 查询 ⬆"))),
-            new ListItem(new Paragraph(new Run("点击右上角的运行按钮执行查询 ↗。"))),
+            new ListItem(new Paragraph(new Run("选择 Innovator 连接（Ctrl+Q）。"))),
+            new ListItem(new Paragraph(new Run("在编辑器中输入 AML，或打开已有文件（Ctrl+O）。"))),
+            new ListItem(new Paragraph(new Run("运行查询（F5），在此查看代码、表格或报表。")))
           }
         });
-        document.Blocks.Add(new Paragraph(new Run("工具") { FontSize = document.FontSize * 1.5 }));
+        document.Blocks.Add(guide);
+        return document;
+      });
+      _docViewer.AddTopic("元数据包工具", () =>
+      {
+        var document = _docViewer.CreateDocument();
+        document.Blocks.Add(new Paragraph(new Run("元数据包工具") { FontSize = document.FontSize * 1.5 }));
         document.Blocks.Add(new Paragraph(new Run("可使用以下工具在数据库之间迁移解决方案，例如从预发布环境迁移到生产环境。")));
         var grid = new System.Windows.Controls.Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -394,6 +417,19 @@ namespace InnovatorAdmin
       }
     }
 
+    private void ChooseFile(FullEditor editor)
+    {
+      var dialog = new Microsoft.Win32.OpenFileDialog { Title = "打开文档" };
+      if (dialog.ShowDialog(this) == true)
+        OpenFile(editor, dialog.FileName);
+    }
+
+    private void FormatEditor(FullEditor editor)
+    {
+      if (!editor.ReadOnly)
+        TransformSelection(editor, (editor.Helper ?? new XmlEditorHelper()).Format);
+    }
+
     private void Save(FullEditor editor, bool forceFilePrompt)
     {
       lblProgress.Text = "正在保存文件…";
@@ -447,7 +483,6 @@ namespace InnovatorAdmin
 
       try
       {
-        btnEditConnections.Content = "正在连接… ▾";
         var proxy = await ProxyFactory.FromConn(conn);
         if (_closed)
         {
@@ -460,10 +495,7 @@ namespace InnovatorAdmin
       catch (Exception ex)
       {
         if (!_closed)
-        {
           lblProgress.Text = ex.Message;
-          btnEditConnections.Content = _proxy == null ? "未连接 ▾" : _proxy.Name + " ▾";
-        }
         return false;
       }
       finally
@@ -492,7 +524,7 @@ namespace InnovatorAdmin
       treeItems.Items.Clear();
       inputEditor.Helper = proxy?.GetHelper();
       outputEditor.Helper = proxy?.GetOutputHelper();
-      btnEditConnections.Content = (proxy?.Name ?? "未连接") + " ▾";
+      catalogEmpty.Text = proxy == null ? "选择连接后可浏览对象目录。" : "正在加载对象目录…";
 
       if (proxy?.GetActions().Any() == true)
         proxy.Action = _soapAction;
@@ -500,7 +532,7 @@ namespace InnovatorAdmin
         SetConnectionColor(proxy.ConnData.Color);
       else
       {
-        connectionAccent.Background = Brushes.LightGray;
+        connectionAccent.SetResourceReference(Border.BackgroundProperty, "WorkspaceAccentBrush");
         Icon = brandImage.Source = Logo.Neutral;
       }
       UpdateRunControls();
@@ -514,6 +546,11 @@ namespace InnovatorAdmin
             return;
           foreach (var node in nodes)
             treeItems.Items.Add(CreateTreeItem(node));
+          catalogEmpty.Text = "当前连接暂无可浏览对象";
+        }).Fail(_ =>
+        {
+          if (!_closed && ReferenceEquals(_proxy, proxy))
+            catalogEmpty.Text = "无法加载对象目录";
         });
       }
     }
@@ -523,8 +560,15 @@ namespace InnovatorAdmin
       var connected = !_loadingConnection && _proxy != null;
       btnSoapAction.Visibility = ShowWhen(connected && _proxy.GetActions().Any());
       exploreButton.Visibility = ShowWhen(connected && _proxy is ArasEditorProxy && _proxy.ConnData != null);
-      runTools.Visibility = ShowWhen(connected && AllowRun);
-      runMore.IsEnabled = _currentQuery == null;
+      btnEditConnections.Content = _loadingConnection ? "正在连接…" : _proxy?.Name ?? "选择连接";
+      btnEditConnections.Tag = _loadingConnection ? "Pending" : connected ? "Ready" : null;
+      btnEditConnections.IsEnabled = !_loadingConnection;
+      if (_proxy == null)
+        catalogEmpty.Text = _loadingConnection ? "正在连接 Innovator…" : "选择连接后可浏览对象目录。";
+      runTools.Visibility = ShowWhen(AllowRun);
+      btnSubmit.IsEnabled = connected;
+      btnSubmit.ToolTip = connected ? "运行查询 (F5)" : "选择连接后即可运行查询";
+      runMore.IsEnabled = connected && _currentQuery == null;
     }
 
     private static Visibility ShowWhen(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
@@ -583,6 +627,13 @@ namespace InnovatorAdmin
     }
 
     private void Accept_Click(object sender, RoutedEventArgs e) => DialogResult = true;
+
+    protected override void OnContentRendered(EventArgs e)
+    {
+      base.OnContentRendered(e);
+      if (!_isModal)
+        WorkspaceMotion.Enter(studioHeaderDecoration, studioHeaderOffset, x: 10);
+    }
 
     private async void EditorWindow_Loaded(object sender, RoutedEventArgs e)
     {
@@ -656,17 +707,11 @@ namespace InnovatorAdmin
     {
       try
       {
-        if (e.SelectionLength < 1)
-        {
-          lblSelection.Text = string.Format("行：{0}  列：{1}  选中：{2} ['' = 0x0 = 0]"
-            , e.CaretLine, e.CaretColumn, e.SelectionLength);
-        }
-        else
-        {
-          var text = e.GetText(1);
-          lblSelection.Text = string.Format("行：{0}  列：{1}  选中：{2} ['{3}' = 0x{4:x} = {4}]"
-            , e.CaretLine, e.CaretColumn, e.SelectionLength, text, (int)text[0]);
-        }
+        lblSelection.Text = e.SelectionLength == 0
+          ? $"行 {e.CaretLine} · 列 {e.CaretColumn}"
+          : $"行 {e.CaretLine} · 列 {e.CaretColumn} · 选中 {e.SelectionLength} 字符";
+        var text = e.SelectionLength > 0 ? e.GetText(1) : null;
+        lblSelection.ToolTip = string.IsNullOrEmpty(text) ? null : $"首个字符 · U+{(int)text[0]:X4} · 十进制 {(int)text[0]}";
       }
       catch (Exception ex)
       {
@@ -1061,11 +1106,18 @@ namespace InnovatorAdmin
     private void UpdatePanelCollapsed()
     {
       treeItems.Visibility = ShowWhen(!_panelCollapsed);
-      catalogSplitter.Visibility = treeItems.Visibility;
-      catalogSplitterColumn.Width = new GridLength(_panelCollapsed ? 0 : 5);
-      catalogColumn.Width = _panelCollapsed ? new GridLength(54) : _catalogWidth;
-      catalogColumn.MinWidth = _panelCollapsed ? 0 : 120;
-      btnPanelToggle.Content = _panelCollapsed ? "目录" : "收起目录";
+      catalogBody.Visibility = catalogSplitter.Visibility = treeItems.Visibility;
+      catalogColumn.Width = _panelCollapsed ? new GridLength(52) : _catalogWidth;
+      catalogColumn.MinWidth = _panelCollapsed ? 0 : 150;
+      catalogTitle.Visibility = treeItems.Visibility;
+      btnPanelToggle.Content = _panelCollapsed ? "\uE76C" : "\uE76B";
+      btnPanelToggle.ToolTip = _panelCollapsed ? "展开对象目录" : "收起对象目录";
+    }
+
+    private void EditorHeader_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+      editorExtraActions.Visibility = ShowWhen(e.NewSize.Width >= 230);
+      documentName.Visibility = ShowWhen(e.NewSize.Width >= 260);
     }
 
     private void RunMore_Click(object sender, RoutedEventArgs e)
@@ -1179,7 +1231,8 @@ namespace InnovatorAdmin
       lblClock.Text = "";
       progQuery.Visibility = Visibility.Collapsed;
       btnSubmit.Content = "▶ 运行";
-      runMore.IsEnabled = true;
+      btnSubmit.SetResourceReference(StyleProperty, "WorkspacePrimaryButton");
+      UpdateRunControls();
     }
 
     private IPromise<IResultObject> Submit(string query, OutputType preferred = OutputType.Any, int batchSize = 0,
@@ -1235,6 +1288,8 @@ namespace InnovatorAdmin
         _clock.Start();
         _outputTextSet = false;
         btnSubmit.Content = "取消";
+        btnSubmit.ToolTip = "取消当前查询";
+        btnSubmit.SetResourceReference(StyleProperty, "WorkspaceStopButton");
         runMore.IsEnabled = false;
 
         // Only reset if we are getting a new result
@@ -1324,6 +1379,7 @@ namespace InnovatorAdmin
         tbcOutputView.Items.Remove(page);
       pgTableOutput.Content = null;
       pgTableOutput.Header = "表格";
+      lblResultSummary.Text = "";
       if (_selectResultItems)
         btnOk.IsEnabled = false;
     }
@@ -1337,22 +1393,20 @@ namespace InnovatorAdmin
         mode = result.PreferredMode;
       tbcOutputView.Tag = PreferredMode == OutputType.Any;
 
-      if (result.ItemCount > 0)
-      {
-        lblProgress.Text = string.Format("找到 {0} 个项，用时 {1} 毫秒。", result.ItemCount, milliseconds);
-      }
-      else
-      {
-        lblProgress.Text = string.Format("未找到项，用时 {0} 毫秒。", milliseconds);
-      }
+      var summary = result.ItemCount > 0
+        ? $"{result.ItemCount:N0} 项 · {milliseconds:N0} 毫秒"
+        : $"未找到项 · {milliseconds:N0} 毫秒";
+      lblProgress.Text = mode == OutputType.None ? summary : "";
 
       if (mode != OutputType.None)
       {
+        var previousTab = tbcOutputView.SelectedItem;
         _outputTextSet = false;
         _result = null;
         CleanupGrids();
         _outputSet = null;
         _result = result;
+        lblResultSummary.Text = summary;
         if (mode == OutputType.Table && result.ItemCount > 0)
         {
           tbcOutputView.SelectedItem = pgTableOutput;
@@ -1373,6 +1427,9 @@ namespace InnovatorAdmin
           tbcOutputView.SelectedItem = pgTextOutput;
           EnsureTextResult();
         }
+
+        if (ReferenceEquals(previousTab, tbcOutputView.SelectedItem))
+          AnimateResult();
       }
 
       if (mode != OutputType.None && !_selectResultItems)
@@ -1384,15 +1441,12 @@ namespace InnovatorAdmin
 
     private void UpdateTitle(string resultTitle)
     {
-      var name = string.Empty;
-      if (string.IsNullOrWhiteSpace(inputEditor.Document.FileName))
-      {
-        name += resultTitle ?? "";
-      }
-      else
-      {
-        name += Path.GetFileName(inputEditor.Document.FileName);
-      }
+      var path = inputEditor.Document.FileName;
+      var fileName = Path.GetFileName(path);
+      var hasFileName = !string.IsNullOrWhiteSpace(fileName);
+      documentName.Text = hasFileName ? fileName : "未命名";
+      documentName.ToolTip = hasFileName ? path : null;
+      var name = hasFileName ? fileName : resultTitle ?? "";
 
       if (_proxy != null && _proxy.ConnData != null && !string.IsNullOrWhiteSpace(_proxy.ConnData.ConnectionName))
       {
@@ -1428,6 +1482,9 @@ namespace InnovatorAdmin
 
     private async void ChangeConnection()
     {
+      if (_loadingConnection)
+        return;
+
       try
       {
         var dialog = new ConnectionEditorForm();
@@ -1453,11 +1510,37 @@ namespace InnovatorAdmin
         EnsureDataTable();
         EnsureTextResult();
         UpdateSelectionConfirmation();
+        AnimateResult();
       }
       catch (Exception ex)
       {
         Utils.HandleError(ex);
       }
+    }
+
+    private void AnimateResult()
+    {
+      if (!_started || tbcOutputView.Template?.FindName("PART_SelectedContentHost", tbcOutputView) is not ContentPresenter content)
+        return;
+
+      if (tbcOutputView.SelectedItem == pgHtml)
+        WorkspaceMotion.Reset(content);
+      else if (AllowRun && WindowState != WindowState.Minimized)
+        WorkspaceMotion.Enter(content);
+    }
+
+    private void ReduceMotion_Changed(object sender, RoutedEventArgs e)
+    {
+      if (!_started)
+        return;
+
+      RunUiAction(() => WorkspaceMotion.SetReduced(mniReduceMotion.IsChecked));
+      if (!mniReduceMotion.IsChecked)
+        return;
+
+      WorkspaceMotion.Reset(studioHeaderDecoration, studioHeaderOffset);
+      if (tbcOutputView.Template?.FindName("PART_SelectedContentHost", tbcOutputView) is ContentPresenter content)
+        WorkspaceMotion.Reset(content);
     }
 
     private void inputEditor_RunRequested(object sender, Editor.RunRequestedEventArgs e)
@@ -1879,24 +1962,24 @@ namespace InnovatorAdmin
       if (vertical)
       {
         splitEditors.ColumnDefinitions.Add(new ColumnDefinition());
-        splitEditors.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(AllowRun ? 5 : 0) });
+        splitEditors.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(AllowRun ? 8 : 0) });
         splitEditors.ColumnDefinitions.Add(new ColumnDefinition { Width = AllowRun ? new GridLength(1, GridUnitType.Star) : new GridLength(0) });
       }
       else
       {
         splitEditors.RowDefinitions.Add(new RowDefinition { Height = new GridLength(AllowRun ? 2 : 1, GridUnitType.Star) });
-        splitEditors.RowDefinitions.Add(new RowDefinition { Height = new GridLength(AllowRun ? 5 : 0) });
+        splitEditors.RowDefinitions.Add(new RowDefinition { Height = new GridLength(AllowRun ? 8 : 0) });
         splitEditors.RowDefinitions.Add(new RowDefinition { Height = AllowRun ? new GridLength(3, GridUnitType.Star) : new GridLength(0) });
       }
 
       Grid.SetRow(editorSplitter, vertical ? 0 : 1);
       Grid.SetColumn(editorSplitter, vertical ? 1 : 0);
-      Grid.SetRow(tbcOutputView, vertical ? 0 : 2);
-      Grid.SetColumn(tbcOutputView, vertical ? 2 : 0);
+      Grid.SetRow(resultPane, vertical ? 0 : 2);
+      Grid.SetColumn(resultPane, vertical ? 2 : 0);
       editorSplitter.ResizeDirection = vertical ? GridResizeDirection.Columns : GridResizeDirection.Rows;
       editorSplitter.HorizontalAlignment = HorizontalAlignment.Stretch;
       editorSplitter.VerticalAlignment = VerticalAlignment.Stretch;
-      editorSplitter.Visibility = tbcOutputView.Visibility = ShowWhen(AllowRun);
+      editorSplitter.Visibility = resultPane.Visibility = ShowWhen(AllowRun);
     }
 
     private void mniGitMergeHelper_Click(object sender, EventArgs e)

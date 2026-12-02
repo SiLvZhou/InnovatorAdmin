@@ -22,6 +22,7 @@ namespace InnovatorAdmin
 
     internal ResultGrid(DataTable table, ArasMetadataProvider metadata, bool selectRows, bool editable)
     {
+      SetResourceReference(StyleProperty, typeof(DataGrid));
       Table = table;
       _view = new DataView(table);
       SupportsEditing = editable;
