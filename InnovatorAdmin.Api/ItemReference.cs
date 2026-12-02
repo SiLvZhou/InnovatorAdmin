@@ -207,9 +207,12 @@ namespace InnovatorAdmin
 
     public int CompareTo(ItemReference other)
     {
-      var compare = this.Type.ToUpperInvariant().CompareTo(other.Type.ToUpperInvariant());
-      if (compare == 0) compare = (this.KeyedName.ToUpperInvariant() ?? "").CompareTo(other.KeyedName.ToUpperInvariant() ?? "");
-      if (compare == 0) compare = this.Unique.CompareTo(other.Unique);
+      if (other == null)
+        return 1;
+
+      var compare = (Type ?? "").ToUpperInvariant().CompareTo((other.Type ?? "").ToUpperInvariant());
+      if (compare == 0) compare = (KeyedName ?? "").ToUpperInvariant().CompareTo((other.KeyedName ?? "").ToUpperInvariant());
+      if (compare == 0) compare = string.Compare(Unique, other.Unique, StringComparison.CurrentCulture);
       return compare;
     }
 
