@@ -4,12 +4,13 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace InnovatorAdmin.Scripts
 {
   [DisplayName("替换项")]
-  public class ReplaceItem : IAsyncScript
+  public class ReplaceItem : IAsyncScript, ICancellableScript
   {
     [DisplayName("原始项 ID"), Description("待替换的原始项 ID")]
     public string OrigId { get; set; }
@@ -22,18 +23,24 @@ namespace InnovatorAdmin.Scripts
 
     public IPromise<string> Execute(IAsyncConnection conn)
     {
-      return ExecuteAsync(conn).ToPromise();
+      var cancellation = new CancellationTokenSource();
+      var run = ExecuteAsync(conn, cancellation.Token).ToPromise(cancellation);
+      return run.Always(cancellation.Dispose);
     }
 
-    private async Task<string> ExecuteAsync(IAsyncConnection conn)
+    Task<string> ICancellableScript.ExecuteAsync(IAsyncConnection connection, CancellationToken cancellation) =>
+      ExecuteAsync(connection, cancellation);
+
+    private async Task<string> ExecuteAsync(IAsyncConnection conn, CancellationToken cancellation)
     {
-      var whereUsed = await GetWhereUsed(conn, this.Type, this.OrigId);
+      var whereUsed = await GetWhereUsed(conn, this.Type, this.OrigId, cancellation).ConfigureAwait(false);
       var finalSql = new StringBuilder();
       string sql;
       string props;
       IReadOnlyResult res;
       foreach (var item in whereUsed)
       {
+        cancellation.ThrowIfCancellationRequested();
         props = item.Properties.Select(p => p + " = '" + this.ReplaceId + "'").GroupConcat(", ");
         sql = "update innovator.[" + item.MainType.Replace(' ', '_') + "] set " + props + " where id ='" + item.MainId + "';";
         if (this.GenerateSql)
@@ -42,26 +49,30 @@ namespace InnovatorAdmin.Scripts
         }
         else
         {
-          res = await conn.ApplySql(sql, true).ToTask();
+          res = await conn.ApplySql(sql, true).ToTask().ConfigureAwait(false);
           res.AssertNoError();
         }
       }
 
+      cancellation.ThrowIfCancellationRequested();
       if (this.GenerateSql)
         return finalSql.ToString();
-      return "Complete.";
+      return "处理完成。";
     }
 
-    private async Task<IEnumerable<WhereUsedItem>> GetWhereUsed(IAsyncConnection conn, string type, string id)
+    private async Task<IEnumerable<WhereUsedItem>> GetWhereUsed(IAsyncConnection conn, string type, string id, CancellationToken cancellation)
     {
-      var whereUsed = await conn.ApplyAsync(@"<AML>
+      var lookup = conn.ApplyAsync(@"<AML>
                                                 <Item type='SQL' action='SQL Process'>
                                                   <name>WhereUsed_General</name>
                                                   <PROCESS>CALL</PROCESS>
                                                   <ARG1>@0</ARG1>
                                                   <ARG2>@1</ARG2>
                                                 </Item>
-                                              </AML>", true, false, type, id).ToTask();
+                                              </AML>", true, false, type, id);
+      var result = lookup.ToTask().WaitAsync(cancellation);
+      using var cancellationRegistration = cancellation.Register(lookup.Cancel);
+      var whereUsed = await result.ConfigureAwait(false);
       return (
         from i in whereUsed.Items()
         where string.IsNullOrEmpty(type) || i.Property("parent_type").Value == type
