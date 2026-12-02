@@ -48,25 +48,29 @@ namespace InnovatorAdmin.Connections
 
     public ConnectionData Clone()
     {
-      var result = new ConnectionData()
-      {
-        ConnectionName = this.ConnectionName,
-        Database = this.Database,
-        Password = this.Password,
-        Url = this.Url,
-        UserName = this.UserName,
-        Color = this.Color,
-        Type = this.Type,
-        Authentication = this.Authentication,
-        Confirm = this.Confirm,
-        Timeout = this.Timeout
-      };
-
-      foreach (var param in _params)
-      {
-        result._params.Add(param);
-      }
+      var result = new ConnectionData();
+      result.CopyFrom(this);
       return result;
+    }
+
+    internal void CopyFrom(ConnectionData source)
+    {
+      ConnectionName = source.ConnectionName;
+      Database = source.Database;
+      Password = source.Password;
+      Url = source.Url;
+      UserName = source.UserName;
+      Color = source.Color;
+      Type = source.Type;
+      Authentication = source.Authentication;
+      Confirm = source.Confirm;
+      Timeout = source.Timeout;
+      if (!ReferenceEquals(this, source))
+      {
+        _params.Clear();
+        foreach (var param in source._params)
+          _params.Add(new ConnectionParameter { Name = param.Name, Value = param.Value });
+      }
     }
 
     object ICloneable.Clone()

@@ -1,0 +1,114 @@
+<Window x:Class="InnovatorAdmin.Dialog.ColorDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="选择连接颜色" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Button x:Name="modeButton" Content="自定义(_U)…" Click="Mode_Click" MinWidth="92" Padding="10,4" />
+      <Button x:Name="applyButton" Content="确定(_O)" Click="Apply_Click" IsDefault="True" Visibility="Collapsed"
+              MinWidth="82" Padding="10,4" Margin="8,0,0,0" />
+      <Button x:Name="cancelButton" Content="取消(_C)" IsCancel="True" MinWidth="82" Padding="10,4" Margin="8,0,0,0" />
+    </StackPanel>
+    <Grid>
+      <StackPanel x:Name="palettePanel">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+          <TextBlock Text="当前颜色" VerticalAlignment="Center" />
+          <Border x:Name="currentSwatch" Width="24" Height="18" Margin="8,0" BorderBrush="Gray" BorderThickness="1" />
+          <TextBlock x:Name="currentHex" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel x:Name="paletteRows" AutomationProperties.Name="预设色板" />
+      </StackPanel>
+      <Grid x:Name="customPanel" Visibility="Collapsed">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="156" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,16,0">
+          <Grid x:Name="spectrum" Height="190" Cursor="Cross" Focusable="True" ClipToBounds="True"
+                AutomationProperties.Name="饱和度和亮度，用方向键调整"
+                MouseLeftButtonDown="Spectrum_MouseDown" MouseMove="Spectrum_MouseMove"
+                MouseLeftButtonUp="Spectrum_MouseUp" KeyDown="Spectrum_KeyDown" SizeChanged="Spectrum_SizeChanged">
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                  <GradientStop Color="#FFFFFFFF" Offset="0" />
+                  <GradientStop Color="#00FFFFFF" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                  <GradientStop Color="#00000000" Offset="0" />
+                  <GradientStop Color="#FF000000" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Canvas IsHitTestVisible="False">
+              <Ellipse x:Name="spectrumMarker" Width="12" Height="12" Stroke="White" StrokeThickness="2">
+                <Ellipse.Effect>
+                  <DropShadowEffect BlurRadius="2" ShadowDepth="0" Opacity="0.9" Color="Black" />
+                </Ellipse.Effect>
+              </Ellipse>
+            </Canvas>
+          </Grid>
+          <Label Content="色相" Target="{Binding ElementName=hueSlider}" Padding="0" Margin="0,8,0,4" />
+          <Border Height="5" CornerRadius="2"
+                  Margin="2,0,2,2">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="Red" Offset="0" />
+                <GradientStop Color="Yellow" Offset="0.166667" />
+                <GradientStop Color="Lime" Offset="0.333333" />
+                <GradientStop Color="Cyan" Offset="0.5" />
+                <GradientStop Color="Blue" Offset="0.666667" />
+                <GradientStop Color="Magenta" Offset="0.833333" />
+                <GradientStop Color="Red" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <Slider x:Name="hueSlider" Minimum="0" Maximum="360" SmallChange="1" LargeChange="15"
+                  IsMoveToPointEnabled="True" ValueChanged="Hue_Changed" />
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="预览" Margin="0,0,0,5" />
+          <Border x:Name="previewSwatch" Height="38" BorderBrush="Gray" BorderThickness="1" Margin="0,0,0,9" />
+          <Grid>
+            <Grid.Resources>
+              <Style TargetType="Label">
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0,0,8,5" />
+              </Style>
+              <Style TargetType="TextBox">
+                <Setter Property="Padding" Value="4,2" />
+                <Setter Property="Margin" Value="0,0,0,5" />
+              </Style>
+            </Grid.Resources>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Label Content="红" Target="{Binding ElementName=redText}" />
+            <TextBox x:Name="redText" Grid.Column="1" TextChanged="Rgb_Changed" />
+            <Label Grid.Row="1" Content="绿" Target="{Binding ElementName=greenText}" />
+            <TextBox x:Name="greenText" Grid.Row="1" Grid.Column="1" TextChanged="Rgb_Changed" />
+            <Label Grid.Row="2" Content="蓝" Target="{Binding ElementName=blueText}" />
+            <TextBox x:Name="blueText" Grid.Row="2" Grid.Column="1" TextChanged="Rgb_Changed" />
+            <Label Grid.Row="3" Content="HEX" Target="{Binding ElementName=hexText}" />
+            <TextBox x:Name="hexText" Grid.Row="3" Grid.Column="1" TextChanged="Hex_Changed" />
+          </Grid>
+          <TextBlock x:Name="validationText" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="Firebrick"
+                     AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</Window>

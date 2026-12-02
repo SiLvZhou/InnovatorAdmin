@@ -1408,16 +1408,12 @@ namespace InnovatorAdmin
 
     private void ChangeConnection(Control active)
     {
-      using (var dialog = new ConnectionEditorForm())
+      var dialog = new ConnectionEditorForm();
+      if (_proxy != null && _proxy.ConnData != null)
+        dialog.SetSelected(_proxy.ConnData);
+      if (Dialog.ModalWindow.Show(dialog, Handle) == true)
       {
-        dialog.Multiselect = false;
-        if (_proxy != null && _proxy.ConnData != null)
-          dialog.SetSelected(_proxy.ConnData);
-        if (dialog.ShowDialog(this, menuStrip.RectangleToScreen(btnEditConnections.Bounds)) ==
-          System.Windows.Forms.DialogResult.OK)
-        {
-          SetConnection(dialog.SelectedConnections.First());
-        }
+        SetConnection(dialog.SelectedConnections.First());
       }
     }
 

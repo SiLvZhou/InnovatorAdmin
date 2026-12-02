@@ -107,16 +107,12 @@ namespace InnovatorAdmin.Scripts
 
     private void btnEditConnection_Click(object sender, EventArgs e)
     {
-      using (var dialog = new ConnectionEditorForm())
+      var dialog = new ConnectionEditorForm();
+      if (_connData != null)
+        dialog.SetSelected(_connData);
+      if (Dialog.ModalWindow.Show(dialog, Handle) == true)
       {
-        dialog.Multiselect = false;
-        if (_connData != null)
-          dialog.SetSelected(_connData);
-        if (dialog.ShowDialog(this, menuStrip.RectangleToScreen(btnEditConnection.Bounds)) ==
-          System.Windows.Forms.DialogResult.OK)
-        {
-          SetConnection(dialog.SelectedConnections.First());
-        }
+        SetConnection(dialog.SelectedConnections.First());
       }
     }
   }

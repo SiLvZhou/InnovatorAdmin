@@ -1,0 +1,8 @@
+<UserControl x:Class="InnovatorAdmin.Controls.ConnectionSelection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:InnovatorAdmin">
+  <local:ConnectionEditor x:Name="connectionEditor" Margin="6"
+                          SelectionChanged="ConnectionEditor_SelectionChanged"
+                          ConnectionSelected="ConnectionEditor_ConnectionSelected" />
+</UserControl>

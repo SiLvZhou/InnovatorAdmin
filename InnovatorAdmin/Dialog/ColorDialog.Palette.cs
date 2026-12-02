@@ -1,105 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
 
 namespace InnovatorAdmin.Dialog
 {
-  public partial class ColorDialog : FormBase
+  public partial class ColorDialog
   {
-    private Color _selectedColor = Color.Empty;
-
-    public string Message
-    {
-      get { return lblMessage.Text; }
-      set { lblMessage.Text = value; }
-    }
-    public Color SelectedColor
-    {
-      get { return _selectedColor; }
-    }
-
-    public ColorDialog()
-    {
-      InitializeComponent();
-
-      this.TitleLabel = lblTitle;
-      this.TopLeftCornerPanel = pnlTopLeft;
-      this.TopBorderPanel = pnlTop;
-      this.TopRightCornerPanel = pnlTopRight;
-      this.LeftBorderPanel = pnlLeft;
-      this.RightBorderPanel = pnlRight;
-      this.BottomRightCornerPanel = pnlBottomRight;
-      this.BottomBorderPanel = pnlBottom;
-      this.BottomLeftCornerPanel = pnlBottomLeft;
-      this.InitializeTheme();
-
-      this.KeyPreview = true;
-      this.Icon = (this.Owner ?? Application.OpenForms[0]).Icon;
-
-      var rows = _colors.Length;
-      tblColors.RowStyles.Clear();
-      for (var i = 0; i < rows; i++)
-      {
-        tblColors.RowStyles.Add(new RowStyle(SizeType.Percent, 100.0f / rows));
-      }
-      tblColors.RowCount = rows;
-
-      var cols = _colors.Max(c => c.Length);
-      tblColors.ColumnStyles.Clear();
-      for (var i = 0; i < cols; i++)
-      {
-        tblColors.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f / cols));
-      }
-      tblColors.ColumnCount = cols;
-
-      for (var i = 0; i < _colors.Length; i++)
-      {
-        for (var j = 0; j < _colors[i].Length; j++)
-        {
-          var btn = new Button();
-          btn.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
-          btn.FlatStyle = FlatStyle.Flat;
-          btn.FlatAppearance.BorderSize = 1;
-          btn.FlatAppearance.BorderColor = Color.Gray;
-          btn.BackColor = _colors[i][j];
-          btn.Margin = new Padding(0);
-          btn.Click += (s, e) =>
-          {
-            _selectedColor = ((Button)s).BackColor;
-            this.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this.Close();
-          };
-          tblColors.Controls.Add(btn, j, i);
-        }
-      }
-    }
-
-
-    protected override void OnLoad(EventArgs e)
-    {
-      base.OnLoad(e);
-
-    }
-
-    public DialogResult ShowDialog(IWin32Window owner, Rectangle bounds)
-    {
-      if (bounds != default(Rectangle))
-      {
-        this.StartPosition = FormStartPosition.Manual;
-        var screenDim = SystemInformation.VirtualScreen;
-        var newX = Math.Min(Math.Max(bounds.X, 0), screenDim.Width - this.DesktopBounds.Width);
-        var newY = Math.Min(Math.Max(bounds.Y - 30, 0), screenDim.Height - this.DesktopBounds.Height);
-        this.DesktopLocation = new Point(newX, newY);
-      }
-      return this.ShowDialog(owner);
-    }
-
-    private Color[][] _colors = new Color[][]
+    private static readonly Color[][] Palette = new Color[][]
     {
       new Color[] {
         Color.FromArgb(255, 235, 238), // Red 50
@@ -414,26 +319,5 @@ namespace InnovatorAdmin.Dialog
         Color.FromArgb(38, 50, 56) // Blue Grey 900
       }
     };
-
-    private void btnCustom_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        using (var dialog = new System.Windows.Forms.ColorDialog())
-        {
-          dialog.FullOpen = true;
-          if (dialog.ShowDialog(this) == DialogResult.OK)
-          {
-            _selectedColor = dialog.Color;
-            this.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this.Close();
-          }
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
   }
 }
