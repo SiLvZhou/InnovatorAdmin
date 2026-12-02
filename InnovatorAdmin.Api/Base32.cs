@@ -84,10 +84,9 @@ namespace InnovatorAdmin
       var buffer = 0;
       var next = 0;
       var bitsLeft = 0;
-      var charValue = 0;
       foreach (var c in encoded)
       {
-        charValue = CharToInt(c);
+        var charValue = CharToInt(c);
         if (charValue < 0)
           throw new FormatException("Illegal character: `" + c + "`");
 

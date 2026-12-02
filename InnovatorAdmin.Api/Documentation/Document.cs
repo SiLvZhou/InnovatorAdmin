@@ -493,7 +493,7 @@ namespace InnovatorAdmin.Documentation
 
       foreach (var child in operation.Elements)
       {
-        var newElement = default(Innovator.Client.IElement);
+        Innovator.Client.IElement newElement;
         switch (child.Name)
         {
           case "Relationships":

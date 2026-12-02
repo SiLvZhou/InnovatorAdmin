@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace InnovatorAdmin
+﻿namespace InnovatorAdmin
 {
   /// <summary>
   /// Enum describing how to recover from an installation error

@@ -542,8 +542,7 @@ END")
                 group by id, config_id, major_rev";
       var parsed = new SqlTokenizer(sql).Parse();
       var ctx = new SqlContext(parsed);
-      var names = ctx.Tables.Single().Columns.ToArray();
-      //CollectionAssert.AreEqual(correct, names);
+      ctx.Tables.Single().Columns.ToArray();
     }
 
     [TestMethod()]

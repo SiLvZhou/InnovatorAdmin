@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using Innovator.Client;
@@ -150,26 +149,6 @@ namespace InnovatorAdmin
     {
       column.ExtendedProperties["property"] = value;
     }
-    //public static int ColumnWidth(this DataColumn column)
-    //{
-    //  if (column.ExtendedProperties.ContainsKey("column_width"))
-    //    return (int)column.ExtendedProperties["column_width"];
-    //  return 100;
-    //}
-    //private static void ColumnWidth(this DataColumn column, int value)
-    //{
-    //  column.ExtendedProperties["column_width"] = value;
-    //}
-    //public static int SortOrder(this DataColumn column)
-    //{
-    //  if (column.ExtendedProperties.ContainsKey("sort_order"))
-    //    return (int)column.ExtendedProperties["sort_order"];
-    //  return 999999;
-    //}
-    //public static void SortOrder(this DataColumn column, int value)
-    //{
-    //  column.ExtendedProperties["sort_order"] = value;
-    //}
 
     public static DataSet GetItemTable(IReadOnlyResult res, ArasMetadataProvider metadata, string select)
     {

@@ -17,11 +17,6 @@ namespace InnovatorAdmin
       ElementName
     }
 
-    //public static bool IsDifferent(string start, string dest)
-    //{
-    //  return GetMergeScript(start, dest).Elements().Any();
-    //}
-
     public static bool IsDifferent(XmlReader start, XmlReader dest)
     {
       return GetMergeScript(start, dest).Elements().Any();
@@ -357,7 +352,6 @@ namespace InnovatorAdmin
     private static IEnumerable<XElement> SetKeys(IEnumerable<XElement> elems)
     {
       var mode = KeyMode.Undefined;
-      var results = new List<Tuple<string, XElement>>();
 
       foreach (var elem in elems)
       {

@@ -380,11 +380,6 @@ namespace InnovatorAdmin
             .ThenBy(l => l.Reference.Type.ToLowerInvariant())
             .ThenBy(l => l.Reference.Unique)
             .ToList();
-          //foreach (var item in newInstallItems)
-          //{
-          //  item.Script.SetAttribute(XmlFlags.Attr_DependenciesAnalyzed, "1");
-          //}
-
           results = (script.Lines ?? Enumerable.Empty<InstallItem>())
             .Concat(newInstallItems).ToList();
         }
@@ -1624,8 +1619,6 @@ namespace InnovatorAdmin
       switch (type)
       {
         case "ItemType":
-          //queryElem.SetAttribute("levels", "2");
-          //queryElem.SetAttribute("config_path", "Property|RelationshipType|View|Server Event|Item Action|ItemType Life Cycle|Allowed Workflow|TOC Access|TOC View|Client Event|Can Add|Allowed Permission|Item Report|Morphae");
           if (_arasVersion.Major < 11)
           {
             queryElem.InnerXml = @"<Relationships>

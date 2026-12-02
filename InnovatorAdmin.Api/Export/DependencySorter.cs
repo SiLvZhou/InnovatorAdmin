@@ -124,7 +124,6 @@ namespace InnovatorAdmin
               }
               relTag.Detach();
               cycleState = CycleState.ResolvedCycle;
-              //return Enumerable.Empty<InstallItem>();
             }
           }
         }

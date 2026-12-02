@@ -7,7 +7,6 @@ using System.Xml;
 using System.Xml.XPath;
 using System.Xml.Xsl;
 using System.IO;
-using System.Diagnostics;
 using Mvp.Xml.Common.Xsl;
 using Mvp.Xml.Common.XPath;
 using System.Reflection;
@@ -449,8 +448,7 @@ namespace InnovatorAdmin
     /// <returns><c>true</c> if the string can be parsed, <c>false</c> otherwise</returns>
     public bool IsInteger(string value)
     {
-      int result;
-      return int.TryParse(value, out result);
+      return int.TryParse(value, out _);
     }
 
     /// <summary>
@@ -460,8 +458,7 @@ namespace InnovatorAdmin
     /// <returns><c>true</c> if the string can be parsed, <c>false</c> otherwise</returns>
     public bool IsNumeric(string value)
     {
-      double result;
-      return double.TryParse(value, out result);
+      return double.TryParse(value, out _);
     }
 
     /// <summary>Reports the zero-based index position of the last occurrence of a specified string within this instance.</summary>

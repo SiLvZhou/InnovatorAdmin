@@ -163,9 +163,8 @@ namespace InnovatorAdmin
     <locked_by_id condition='ne'>{_conn.UserId}</locked_by_id>
   </Item>")).Items());
         }
-        catch (ServerException ex)
+        catch (ServerException)
         {
-          ;
         }
       }
 

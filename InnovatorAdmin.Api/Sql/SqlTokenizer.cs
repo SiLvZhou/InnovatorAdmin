@@ -1,9 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.IO;
 
 namespace InnovatorAdmin
 {
@@ -157,13 +154,12 @@ namespace InnovatorAdmin
 
 		public IEnumerator<SqlNode> GetEnumerator()
 		{
-			SqlLiteral prevLiteral = null;
 			SqlName prevName = null;
 
 			var en = MarkKeywords().GetEnumerator();
 			if (!en.MoveNext())
 				yield break;
-			prevLiteral = en.Current;
+			var prevLiteral = en.Current;
 
 			while (en.MoveNext())
 			{
@@ -747,16 +743,6 @@ namespace InnovatorAdmin
           {
             groups.Push(new SqlGroup() { Type = SqlType.QueryExpr });
           }
-          //else if (literal.Text == ",")
-          //{
-          //  var lastGroup = groups.Peek();
-          //  var idx = lastGroup.Count - 1;
-          //  while (idx >= 0 && !lastGroup[idx].TextEquals("(")
-          //    && !lastGroup[idx].TextEquals(",") && lastGroup[idx].Type != SqlType.Keyword)
-          //    idx--;
-          //  var newGroup = new SqlGroup();
-
-          //}
         }
         groups.Peek().Add(node);
         if (literal != null)
