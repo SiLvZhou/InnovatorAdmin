@@ -1,11 +1,13 @@
 ﻿using Innovator.Client;
 using InnovatorAdmin.Connections;
+using InnovatorAdmin.Controls;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
+using System.Windows.Forms.Integration;
 
 namespace InnovatorAdmin
 {
@@ -137,20 +139,32 @@ namespace InnovatorAdmin
 
     public void GoToStep(IWizardStep step)
     {
+      if (step is not Control && step is not System.Windows.UIElement)
+        throw new ArgumentException("向导步骤必须是控件。", nameof(step));
+
       if (step is Controls.Welcome) _history.Clear();
-      var ctrl = step as Control;
-      if (ctrl == null) throw new ArgumentException("向导步骤必须是控件。");
 
       var curr = tblMain.GetControlFromPosition(1, 3);
-      if (curr != null) tblMain.Controls.Remove(curr);
+      if (curr != null)
+      {
+        DisposeProgress(curr);
+        tblMain.Controls.Remove(curr);
+        if (curr is ElementHost host)
+        {
+          // The WPF page may still be used when navigating back.
+          host.Child = null;
+          host.Dispose();
+        }
+      }
 
+      var ctrl = step as Control ?? new ElementHost { Child = (System.Windows.UIElement)step };
       ctrl.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
       tblMain.Controls.Add(ctrl, 1, 3);
       this.Message = "";
       this.NextLabel = "下一步(&N)";
       step.Configure(this);
 
-      btnPrevious.Enabled = _history.Any();
+      btnPrevious.Enabled = _history.Any(previous => previous is not IProgessStep);
       _history.Push(step);
     }
 
@@ -163,14 +177,18 @@ namespace InnovatorAdmin
     {
       try
       {
-        _history.Pop();             // remove the current
-        var prevStep = _history.Pop();
-        while (prevStep is Controls.IProgessStep)
+        if (_history.Count < 2)
+          return;
+
+        _history.Pop();
+        while (_history.TryPop(out var previous))
         {
-          ((IDisposable)prevStep).Dispose();
-          prevStep = _history.Pop();
+          if (previous is IProgessStep)
+            continue;
+
+          GoToStep(previous);
+          break;
         }
-        GoToStep(prevStep);         // go to the previous
       }
       catch (Exception ex)
       {
@@ -200,6 +218,20 @@ namespace InnovatorAdmin
       {
         Utils.HandleError(ex);
       }
+    }
+
+    private static void DisposeProgress(Control control)
+    {
+      var step = control is ElementHost host ? host.Child : (object)control;
+      if (step is IProgessStep progress)
+        progress.Dispose();
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+      base.OnFormClosing(e);
+      if (!e.Cancel)
+        DisposeProgress(tblMain.GetControlFromPosition(1, 3));
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
