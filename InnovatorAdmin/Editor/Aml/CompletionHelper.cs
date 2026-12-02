@@ -5,9 +5,7 @@ using InnovatorAdmin;
 using InnovatorAdmin.Documentation;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Xml;
@@ -75,7 +73,6 @@ namespace InnovatorAdmin.Editor
 
     public async Task<CompletionContext> GetCompletions(ITextSource xml, int caret, string soapAction)
     {
-      //var overlap = 0;
       if (xml.TextLength < 1) return new CompletionContext();
 
       var path = new List<AmlNode>();
@@ -1418,7 +1415,7 @@ namespace InnovatorAdmin.Editor
             return null;
           }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
           return itemType;
         }

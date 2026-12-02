@@ -49,7 +49,6 @@ namespace InnovatorAdmin.Editor
       else
       {
         _metadata = ArasMetadataProvider.Cached(proxy.Connection);
-        //_metadata.ReloadPromise().Done(_ => TryNavigate("Method", "ans_FileSys_UploadFiles"));
       }
     }
 

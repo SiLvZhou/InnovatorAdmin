@@ -6,9 +6,7 @@ using Innovator.Client.QueryModel;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Linq;
@@ -94,7 +92,7 @@ namespace InnovatorAdmin.Editor
 
                   doc.Replace(segment.Offset, segment.Length, elem.ToString());
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                   // Do nothing
                 }

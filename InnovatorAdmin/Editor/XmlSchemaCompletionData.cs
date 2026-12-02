@@ -165,14 +165,6 @@ namespace InnovatorAdmin.Editor
       return uri;
     }
 
-    ///// <summary>
-    ///// Gets the possible root elements for an xml document using this schema.
-    ///// </summary>
-    //public ICompletionData[] GetElementCompletionData()
-    //{
-    //  return GetElementCompletionData(String.Empty);
-    //}
-
     /// <summary>
     /// Gets the possible root elements for an xml document using this schema.
     /// </summary>
@@ -862,9 +854,7 @@ namespace InnovatorAdmin.Editor
 
     XmlCompletionDataCollection GetAttributeCompletionData(XmlSchemaComplexType complexType)
     {
-      XmlCompletionDataCollection data = new XmlCompletionDataCollection();
-
-      data = GetAttributeCompletionData(complexType.Attributes);
+      var data = GetAttributeCompletionData(complexType.Attributes);
 
       // Add any complex content attributes.
       XmlSchemaComplexContent complexContent = complexType.ContentModel as XmlSchemaComplexContent;
@@ -1003,13 +993,9 @@ namespace InnovatorAdmin.Editor
       {
         string documentation = GetDocumentation(attribute.Annotation);
         string defaultValue = attribute.DefaultValue;
-        bool isFixed = false;
         if (string.IsNullOrEmpty(defaultValue))
-        {
           defaultValue = attribute.FixedValue;
-          if (!string.IsNullOrEmpty(defaultValue)) isFixed = true;
-        }
-        XmlCompletionData completionData = new XmlCompletionData(name, documentation, XmlCompletionData.DataType.XmlAttribute, defaultValue, isFixed);
+        XmlCompletionData completionData = new XmlCompletionData(name, documentation, XmlCompletionData.DataType.XmlAttribute, defaultValue);
         data.Add(completionData);
       }
     }
@@ -1463,9 +1449,7 @@ namespace InnovatorAdmin.Editor
 
     XmlSchemaAttribute FindAttribute(XmlSchemaComplexType complexType, string name)
     {
-      XmlSchemaAttribute matchedAttribute = null;
-
-      matchedAttribute = FindAttribute(complexType.Attributes, name);
+      var matchedAttribute = FindAttribute(complexType.Attributes, name);
 
       if (matchedAttribute == null)
       {
@@ -1610,15 +1594,6 @@ namespace InnovatorAdmin.Editor
     {
       string documentation = GetDocumentation(annotation);
       XmlCompletionData completionData = new XmlCompletionData(valueText, documentation, XmlCompletionData.DataType.XmlAttributeValue);
-      data.Add(completionData);
-    }
-
-    /// <summary>
-    /// Adds an attribute value to the completion data collection.
-    /// </summary>
-    void AddAttributeValue(XmlCompletionDataCollection data, string valueText, string description)
-    {
-      XmlCompletionData completionData = new XmlCompletionData(valueText, description, XmlCompletionData.DataType.XmlAttributeValue);
       data.Add(completionData);
     }
 

@@ -4,8 +4,6 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Media;
-using ICSharpCode.AvalonEdit.Search;
-using System.Text.RegularExpressions;
 
 namespace InnovatorAdmin.Editor
 {

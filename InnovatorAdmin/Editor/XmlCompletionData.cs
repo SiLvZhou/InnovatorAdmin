@@ -6,7 +6,6 @@
 // </file>
 
 using System;
-using ICSharpCode.AvalonEdit.CodeCompletion;
 
 namespace InnovatorAdmin.Editor
 {
@@ -18,7 +17,6 @@ namespace InnovatorAdmin.Editor
   {
     string defaultValue;
     DataType dataType = DataType.XmlElement;
-    bool forceDefault = false;
 
     /// <summary>
     /// The type of text held in this object.
@@ -62,14 +60,6 @@ namespace InnovatorAdmin.Editor
       this.dataType = dataType;
       this.defaultValue = defaultValue;
     }
-    public XmlCompletionData(string text, string description, DataType dataType, string defaultValue, bool forceDefault)
-    {
-      this.Text = text;
-      this.Description = description;
-      this.dataType = dataType;
-      this.defaultValue = defaultValue;
-      this.forceDefault = forceDefault;
-    }
 
     public string DefaultValue
     {
@@ -99,57 +89,6 @@ namespace InnovatorAdmin.Editor
       }
       set { base.Image = value; }
     }
-
-    public double Priority
-    {
-      get
-      {
-        return 0;
-      }
-    }
-
-    //public bool InsertAction(TextArea textArea, char ch)
-    //{
-    //  if ((dataType == DataType.XmlElement) || (dataType == DataType.XmlAttributeValue)) {
-    //    textArea.InsertString(text);
-    //  }
-    //  else if (dataType == DataType.NamespaceUri) {
-    //    textArea.InsertString(String.Concat("\"", text, "\""));
-    //  } else {
-    //    // Insert an attribute.
-    //    Caret caret = textArea.Caret;
-
-    //            if (string.IsNullOrEmpty(defaultValue))
-    //            {
-    //                textArea.InsertString(String.Concat(text, "=\"\""));
-    //                // Move caret into the middle of the attribute quotes.
-    //                caret.Position = textArea.Document.OffsetToPosition(caret.Offset - 1);
-    //            }
-    //            else
-    //            {
-    //                textArea.InsertString(String.Format("{0}=\"{1}\"", text, defaultValue));
-    //                if (!forceDefault) {
-    //                    caret.Position = textArea.Document.OffsetToPosition(caret.Offset - 1);
-    //                    textArea.SelectionManager.SetSelection(textArea.Document.OffsetToPosition(caret.Offset - defaultValue.Length),
-    //                        caret.Position);
-    //                }
-    //            }
-
-    //            try
-    //            {
-    //                XmlEditorBase editor = textArea.Parent.Parent.Parent as XmlEditorBase;
-    //                if (editor != null)
-    //                {
-    //                    editor.ShowCompletionWindow();
-    //                }
-    //            }
-    //            catch
-    //            {
-    //                //Do Nothing
-    //            }
-    //  }
-    //  return false;
-    //}
 
     public int CompareTo(object obj)
     {

@@ -331,7 +331,6 @@ namespace InnovatorAdmin.Editor
       // from the xml since it points to the start
       // of the element name and not the beginning
       // tag.
-      //XmlFoldStart newFoldStart = new XmlFoldStart(reader.Prefix, reader.LocalName, reader.LineNumber - 1, reader.LinePosition - 2);
       AmlFoldStart newFoldStart = new AmlFoldStart();
 
       IXmlLineInfo lineInfo = (IXmlLineInfo)reader;

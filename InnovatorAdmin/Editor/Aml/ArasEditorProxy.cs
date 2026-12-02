@@ -8,7 +8,6 @@ using System.IO;
 using System.Data;
 using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Utils;
-using InnovatorAdmin.Testing;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.Threading;
@@ -719,7 +718,6 @@ namespace InnovatorAdmin.Editor
         char[] writeNodeBuffer = null;
         var levels = new int[64];
         var elemIds = new List<string>();
-        string value;
 
         var types = new HashSet<string>();
 

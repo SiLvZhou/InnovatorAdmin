@@ -13,7 +13,6 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
-using System.Xml.XPath;
 using System.Linq;
 
 namespace InnovatorAdmin.Editor
@@ -702,7 +701,7 @@ namespace InnovatorAdmin.Editor
     /// element we are interested in.</param>
     static QualifiedName GetElementName(string xml)
     {
-      string name = String.Empty;
+      string name;
 
       // Find the end of the element name.
       xml = xml.Replace("\r\n", " ");

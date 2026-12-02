@@ -9,8 +9,6 @@ using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Document;
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Xml;
 using System.Xml.Schema;
 using System.Linq;
 
@@ -22,28 +20,6 @@ namespace InnovatorAdmin.Editor
   /// </summary>
   public class XmlCompletionDataProvider : XmlEditorHelper
   {
-    //public static XmlCompletionDataProvider FromResource(string path)
-    //{
-    //  var schema = new XmlSchema();
-    //  using (Stream stream = typeof(XmlCompletionDataProvider).Assembly.GetManifestResourceStream("InnovatorAdmin.Editor." + path))
-    //  {
-    //    using (var reader = XmlReader.Create(stream))
-    //    {
-    //      schema = XmlSchema.Read(reader, new ValidationEventHandler(SchemaValidation));
-    //      schema.Compile(new ValidationEventHandler(SchemaValidation));
-    //    }
-    //  }
-    //  return new XmlCompletionDataProvider(schema);
-    //}
-
-    ///// <summary>
-    ///// Handler for schema validation errors.
-    ///// </summary>
-    //private static void SchemaValidation(object source, ValidationEventArgs e)
-    //{
-    //  // Do nothing.
-    //}
-
     XmlSchemaCompletionDataCollection schemaCompletionDataItems;
     XmlSchemaCompletionData defaultSchemaCompletionData;
     string defaultNamespacePrefix = String.Empty;
@@ -133,7 +109,6 @@ namespace InnovatorAdmin.Editor
               XmlElementPath elementPath = XmlParser.GetActiveElementStartPath(text, text.Length);
               if (elementPath.Elements.Count > 0)
               {
-                //preSelection = insertText.ToString();
                 result = GetAttributeValueCompletionData(elementPath, attributeName);
               }
             }
@@ -178,11 +153,6 @@ namespace InnovatorAdmin.Editor
     public override string GetCurrentQuery(ITextSource text, int offset)
     {
       return text.Text;
-    }
-
-    public IEnumerable<IEditorScript> GetScripts(ITextSource text, int offset)
-    {
-      return Enumerable.Empty<IEditorScript>();
     }
 
     /// <summary>

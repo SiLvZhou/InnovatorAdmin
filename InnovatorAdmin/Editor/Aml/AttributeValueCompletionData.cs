@@ -1,10 +1,6 @@
 ﻿using ICSharpCode.AvalonEdit.Document;
 using ICSharpCode.AvalonEdit.Editing;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace InnovatorAdmin.Editor
 {
@@ -18,7 +14,6 @@ namespace InnovatorAdmin.Editor
       var start = completionSegment.Offset;
       var end = completionSegment.Offset + insertion.Length;
       textArea.Document.Replace(completionSegment, insertion);
-      //base.Complete(textArea, completionSegment, insertionRequestEventArgs);
 
       if (!this.MultiValue)
       {

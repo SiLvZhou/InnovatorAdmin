@@ -1,5 +1,4 @@
-﻿using ICSharpCode.AvalonEdit.Utils;
-using System;
+﻿using System;
 using System.Windows.Controls;
 
 namespace InnovatorAdmin.Editor

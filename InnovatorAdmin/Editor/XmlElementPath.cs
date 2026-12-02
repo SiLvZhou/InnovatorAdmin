@@ -5,7 +5,6 @@
 //     <version>$Revision: 915 $</version>
 // </file>
 
-using System;
 using System.Collections.Generic;
 
 namespace InnovatorAdmin.Editor
@@ -90,38 +89,6 @@ namespace InnovatorAdmin.Editor
 
 		public override int GetHashCode() {
 			return elements.GetHashCode();
-		}
-
-		/// <summary>
-		/// Removes elements up to and including the specified index.
-		/// </summary>
-		void RemoveParentElements(int index)
-		{
-			while (index >= 0) {
-				--index;
-				elements.RemoveFirst();
-			}
-		}
-
-		/// <summary>
-		/// Finds the first parent that does belong in the specified
-		/// namespace.
-		/// </summary>
-		int FindNonMatchingParentElement(string namespaceUri)
-		{
-			int index = -1;
-
-			if (elements.Count > 1) {
-				// Start the check from the the last but one item.
-				for (int i = elements.Count - 2; i >= 0; --i) {
-					QualifiedName name = elements[i];
-					if (name.Namespace != namespaceUri) {
-						index = i;
-						break;
-					}
-				}
-			}
-			return index;
 		}
 	}
 }

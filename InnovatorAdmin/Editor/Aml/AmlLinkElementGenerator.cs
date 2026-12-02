@@ -1,10 +1,5 @@
 ﻿using ICSharpCode.AvalonEdit.Rendering;
 using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Xml;
 
 namespace InnovatorAdmin.Editor
@@ -36,7 +31,6 @@ namespace InnovatorAdmin.Editor
       var start = base.CurrentContext.VisualLine.FirstDocumentLine.Offset;
       var stop = base.CurrentContext.VisualLine.LastDocumentLine.EndOffset;
       var offset = startOffset - start;
-      var text = base.CurrentContext.GetText(start, stop - start).Text;
 
       using (var reader = new XmlFragmentReader(base.CurrentContext.Document.CreateReader(start, stop - start)))
       {

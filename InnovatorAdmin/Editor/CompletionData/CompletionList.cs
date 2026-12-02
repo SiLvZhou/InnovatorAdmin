@@ -19,14 +19,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Linq;
-using ICSharpCode.AvalonEdit.Utils;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using System.Windows.Media;
 
