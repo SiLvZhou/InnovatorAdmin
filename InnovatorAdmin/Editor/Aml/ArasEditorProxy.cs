@@ -585,7 +585,7 @@ namespace InnovatorAdmin.Editor
 
     public virtual IEditorProxy Clone()
     {
-      return new ArasEditorProxy(Connection, ConnData);
+      return ConnData == null ? new ArasEditorProxy(Connection, Name) : new ArasEditorProxy(Connection, ConnData);
     }
 
     public ICommand NewCommand()

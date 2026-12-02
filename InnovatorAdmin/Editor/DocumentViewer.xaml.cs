@@ -25,7 +25,7 @@ namespace InnovatorAdmin.Editor
     private int _historyIndex = -1;
     private List<DocumentUrl> _history = new List<DocumentUrl>();
     private static List<string> _categories = new List<string>() { "Help", "ItemType", "Method" };
-    private static Dictionary<string, Func<FlowDocument>> _topics = new Dictionary<string, Func<FlowDocument>>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Func<FlowDocument>> _topics = new Dictionary<string, Func<FlowDocument>>(StringComparer.OrdinalIgnoreCase);
 
     public DocumentViewer()
     {
