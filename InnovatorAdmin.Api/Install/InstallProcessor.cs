@@ -104,10 +104,18 @@ namespace InnovatorAdmin
         }
         catch (Exception ex)
         {
+          exception = ex;
           if (!(ex is ServerException))
             _logger?.LogError(ex, null);
           activity?.SetStatus(System.Diagnostics.ActivityStatusCode.Error);
-          _conn.Apply("<Item type=\"DatabaseUpgrade\" action=\"merge\" id=\"@0\"><upgrade_status>2</upgrade_status></Item>", upgradeId); //.AssertNoError();
+          try
+          {
+            _conn.Apply("<Item type=\"DatabaseUpgrade\" action=\"merge\" id=\"@0\"><upgrade_status>2</upgrade_status></Item>", upgradeId).AssertNoError();
+          }
+          catch (Exception statusError)
+          {
+            _logger?.LogError(statusError, null);
+          }
         }
       }
       OnActionComplete(new ActionCompleteEventArgs() { Exception = exception });
@@ -170,14 +178,14 @@ namespace InnovatorAdmin
             .Take(5)
             .Select(g => g.Key)
             .ToList();
-          var rootMessage = $"The import is attempting to update items ({string.Join(", ", types)}...) locked by the following individuals: "
+          var rootMessage = $"本次导入要更新的项（{string.Join("、", types)}等）已被以下用户锁定。"
             + string.Join(", ", lockedItems
               .GroupBy(i => i.Property("locked_by_id").Attribute("keyed_name").AsString(""))
               .Select(g => $"{g.Key} ({g.Count()})"))
-            + ".";
-          args = new RecoverableErrorEventArgs(rootMessage + " Would you like to unlock these item (Retry) or continue without unlocking (Ignore / Skip)?");
-          args.Labels[RecoveryOption.Retry] = "Unlock";
-          args.Labels[RecoveryOption.Skip] = "Continue with items locked";
+            + "。";
+          args = new RecoverableErrorEventArgs(rootMessage + "请选择解锁、保持锁定并继续，或中止安装。");
+          args.Labels[RecoveryOption.Retry] = "解锁";
+          args.Labels[RecoveryOption.Skip] = "保持锁定并继续";
           HandleErrorDefault(args, null, Enumerable.Empty<InstallItem>());
           if (args.RecoveryOption == RecoveryOption.Abort)
             throw new InvalidOperationException(rootMessage);
@@ -317,8 +325,8 @@ namespace InnovatorAdmin
             using (SharedUtils.StartActivity("Install Error: " + ex.Message))
             {
               var message = line.Type == InstallType.DependencyCheck && ex.FaultCode == "0"
-                ? "Unable to find required dependency " + line.Reference.Type + ": " + line.Reference.KeyedName
-                : $"Error installing {line.Reference.Type}, {line.Reference.KeyedName}: {ex.Message}";
+                ? $"找不到所需依赖 {line.Reference.Type}「{line.Reference.KeyedName}」。"
+                : $"安装 {line.Reference.Type}「{line.Reference.KeyedName}」时出错。{ex.Message}";
               args = new RecoverableErrorEventArgs(message, ex, line);
 
               var skipCount = _currLine - offset;

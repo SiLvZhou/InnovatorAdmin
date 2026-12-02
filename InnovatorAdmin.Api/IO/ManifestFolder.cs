@@ -84,37 +84,27 @@ namespace InnovatorAdmin
       }
 
       _baseFolderPath = Path.Combine(Path.GetDirectoryName(_path), _baseFolderPath);
+      Directory.CreateDirectory(_baseFolderPath);
 
-      XmlWriter writer;
       var existingPaths = new HashSet<string>();
-      string newPath;
       foreach (var line in script.Lines.Where(l => l.Type == InstallType.Create || l.Type == InstallType.Script))
       {
-        newPath = line.FilePath(existingPaths);
-        writer = GetWriter(newPath);
-        try
-        {
-          writer.WriteStartElement("AML");
-          line.Script.WriteTo(writer);
-          writer.WriteEndElement();
-          writer.Flush();
-        }
-        finally
-        {
-          writer.Close();
-        }
-
+        var newPath = line.FilePath(existingPaths);
+        using var stream = OpenItemFile(newPath);
+        using var writer = new CustXmlWriter(stream);
+        writer.WriteStartElement("AML");
+        line.Script.WriteTo(writer);
+        writer.WriteEndElement();
         existingPaths.Add(newPath);
       }
     }
 
-    private XmlWriter GetWriter(string path)
+    private Stream OpenItemFile(string path)
     {
       var filePath = Path.Combine(_baseFolderPath, path);
       var dirPath = Path.GetDirectoryName(filePath);
       if (!Directory.Exists(dirPath)) Directory.CreateDirectory(dirPath);
-      var stream = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write);
-      return new CustXmlWriter(stream);
+      return new FileStream(filePath, FileMode.Create, FileAccess.Write);
     }
 
     private class CustXmlWriter : ConfigurableXmlWriter
