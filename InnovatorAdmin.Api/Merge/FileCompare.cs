@@ -8,20 +8,19 @@ namespace InnovatorAdmin
 {
   public class FileCompare
   {
-    private MergeStatus _resolutionStatus = MergeStatus.UnresolvedConflict;
+    private MergeStatus? _resolutionStatus;
 
 
     public string Path { get; set; }
     public FileStatus InBase { get; set; }
     public FileStatus InLocal { get; set; }
     public FileStatus InRemote { get; set; }
-    public bool IsModified { get { return _resolutionStatus != MergeStatus.UnresolvedConflict; } }
+    public bool IsModified { get { return _resolutionStatus.HasValue; } }
     public MergeStatus ResolutionStatus
     {
       get
       {
-        return _resolutionStatus == MergeStatus.UnresolvedConflict
-          ? this.Status : _resolutionStatus;
+        return _resolutionStatus ?? this.Status;
       }
       set { _resolutionStatus = value; }
     }

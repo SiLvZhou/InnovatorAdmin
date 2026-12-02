@@ -53,8 +53,8 @@ namespace InnovatorAdmin
         InRemote = string.IsNullOrEmpty(s.RemoteSha) ? FileStatus.DoesntExist : (s.RemoteSha == s.BaseSha ? FileStatus.Unchanged : FileStatus.Modified)
       }).ToArray();
 
-      var i = _repo.Info.Path.LastIndexOf(".git");
-      _path = _repo.Info.Path.Substring(0, i - 1);
+      _path = _repo.Info.WorkingDirectory
+        ?? throw new InvalidOperationException("请选择具有工作区的 Git 仓库。");
     }
 
     internal static void WalkTree(Tree parent, Action<string, Blob> visitor)
@@ -109,16 +109,30 @@ namespace InnovatorAdmin
         Merged = Path.Combine(_path, relPath)
       };
 
-      using (var write = new FileStream(result.Base, FileMode.Create, FileAccess.Write))
+      try
       {
-        GetFileBytes(_baseCommit, relPath).CopyTo(write);
+        WriteVersion(_baseCommit, relPath, result.Base);
+        WriteVersion(_localCommit, relPath, result.Local);
+        WriteVersion(_remoteCommit, relPath, result.Remote);
+        return result;
       }
+      catch
+      {
+        foreach (var tempFile in new[] { result.Base, result.Local, result.Remote })
+        {
+          try { File.Delete(tempFile); }
+          catch (IOException) { }
+          catch (UnauthorizedAccessException) { }
+        }
+        throw;
+      }
+    }
 
-      GetFileBytes(_baseCommit, relPath).WriteTo(result.Base);
-      GetFileBytes(_localCommit, relPath).WriteTo(result.Local);
-      GetFileBytes(_remoteCommit, relPath).WriteTo(result.Remote);
-
-      return result;
+    private void WriteVersion(Commit commit, string relativePath, string outputPath)
+    {
+      using var source = GetFileBytes(commit, relativePath);
+      using var target = File.Create(outputPath);
+      source.CopyTo(target);
     }
 
     public Stream GetRemote(string relPath)

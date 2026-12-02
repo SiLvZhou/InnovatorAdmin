@@ -204,17 +204,18 @@ namespace InnovatorAdmin
 
     public static PackageMetadataProvider FromPackage(IPackage package)
     {
-      var script = package.Read();
+      var script = package as InstallScript ?? package.Read();
       return FromScript(script);
     }
 
     public static PackageMetadataProvider FromScript(InstallScript script)
     {
       var metadata = new PackageMetadataProvider() { Title = script.Title };
-      metadata.AddRange(script.Lines
+      metadata.AddRange((script.Lines ?? Enumerable.Empty<InstallItem>())
         .Where(l => l.Type != InstallType.DependencyCheck
-          && l.Type != InstallType.Warning)
-        .Select(l => ElementFactory.Local.FromXml(l.Script).AssertItem()));
+          && l.Type != InstallType.Warning
+          && l.Script != null)
+        .SelectMany(l => ElementFactory.Local.FromXml(l.Script).Items()));
       return metadata;
     }
 

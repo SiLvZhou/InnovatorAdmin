@@ -22,7 +22,7 @@ namespace InnovatorAdmin
         var scripts = new Dictionary<string, XElement>(StringComparer.OrdinalIgnoreCase);
         var metadata = GetAmlMergeScripts(baseDir, compareDir, scripts, progress => 
         {
-          ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("Reading files", progress / 2));
+          ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("正在读取文件…", progress / 2));
         });
 
         if (_idChangeXref.Count > 0)
@@ -31,7 +31,7 @@ namespace InnovatorAdmin
             ReplaceIdInTextNode(diffScript);
         }
 
-        ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("Performing cleanup", 50));
+        ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("正在整理差异…", 50));
 
         var allItems = scripts.Values
           .Where(d => d != null)
@@ -41,7 +41,7 @@ namespace InnovatorAdmin
         RemoveDeletesForItemsWithMultipleScripts(allItems);
         RemoveChangesToSystemProperties(allItems);
 
-        ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("Processing dependencies", 75));
+        ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("正在处理依赖项…", 75));
 
         var installScripts = scripts
           .SelectMany(s => RootItems(s.Value)
@@ -68,7 +68,7 @@ namespace InnovatorAdmin
 
         lines.InsertRange(0, FillInNullsOnRequiredProperties(allItems, metadata));
 
-        ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("Processing dependencies", 80));
+        ProgressChanged?.Invoke(this, new ProgressChangedEventArgs("正在处理依赖项…", 80));
 
         return script;
       }
@@ -391,10 +391,19 @@ namespace InnovatorAdmin
       public AmlScript(IPackageFile file, IPackage package)
       {
         Path = file.Path;
-        var doc = new XDocument();
-        using (var writer = doc.CreateWriter())
-          file.WriteAml(package, writer);
-        Script = doc.Root;
+        if (file is InstallItem line)
+        {
+          using var reader = new XmlNodeReader(line.Script);
+          var element = XElement.Load(reader);
+          Script = element.Name.LocalName == "AML" ? element : new XElement("AML", element);
+        }
+        else
+        {
+          var doc = new XDocument();
+          using (var writer = doc.CreateWriter())
+            file.WriteAml(package, writer);
+          Script = doc.Root;
+        }
 
         var item = Script.DescendantsAndSelf("Item").FirstOrDefault();
         if (item != null

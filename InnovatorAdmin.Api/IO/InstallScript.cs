@@ -34,7 +34,8 @@ namespace InnovatorAdmin
 
     IEnumerable<IPackageFile> IPackage.Files()
     {
-      return Lines;
+      return (Lines ?? Enumerable.Empty<InstallItem>())
+        .Where(line => line.Script != null && line.Type is InstallType.Create or InstallType.Script);
     }
 
     IPackageFile IPackage.Manifest(bool create)
