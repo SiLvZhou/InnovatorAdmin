@@ -22,10 +22,6 @@ namespace InnovatorAdmin.Dialog
         && !string.IsNullOrWhiteSpace(DataSource.DiffToolCommand)
         && !Settings.HasToolMacros(DataSource.DiffToolCommand, "base", "compare"))
         throw new InvalidOperationException("比较工具命令需要包含 $(base) 和 $(compare)。");
-      if (Filter.Contains(properties[nameof(Settings.MergeToolCommand)])
-        && !string.IsNullOrWhiteSpace(DataSource.MergeToolCommand)
-        && !Settings.HasToolMacros(DataSource.MergeToolCommand, "base", "local", "remote", "merge"))
-        throw new InvalidOperationException("合并工具命令需要包含 $(base)、$(local)、$(remote) 和 $(merge)。");
 
       DataSource.Save(Filter);
     }

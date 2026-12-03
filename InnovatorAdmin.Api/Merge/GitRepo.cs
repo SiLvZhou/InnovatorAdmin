@@ -14,11 +14,6 @@ namespace InnovatorAdmin
       _repo = new Repository(repoPath);
     }
 
-    public IMergeOperation GetMerge(string localBranch, string remoteBranch)
-    {
-      return new GitMergeOperation(_repo, localBranch, remoteBranch);
-    }
-
     public IPackage GetDirectory(GitDirectorySearch options)
     {
       var commit = default(Commit);

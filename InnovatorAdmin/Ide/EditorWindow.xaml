@@ -163,14 +163,9 @@
               <MenuItem x:Name="mniReduceMotion" Header="减少动效" IsCheckable="True" Checked="ReduceMotion_Changed" Unchecked="ReduceMotion_Changed" />
             </MenuItem>
             <MenuItem Header="工具(_T)">
-              <MenuItem x:Name="mniInstall" Header="安装包" />
-              <MenuItem x:Name="mniCreate" Header="创建包" />
-              <MenuItem x:Name="mniCompare" Header="比较包" />
-              <MenuItem Header="其他">
-                <MenuItem x:Name="mniGitMergeHelper" Header="Git AML 合并助手" Click="mniGitMergeHelper_Click" />
-                <MenuItem x:Name="mniCreateModelFiles" Header="Innovator.Client 模型生成器" Click="mniCreateModelFiles_Click" />
-                <MenuItem x:Name="mniMergeScripts" Header="根据 Git 提交生成合并脚本" Click="mniMergeScripts_Click" />
-              </MenuItem>
+              <MenuItem x:Name="mniInstall" Header="安装包" Icon="&#xE896;" />
+              <MenuItem x:Name="mniCreate" Header="创建包" Icon="&#xE898;" />
+              <MenuItem x:Name="mniCompare" Header="比较包" Icon="&#xE8AB;" />
               <Separator />
               <MenuItem x:Name="mniPreferences" Header="首选项…" />
             </MenuItem>

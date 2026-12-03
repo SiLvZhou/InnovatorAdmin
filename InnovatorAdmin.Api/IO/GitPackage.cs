@@ -17,7 +17,7 @@ namespace InnovatorAdmin
       _repository = repository;
       var files = new List<IPackageFile>();
       root = string.IsNullOrEmpty(root) ? "\\" : "\\" + root.Trim('\\').Replace('/', '\\') + "\\";
-      GitMergeOperation.WalkTree(commit.Tree, (path, blob) =>
+      WalkTree(commit.Tree, (path, blob) =>
       {
         if (("\\" + path).Replace('/', '\\').StartsWith(root))
         {
@@ -26,6 +26,25 @@ namespace InnovatorAdmin
         }
       });
       _files = files.ToDictionary(f => f.Path.Trim());
+    }
+
+    private static void WalkTree(Tree parent, Action<string, Blob> visitor)
+    {
+      foreach (var node in parent)
+      {
+        switch (node.TargetType)
+        {
+          case TreeEntryTargetType.Tree:
+            WalkTree((Tree)node.Target, visitor);
+            break;
+          case TreeEntryTargetType.Blob:
+            visitor(node.Path, (Blob)node.Target);
+            break;
+          default:
+            Debug.Print("{0}: {1}", node.Path, node.TargetType);
+            break;
+        }
+      }
     }
 
     public bool TryAccessFile(string path, bool create, out IPackageFile file)

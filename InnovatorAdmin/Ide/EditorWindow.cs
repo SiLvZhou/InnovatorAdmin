@@ -6,7 +6,6 @@ using InnovatorAdmin.Editor;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using DrawingColor = System.Drawing.Color;
@@ -1922,30 +1921,6 @@ namespace InnovatorAdmin
       }, TaskScheduler.FromCurrentSynchronizationContext());
     }
 
-    private class MergeSettings
-    {
-      [DisplayName("继续上次合并")]
-      public bool ContinueLast { get; set; }
-      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl), "Folder")]
-      public string RepoPath { get; set; }
-      [DisplayName("本地分支名")]
-      public string LocalBranch { get; set; }
-      [DisplayName("远程分支名")]
-      public string RemoteBranch { get; set; }
-    }
-
-    private class ScriptWriterSettings
-    {
-      [DisplayName("Git 仓库路径"), ParamControl(typeof(Editor.FilePathControl), "Folder")]
-      public string RepoPath { get; set; }
-      [DisplayName("起始提交")]
-      public string InitCommit { get; set; }
-      [DisplayName("目标提交")]
-      public string DestCommit { get; set; }
-      [DisplayName("脚本保存目录"), ParamControl(typeof(Editor.FilePathControl), "Folder")]
-      public string SaveDirectory { get; set; }
-    }
-
     private void SaveSplitOrientation(bool vertical)
     {
       ArrangeEditorPanes(vertical);
@@ -1980,78 +1955,6 @@ namespace InnovatorAdmin
       editorSplitter.HorizontalAlignment = HorizontalAlignment.Stretch;
       editorSplitter.VerticalAlignment = VerticalAlignment.Stretch;
       editorSplitter.Visibility = resultPane.Visibility = ShowWhen(AllowRun);
-    }
-
-    private void mniGitMergeHelper_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var settings = new MergeSettings { ContinueLast = true };
-        var dialog = new Dialog.ConfigDialog<MergeSettings> { Title = "Git 合并设置", DataSource = settings };
-        if (dialog.ShowDialog(Handle) != true)
-          return;
-
-        var repo = new GitRepo(settings.RepoPath);
-        try
-        {
-          var mergeOp = repo.GetMerge(settings.LocalBranch, settings.RemoteBranch);
-          var main = new Main();
-          var step = new MergeInterface { ContinueLastMerge = settings.ContinueLast };
-          main.GoToStep(step.Initialize(mergeOp));
-          main.Closed += (_, _) => repo.Dispose();
-          main.Show();
-        }
-        catch
-        {
-          repo.Dispose();
-          throw;
-        }
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private async void mniCreateModelFiles_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var output = new OutputModelClasses(_proxy.ConnData.ArasLogin());
-        await output.Run();
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
-    }
-
-    private void mniMergeScripts_Click(object sender, EventArgs e)
-    {
-      try
-      {
-        var settings = new ScriptWriterSettings();
-        var dialog = new Dialog.ConfigDialog<ScriptWriterSettings> { Title = "生成补丁设置", DataSource = settings };
-        if (dialog.ShowDialog(Handle) != true)
-          return;
-
-        using var repo = new GitRepo(settings.RepoPath);
-        var initDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.InitCommit });
-        var destDir = repo.GetDirectory(new GitDirectorySearch() { Sha = settings.DestCommit });
-        var manifestPath = Path.Combine(settings.SaveDirectory, "MergeScript.innpkg");
-        var pkg = new DirectoryPackage(manifestPath);
-        ProgressDialog.Display(Handle, "生成补丁", "正在比较版本…", d =>
-        {
-          var processor = new DiffProcessor();
-          processor.ProgressChanged += (s, ev) => d.SetProgress(ev.Progress, ev.Message);
-          var script = processor.Diff(initDir, destDir);
-          pkg.Write(script);
-        });
-      }
-      catch (Exception ex)
-      {
-        Utils.HandleError(ex);
-      }
     }
   }
 }
