@@ -21,7 +21,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      wizard.Message = "填写包信息，然后选择导出方式。";
+      wizard.Message = "导出选项";
       wizard.NextEnabled = false;
       if (_script != null)
       {

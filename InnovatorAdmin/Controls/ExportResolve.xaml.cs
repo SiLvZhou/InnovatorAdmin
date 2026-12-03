@@ -30,7 +30,7 @@ namespace InnovatorAdmin.Controls
     {
       _wizard = wizard;
       wizard.NextEnabled = true;
-      wizard.Message = "请检查安装脚本，并按需修改。";
+      wizard.Message = "确认依赖项";
       if (!ReferenceEquals(_source, wizard.InstallScript))
       {
         _source = wizard.InstallScript;

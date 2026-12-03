@@ -10,7 +10,7 @@
         </Grid.ColumnDefinitions>
       </Grid>
       <Border x:Name="emptyFields" Style="{DynamicResource WorkspaceInset}" VerticalAlignment="Top">
-        <TextBlock Text="此处没有需要填写的选项。" TextWrapping="Wrap"
+        <TextBlock Text="无可填写项" TextWrapping="Wrap"
                    Foreground="{DynamicResource WorkspaceSecondaryText}" />
       </Border>
     </Grid>

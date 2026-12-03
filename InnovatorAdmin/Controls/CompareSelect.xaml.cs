@@ -18,7 +18,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      wizard.Message = "请选择要比较的两个包。";
+      wizard.Message = "选择比较来源";
       wizard.NextLabel = "比较(&C)";
       UpdateNext();
     }

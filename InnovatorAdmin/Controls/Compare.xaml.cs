@@ -32,7 +32,7 @@ namespace InnovatorAdmin.Controls
     {
       _wizard = wizard;
       wizard.NextEnabled = false;
-      wizard.Message = "查看两侧的差异，或选择方向生成补丁。";
+      wizard.Message = "比较结果";
       if (_view != null)
       {
         wizard.InstallScript = _right;
@@ -93,7 +93,7 @@ namespace InnovatorAdmin.Controls
         && row.Name.Contains(search, StringComparison.OrdinalIgnoreCase);
       filteredCount.Text = $"显示 {_view.Count:N0} / {_totalCount:N0} 项";
       clearFilters.IsEnabled = categoryList.SelectedIndex > 0 || filterText.Text.Length > 0;
-      emptyMessage.Text = _totalCount == 0 ? "两个包里都没有可比较的项。" : "没有符合筛选条件的项。";
+      emptyMessage.Text = _totalCount == 0 ? "无可比较项" : "无匹配项";
       emptyMessage.Visibility = _view.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
     }
 

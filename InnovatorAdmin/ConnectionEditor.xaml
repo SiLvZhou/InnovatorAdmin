@@ -53,7 +53,7 @@
                 </Style.Triggers>
               </Style>
             </Border.Style>
-            <TextBlock Text="还没有保存的连接。选择「新建」添加一个连接。" TextWrapping="Wrap"
+            <TextBlock Text="暂无连接" TextWrapping="Wrap"
                        Foreground="{DynamicResource WorkspaceSecondaryText}" />
           </Border>
         </Grid>

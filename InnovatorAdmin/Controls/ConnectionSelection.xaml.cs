@@ -31,7 +31,7 @@ namespace InnovatorAdmin.Controls
     {
       _wizard = wizard;
       connectionEditor.LoadConnectionLibrary(ConnectionManager.Current.Library);
-      wizard.Message = "请选择要使用的连接";
+      wizard.Message = "选择连接";
       if (NextLabel != null)
         wizard.NextLabel = NextLabel;
       UpdateNext();

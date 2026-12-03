@@ -6,12 +6,8 @@
       <Border DockPanel.Dock="Top" Style="{DynamicResource WorkspacePaneHeader}" Padding="13,9">
         <DockPanel>
           <Button x:Name="choosePackage" DockPanel.Dock="Right" Style="{DynamicResource WorkspacePrimaryButton}"
-                  Content="选择包…" Click="ChoosePackage_Click" Margin="9,0,0,0" MinWidth="94" />
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock x:Name="packageHeading" Text="选择安装包" Style="{DynamicResource WorkspacePaneTitle}" />
-            <TextBlock Text="支持 .innpkg 安装包和 .mf 清单。" TextWrapping="Wrap" Margin="0,3,0,0"
-                       Foreground="{DynamicResource WorkspaceSecondaryText}" />
-          </StackPanel>
+                  Content="选择包…" ToolTip="支持 .innpkg 和 .mf" Click="ChoosePackage_Click" Margin="9,0,0,0" MinWidth="94" />
+          <TextBlock x:Name="packageHeading" Text="安装包" Style="{DynamicResource WorkspacePaneTitle}" />
         </DockPanel>
       </Border>
       <Grid Margin="13,12">
@@ -25,7 +21,7 @@
               </Style.Triggers>
             </Style>
           </Border.Style>
-          <TextBlock Text="选择安装包后，可以在此核对包名称、作者和说明。" TextWrapping="Wrap"
+          <TextBlock Text="尚未选择文件 · .innpkg / .mf" TextWrapping="Wrap"
                      Foreground="{DynamicResource WorkspaceSecondaryText}" />
         </Border>
         <Grid x:Name="packageDetails" Visibility="Collapsed">

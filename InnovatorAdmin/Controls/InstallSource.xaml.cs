@@ -26,7 +26,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      wizard.Message = "请选择要安装的包";
+      wizard.Message = "安装";
       wizard.InstallScript = _packageScript;
       wizard.NextEnabled = _packageScript != null || _readManifest != null;
     }
@@ -79,7 +79,7 @@ namespace InnovatorAdmin.Controls
     {
       var website = package?.Website;
       var loaded = package != null || _readManifest != null;
-      packageHeading.Text = loaded ? "安装包信息" : "选择安装包";
+      packageHeading.Text = loaded ? "包信息" : "安装包";
       packageDetails.Visibility = loaded ? Visibility.Visible : Visibility.Collapsed;
       packageName.Text = loaded && string.IsNullOrWhiteSpace(title) ? "未命名包" : title ?? "";
       packageAuthor.Text = DisplayMetadata(package?.Creator);

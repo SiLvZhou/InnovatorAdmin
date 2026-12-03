@@ -40,14 +40,10 @@
           <TextBlock Text="&#xE896;" FontFamily="{DynamicResource WorkspaceSymbolFont}" FontSize="19"
                      Foreground="{DynamicResource WorkspaceBluePressed}" HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Border>
-        <StackPanel VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal">
-            <AccessText Text="{Binding}" FontSize="22" FontWeight="SemiBold" />
-            <TextBlock Text="→" FontSize="20" Margin="10,0,0,0" VerticalAlignment="Center"
-                       Foreground="{DynamicResource WorkspaceBlue}" />
-          </StackPanel>
-          <TextBlock Text="{Binding Path=(AutomationProperties.HelpText), RelativeSource={RelativeSource AncestorType=Button}}"
-                     Foreground="{DynamicResource WorkspaceSecondaryText}" TextWrapping="Wrap" Margin="0,5,0,0" />
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <AccessText Text="{Binding}" FontSize="17" FontWeight="SemiBold" />
+          <TextBlock Text="→" FontSize="15" Margin="9,0,0,0" VerticalAlignment="Center"
+                     Foreground="{DynamicResource WorkspaceBlue}" />
         </StackPanel>
       </DockPanel>
     </DataTemplate>
@@ -59,20 +55,17 @@
                      FontFamily="{DynamicResource WorkspaceSymbolFont}" FontSize="18"
                      HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource WorkspaceBluePressed}" />
         </Border>
-        <TextBlock DockPanel.Dock="Right" Text="→" FontSize="18" VerticalAlignment="Center"
+        <TextBlock DockPanel.Dock="Right" Text="→" FontSize="15" VerticalAlignment="Center"
                    Foreground="{DynamicResource WorkspaceBlue}" Margin="9,0,0,0" />
-        <StackPanel VerticalAlignment="Center">
-          <AccessText Text="{Binding}" FontSize="15" FontWeight="SemiBold" />
-          <TextBlock Text="{Binding Path=(AutomationProperties.HelpText), RelativeSource={RelativeSource AncestorType=Button}}"
-                     Foreground="{DynamicResource WorkspaceSecondaryText}" TextWrapping="Wrap" Margin="0,3,0,0" />
-        </StackPanel>
+        <AccessText Text="{Binding}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
       </DockPanel>
     </DataTemplate>
     <Style x:Key="WelcomeButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Setter Property="Padding" Value="14,12" />
-      <Setter Property="MinHeight" Value="75" />
+      <Setter Property="MinHeight" Value="66" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="ContentTemplate" Value="{StaticResource WelcomeAction}" />
+      <Setter Property="ToolTip" Value="{Binding Path=(AutomationProperties.HelpText), RelativeSource={RelativeSource Self}}" />
       <EventSetter Event="PreviewMouseMove" Handler="Card_MouseMove" />
       <EventSetter Event="MouseLeave" Handler="Card_MouseLeave" />
     </Style>

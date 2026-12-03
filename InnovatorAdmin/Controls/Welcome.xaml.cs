@@ -176,7 +176,7 @@ namespace InnovatorAdmin.Controls
     public void Configure(IWizard wizard)
     {
       _wizard = wizard;
-      wizard.Message = "请选择一项操作。";
+      wizard.Message = "选择操作";
       wizard.NextEnabled = false;
     }
 

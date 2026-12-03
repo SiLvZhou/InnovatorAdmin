@@ -43,7 +43,7 @@ namespace InnovatorAdmin.Controls
         _itemTypes = null;
       _connection = wizard.Connection;
       wizard.NextLabel = "导出(&E)";
-      wizard.Message = "请选择要包含在包中的项。";
+      wizard.Message = "选择导出项";
       UpdateSelection();
     }
 

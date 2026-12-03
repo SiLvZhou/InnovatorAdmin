@@ -60,7 +60,7 @@
       <ListBox.ItemTemplate>
         <DataTemplate>
           <StackPanel>
-            <TextBlock Text="{Binding Count, StringFormat=N0}" FontSize="18" FontWeight="SemiBold"
+            <TextBlock Text="{Binding Count, StringFormat=N0}" FontSize="16" FontWeight="SemiBold"
                        Foreground="{DynamicResource WorkspaceBluePressed}" />
             <TextBlock Text="{Binding Label}" Foreground="{DynamicResource WorkspaceSecondaryText}" />
           </StackPanel>

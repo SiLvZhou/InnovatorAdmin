@@ -12,16 +12,16 @@
     <Border Style="{DynamicResource WorkspaceBanner}">
       <DockPanel>
         <Border x:Name="connectionAccent" DockPanel.Dock="Bottom" Height="2" Background="{DynamicResource WorkspaceAccentBrush}" />
-        <DockPanel Margin="16,11" LastChildFill="True">
+        <DockPanel Margin="16,8" LastChildFill="True">
           <Button x:Name="homeButton" DockPanel.Dock="Right" Style="{DynamicResource WorkspaceHeaderButton}" Content="向导起点(_H)" MinWidth="92"
                   Margin="12,0,0,0" VerticalAlignment="Center" Click="Home_Click" />
-          <Border DockPanel.Dock="Left" Width="42" Height="42" Margin="0,0,12,0" VerticalAlignment="Center"
-                  Style="{DynamicResource WorkspaceCard}" CornerRadius="11">
-            <Image x:Name="brandImage" Width="23" Height="23" />
+          <Border DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,10,0" VerticalAlignment="Center"
+                  Style="{DynamicResource WorkspaceCard}" CornerRadius="9">
+            <Image x:Name="brandImage" Width="21" Height="21" />
           </Border>
           <StackPanel VerticalAlignment="Center">
             <TextBlock Text="包管理向导" Style="{DynamicResource WorkspaceWindowTitle}" />
-            <TextBlock x:Name="stepMessage" Foreground="{DynamicResource WorkspaceHeaderText}"
+            <TextBlock x:Name="stepMessage" Foreground="{DynamicResource WorkspaceHeaderText}" FontSize="12"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
           </StackPanel>
         </DockPanel>

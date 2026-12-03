@@ -33,10 +33,10 @@
     <Border x:Name="connectionAccent" Height="2" DockPanel.Dock="Top" Background="{DynamicResource WorkspaceAccentBrush}" />
     <Menu DockPanel.Dock="Top" Background="{DynamicResource WorkspaceSurface}" Padding="10,4">
       <MenuItem Header="文件(_F)">
-        <MenuItem x:Name="otherScriptsItem" Header="其他脚本…" Click="OtherScripts_Click" />
-        <MenuItem x:Name="saveMenuItem" Header="保存输出…" Click="Save_Click" IsEnabled="False" />
+        <MenuItem x:Name="otherScriptsItem" Header="其他脚本…" Icon="&#xE756;" Click="OtherScripts_Click" />
+        <MenuItem x:Name="saveMenuItem" Header="保存输出…" Icon="&#xE74E;" Click="Save_Click" IsEnabled="False" />
         <Separator />
-        <MenuItem Header="关闭(_C)" Click="Close_Click" />
+        <MenuItem Header="关闭(_C)" Icon="&#xE711;" Click="Close_Click" />
       </MenuItem>
     </Menu>
     <Border DockPanel.Dock="Bottom" Style="{DynamicResource WorkspaceFooter}">

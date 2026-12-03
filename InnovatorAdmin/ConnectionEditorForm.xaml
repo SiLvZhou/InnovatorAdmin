@@ -6,18 +6,14 @@
         ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         Style="{DynamicResource WorkspaceWindow}">
   <DockPanel>
-    <Border DockPanel.Dock="Top" Style="{DynamicResource WorkspaceBanner}" Padding="16,11">
+    <Border DockPanel.Dock="Top" Style="{DynamicResource WorkspaceBanner}" Padding="16,8">
       <DockPanel>
-        <Border DockPanel.Dock="Left" Style="{DynamicResource WorkspaceCard}" Width="42" Height="42"
-                CornerRadius="11" Margin="0,0,12,0" VerticalAlignment="Center">
-          <TextBlock Text="&#xE71B;" Style="{DynamicResource WorkspaceSymbol}" FontSize="19"
+        <Border DockPanel.Dock="Left" Style="{DynamicResource WorkspaceCard}" Width="36" Height="36"
+                CornerRadius="9" Margin="0,0,10,0" VerticalAlignment="Center">
+          <TextBlock Text="&#xE71B;" Style="{DynamicResource WorkspaceSymbol}" FontSize="16"
                      Foreground="{DynamicResource WorkspaceBluePressed}" />
         </Border>
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="选择连接" Style="{DynamicResource WorkspaceWindowTitle}" />
-          <TextBlock Text="选择或编辑要使用的服务器连接。" TextWrapping="Wrap"
-                     Foreground="{DynamicResource WorkspaceHeaderText}" />
-        </StackPanel>
+        <TextBlock Text="选择连接" Style="{DynamicResource WorkspaceWindowTitle}" VerticalAlignment="Center" />
       </DockPanel>
     </Border>
     <Border DockPanel.Dock="Bottom" Style="{DynamicResource WorkspaceFooter}" Padding="16,9">

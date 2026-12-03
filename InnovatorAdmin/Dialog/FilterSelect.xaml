@@ -7,7 +7,7 @@
         Style="{DynamicResource WorkspaceDialog}">
   <DockPanel Margin="16">
     <StackPanel DockPanel.Dock="Top">
-      <TextBlock x:Name="promptText" Style="{DynamicResource WorkspaceWindowTitle}" FontSize="18" Margin="0,0,0,8" />
+      <TextBlock x:Name="promptText" Style="{DynamicResource WorkspaceWindowTitle}" Margin="0,0,0,8" />
       <TextBox x:Name="searchText" Padding="4" Margin="0,0,0,8" AutomationProperties.Name="筛选"
                TextChanged="Search_TextChanged" PreviewKeyDown="Search_PreviewKeyDown" />
     </StackPanel>
@@ -29,7 +29,7 @@
               </Style.Triggers>
             </Style>
           </Border.Style>
-          <TextBlock Text="没有符合条件的选项。" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceSecondaryText}" />
+          <TextBlock Text="无匹配项" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceSecondaryText}" />
         </Border>
       </Grid>
     </GroupBox>

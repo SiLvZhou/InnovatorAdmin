@@ -8,7 +8,6 @@ namespace InnovatorAdmin.Dialog
     public SettingsDialog()
     {
       DataSource = Settings.Current;
-      Message = "配置 Innovator Admin。";
     }
 
     protected override void OnOk()
