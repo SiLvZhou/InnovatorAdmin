@@ -26,9 +26,10 @@
           <Button x:Name="ForwardButton" Style="{DynamicResource WorkspaceIconButton}" Content="&#xE72A;"
                   ToolTip="前进" AutomationProperties.Name="前进" Click="ForwardButton_Click" IsEnabled="False" />
         </StackPanel>
-        <Menu DockPanel.Dock="Right" Background="Transparent" VerticalAlignment="Center">
+        <Menu x:Name="exportMenu" DockPanel.Dock="Right" Background="Transparent" VerticalAlignment="Center"
+              Visibility="Collapsed">
           <MenuItem Header="另存为">
-            <MenuItem x:Name="mniExportMarkdown" Header="Markdown" Click="mniExportMarkdown_Click" />
+            <MenuItem x:Name="mniExportMarkdown" Header="Markdown" Icon="&#xE792;" Click="mniExportMarkdown_Click" />
           </MenuItem>
         </Menu>
         <DockPanel>

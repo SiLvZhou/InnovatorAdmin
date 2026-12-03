@@ -133,9 +133,9 @@ namespace InnovatorAdmin.Editor
     {
       var menu = Editor.ContextMenu;
       menu.Items.Clear();
-      AddEditCommand(menu, "剪切", ApplicationCommands.Cut);
-      AddEditCommand(menu, "复制", ApplicationCommands.Copy);
-      AddEditCommand(menu, "粘贴", ApplicationCommands.Paste);
+      AddEditCommand(menu, "剪切", ApplicationCommands.Cut, "\uE8C6");
+      AddEditCommand(menu, "复制", ApplicationCommands.Copy, "\uE8C8");
+      AddEditCommand(menu, "粘贴", ApplicationCommands.Paste, "\uE77F");
 
       if (SingleLine)
         return;
@@ -186,9 +186,9 @@ namespace InnovatorAdmin.Editor
       }
     }
 
-    private void AddEditCommand(ContextMenu menu, string caption, RoutedCommand command)
+    private void AddEditCommand(ContextMenu menu, string caption, RoutedCommand command, string icon)
     {
-      menu.Items.Add(new MenuItem { Header = caption, Command = command, CommandTarget = Editor.TextArea });
+      menu.Items.Add(new MenuItem { Header = caption, Icon = icon, Command = command, CommandTarget = Editor.TextArea });
     }
 
     private static MenuItem MenuAction(string caption, Action action)
@@ -541,6 +541,7 @@ namespace InnovatorAdmin.Editor
           data.Add(item);
         }
         completionWindow.Show();
+        completionWindow.UpdateLayout();
         completionWindow.AutoGrow();
         completionWindow.CompletionList.IsFiltering = false;
         completionWindow.CompletionList.SelectItem(completionItems.First().Text);
@@ -613,7 +614,16 @@ namespace InnovatorAdmin.Editor
     {
       private bool _allowEnter = false;
       
-      public CompletionWindowEx(TextArea textArea) : base(textArea) { }
+      public CompletionWindowEx(TextArea textArea) : base(textArea)
+      {
+        SetResourceReference(StyleProperty, "WorkspaceCompletionWindow");
+        Width = 296;
+        MaxWidth = 420;
+        CompletionList.SetResourceReference(StyleProperty, "WorkspaceCompletionList");
+        DescriptionToolTip.SetResourceReference(StyleProperty, "WorkspaceCompletionDescription");
+        DescriptionToolTip.MaxWidth = 370;
+        DescriptionToolTip.HorizontalOffset = 6;
+      }
 
       protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
       {
@@ -643,11 +653,17 @@ namespace InnovatorAdmin.Editor
 
       public void AutoGrow()
       {
-        if (null == this.CompletionList.ScrollViewer) return;
-        var addition = this.CompletionList.ScrollViewer.ExtentWidth - this.CompletionList.ScrollViewer.ViewportWidth;
-        var client = this.TextArea.PointFromScreen(new System.Windows.Point(this.Left, this.Top));
-        addition = Math.Max(0, Math.Min(addition, this.TextArea.ActualWidth - this.Width - client.X));
-        this.Width += addition;
+        if (!IsVisible || CompletionList.ScrollViewer is not ScrollViewer scrollViewer)
+          return;
+
+        var extraContentWidth = scrollViewer.ExtentWidth - scrollViewer.ViewportWidth;
+        if (extraContentWidth <= 0)
+          return;
+
+        var origin = TextArea.PointFromScreen(PointToScreen(new Point()));
+        var availableWidth = Math.Min(MaxWidth, TextArea.ActualWidth - Math.Max(0, origin.X)) - Width;
+        if (availableWidth > 0)
+          Width += Math.Min(extraContentWidth, availableWidth);
       }
     }
 

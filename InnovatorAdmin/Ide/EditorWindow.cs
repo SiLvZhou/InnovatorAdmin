@@ -323,37 +323,33 @@ namespace InnovatorAdmin
       _docViewer.AddTopic("快速入门", () =>
       {
         var document = _docViewer.CreateDocument();
-        document.PagePadding = new Thickness(14);
-        var guide = new Section { Padding = new Thickness(14, 10, 14, 12), BorderThickness = new Thickness(1) };
-        guide.SetResourceReference(TextElement.BackgroundProperty, "WorkspaceTint");
-        guide.SetResourceReference(Block.BorderBrushProperty, "WorkspaceOutline");
-        guide.SetResourceReference(TextElement.ForegroundProperty, "WorkspaceText");
-        guide.Blocks.Add(new Paragraph(new Run("运行第一条 AML 查询"))
+        document.PagePadding = new Thickness(12);
+        var shortcuts = new WrapPanel();
+        foreach (var (label, gesture) in new[] { ("选择连接", "Ctrl+Q"), ("打开文件", "Ctrl+O"), ("运行查询", "F5") })
         {
-          FontSize = 18,
-          FontWeight = FontWeights.SemiBold,
-          Margin = new Thickness(0, 0, 0, 8)
-        });
-        guide.Blocks.Add(new System.Windows.Documents.List
-        {
-          Margin = new Thickness(0),
-          Padding = new Thickness(20, 0, 0, 0),
-          MarkerStyle = System.Windows.TextMarkerStyle.Decimal,
-          ListItems =
+          var item = new StackPanel
           {
-            new ListItem(new Paragraph(new Run("选择 Innovator 连接（Ctrl+Q）。"))),
-            new ListItem(new Paragraph(new Run("在编辑器中输入 AML，或打开已有文件（Ctrl+O）。"))),
-            new ListItem(new Paragraph(new Run("运行查询（F5），在此查看代码、表格或报表。")))
-          }
-        });
-        document.Blocks.Add(guide);
+            Orientation = Orientation.Horizontal,
+            Margin = new Thickness(0, 2, 16, 2)
+          };
+          item.Children.Add(new TextBlock { Text = label, FontSize = 12, VerticalAlignment = VerticalAlignment.Center });
+          var key = new Border
+          {
+            Child = new TextBlock { Text = gesture },
+            Margin = new Thickness(6, 0, 0, 0)
+          };
+          key.SetResourceReference(StyleProperty, "WorkspaceKeycap");
+          item.Children.Add(key);
+          shortcuts.Children.Add(item);
+        }
+        var guide = new Border { Child = shortcuts };
+        guide.SetResourceReference(StyleProperty, "WorkspaceInset");
+        document.Blocks.Add(new BlockUIContainer(guide) { Margin = new Thickness(0) });
         return document;
       });
       _docViewer.AddTopic("元数据包工具", () =>
       {
         var document = _docViewer.CreateDocument();
-        document.Blocks.Add(new Paragraph(new Run("元数据包工具") { FontSize = document.FontSize * 1.5 }));
-        document.Blocks.Add(new Paragraph(new Run("可使用以下工具在数据库之间迁移解决方案，例如从预发布环境迁移到生产环境。")));
         var grid = new System.Windows.Controls.Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -523,7 +519,7 @@ namespace InnovatorAdmin
       treeItems.Items.Clear();
       inputEditor.Helper = proxy?.GetHelper();
       outputEditor.Helper = proxy?.GetOutputHelper();
-      catalogEmpty.Text = proxy == null ? "选择连接后可浏览对象目录。" : "正在加载对象目录…";
+      catalogEmpty.Text = proxy == null ? "尚未连接" : "正在加载目录…";
 
       if (proxy?.GetActions().Any() == true)
         proxy.Action = _soapAction;
@@ -545,11 +541,11 @@ namespace InnovatorAdmin
             return;
           foreach (var node in nodes)
             treeItems.Items.Add(CreateTreeItem(node));
-          catalogEmpty.Text = "当前连接暂无可浏览对象";
+          catalogEmpty.Text = "暂无对象";
         }).Fail(_ =>
         {
           if (!_closed && ReferenceEquals(_proxy, proxy))
-            catalogEmpty.Text = "无法加载对象目录";
+            catalogEmpty.Text = "目录加载失败";
         });
       }
     }
@@ -563,7 +559,7 @@ namespace InnovatorAdmin
       btnEditConnections.Tag = _loadingConnection ? "Pending" : connected ? "Ready" : null;
       btnEditConnections.IsEnabled = !_loadingConnection;
       if (_proxy == null)
-        catalogEmpty.Text = _loadingConnection ? "正在连接 Innovator…" : "选择连接后可浏览对象目录。";
+        catalogEmpty.Text = _loadingConnection ? "正在连接…" : "尚未连接";
       runTools.Visibility = ShowWhen(AllowRun);
       btnSubmit.IsEnabled = connected;
       btnSubmit.ToolTip = connected ? "运行查询 (F5)" : "选择连接后即可运行查询";

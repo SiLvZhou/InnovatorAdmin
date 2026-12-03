@@ -40,6 +40,11 @@ namespace ICSharpCode.AvalonEdit.CodeCompletion
 		public CompletionList CompletionList {
 			get { return completionList; }
 		}
+
+		/// <summary>
+		/// Gets the tooltip so derived windows can customize its appearance.
+		/// </summary>
+		protected ToolTip DescriptionToolTip => toolTip;
 		
 		/// <summary>
 		/// Creates a new code completion window.
@@ -70,16 +75,13 @@ namespace ICSharpCode.AvalonEdit.CodeCompletion
 			// Clear content after tooltip is closed.
 			// We cannot clear is immediately when setting IsOpen=false
 			// because the tooltip uses an animation for closing.
-			if (toolTip != null)
+			if (toolTip != null && !toolTip.IsOpen)
 				toolTip.Content = null;
 		}
 		
 		void completionList_SelectionChanged(object sender, SelectionChangedEventArgs e)
 		{
-			var item = completionList.SelectedItem;
-			if (item == null)
-				return;
-			object description = item.Description;
+			object description = completionList.SelectedItem?.Description;
 			if (description != null) {
         if (description is string descriptionText)
         {

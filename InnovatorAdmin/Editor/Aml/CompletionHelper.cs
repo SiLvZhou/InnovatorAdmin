@@ -433,12 +433,12 @@ namespace InnovatorAdmin.Editor
                     {
                       Text = m.KeyedName,
                       Image = Icons.ForMethod(m).Wpf,
-                      Description = Tooltips.Documentation(m.Documentation, "method")
+                      Description = Tooltips.Documentation(m.Documentation, "方法")
                     }).Concat(CoreActions.GetActions(version).Select(m => (ICompletionData)new AttributeValueCompletionData()
                     {
                       Text = m,
                       Image = Icons.DatabaseMethod16.Wpf,
-                      Description = _actionDocs.TryGetValue(m, out var actionDoc) ? Tooltips.Documentation(actionDoc, "action") : null
+                      Description = _actionDocs.TryGetValue(m, out var actionDoc) ? Tooltips.Documentation(actionDoc, "操作") : null
                     }));
                   break;
                 case "id":
@@ -659,7 +659,7 @@ namespace InnovatorAdmin.Editor
                         .Where(a => a.ValueTypes.All(t => t.Type == AmlDataType.Enum) && a.ValueTypes.Sum(t => t.Values.Count()) == 1)
                         .Select(a => $" {a.Name}='{a.ValueTypes.SelectMany(t => t.Values).Single()}'")),
                       Image = Icons.XmlTag16.Wpf,
-                      Description = Tooltips.Documentation(e, "parameter")
+                      Description = Tooltips.Documentation(e, "参数")
                     };
                   });
                 }
@@ -893,7 +893,7 @@ namespace InnovatorAdmin.Editor
       {
         Text = d.Name,
         Image = Icons.Field16.Wpf,
-        Description = Tooltips.Documentation(d, "parameter")
+        Description = Tooltips.Documentation(d, "参数")
       });
     }
 
@@ -1225,7 +1225,7 @@ namespace InnovatorAdmin.Editor
         {
           Text = m.KeyedName,
           Image = Icons.ForMethod(m).Wpf,
-          Description = Tooltips.Documentation(m.Documentation, "method")
+          Description = Tooltips.Documentation(m.Documentation, "方法")
         });
       }
       else if ((p.Name == "name" || p.Name == "keyed_name") && itemType.Name == "ItemType" && lastItem.Action == "get")

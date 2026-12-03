@@ -32,7 +32,7 @@ namespace InnovatorAdmin.Editor
       InitializeComponent();
       this.flowViewer.AddHandler(Hyperlink.RequestNavigateEvent, new RequestNavigateEventHandler(flowViewer_RequestNavigate));
       this.FontFamily = new FontFamily("Segoe UI");
-      this.FontSize = 14;
+      this.FontSize = 13;
     }
 
     public void AddTopic(string title, Func<FlowDocument> generator)
@@ -185,7 +185,7 @@ namespace InnovatorAdmin.Editor
       _document = null;
       var flowDocument = CreateDocument();
       flowDocument.Blocks.Add(new Paragraph(new Run(message)));
-      this.flowViewer.Document = flowDocument;
+      Display(flowDocument);
     }
 
     private void Display(FlowDocument document)
@@ -197,6 +197,7 @@ namespace InnovatorAdmin.Editor
       }
 
       this.flowViewer.Document = document;
+      exportMenu.Visibility = _document == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Display(Documentation.Document document)
@@ -210,7 +211,8 @@ namespace InnovatorAdmin.Editor
       };
       if (!string.IsNullOrEmpty(document.Title))
         flowDocument.Blocks.Add(new Paragraph(new Run(document.Title)) {
-          FontSize = flowDocument.FontSize * 2.25,
+          FontSize = 17,
+          FontWeight = FontWeights.SemiBold,
           Margin = new Thickness(0)
         });
       if (!string.IsNullOrEmpty(document.SubTitle))

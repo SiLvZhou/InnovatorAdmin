@@ -72,7 +72,7 @@ namespace InnovatorAdmin
       _handler = callback;
       item.Header = Title;
       item.ToolTip = Description;
-      if (_icon.Wpf != null)
+      if (item.Icon == null && _icon.Wpf != null)
         item.Icon = new Image { Source = _icon.Wpf, Width = 16, Height = 16 };
       item.Click += (_, _) =>
       {

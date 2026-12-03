@@ -4,12 +4,18 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Media;
 
 namespace InnovatorAdmin.Editor
 {
   internal static class Tooltips
   {
+    private static Run ColoredRun(string text, string brush)
+    {
+      var run = new Run(text);
+      run.SetResourceReference(TextElement.ForegroundProperty, brush);
+      return run;
+    }
+
     public static object Property(Property property)
     {
       if (property == null)
@@ -21,23 +27,17 @@ namespace InnovatorAdmin.Editor
         {
           TextWrapping = TextWrapping.Wrap
         };
-        block.Inlines.Add(new Run("属性 ")
-        {
-          Foreground = Brushes.Gray
-        });
+        block.Inlines.Add(ColoredRun("属性 ", "WorkspaceSecondaryText"));
         block.Inlines.Add(new Run(property.Name)
         {
-          FontWeight = FontWeight.FromOpenTypeWeight(700)
+          FontWeight = FontWeights.SemiBold
         });
 
         if (!string.IsNullOrEmpty(property.Label))
           block.Inlines.Add(new Run(" (" + property.Label + ")"));
         block.Inlines.Add(new Run(": "));
 
-        block.Inlines.Add(new Run(property.TypeDisplay())
-        {
-          Foreground = Brushes.Blue
-        });
+        block.Inlines.Add(ColoredRun(property.TypeDisplay(), "WorkspaceBluePressed"));
 
         if (!string.IsNullOrEmpty(property.Description))
         {
@@ -60,18 +60,15 @@ namespace InnovatorAdmin.Editor
         {
           TextWrapping = TextWrapping.Wrap
         };
-        var typeName = "itemtype";
+        var typeName = "项类型";
         if (itemType.IsPolymorphic)
-          typeName = "poly item";
+          typeName = "多态项类型";
         else if (itemType.IsRelationship)
-          typeName = "relationship";
-        block.Inlines.Add(new Run(typeName + " ")
-        {
-          Foreground = Brushes.Gray
-        });
+          typeName = "关系类型";
+        block.Inlines.Add(ColoredRun(typeName + " ", "WorkspaceSecondaryText"));
         block.Inlines.Add(new Run(itemType.Name)
         {
-          FontWeight = FontWeight.FromOpenTypeWeight(700)
+          FontWeight = FontWeights.SemiBold
         });
 
         if (!string.IsNullOrEmpty(itemType.Label ?? itemType.TabLabel))
@@ -80,10 +77,8 @@ namespace InnovatorAdmin.Editor
         if (itemType.IsRelationship)
         {
           block.Inlines.Add(new Run(": "));
-          block.Inlines.Add(new Run((itemType.SourceTypeName ?? "null") + " -> " + (itemType.RelatedTypeName ?? "null"))
-          {
-            Foreground = Brushes.Blue
-          });
+          block.Inlines.Add(ColoredRun((itemType.SourceTypeName ?? "null") + " → " + (itemType.RelatedTypeName ?? "null"),
+            "WorkspaceBluePressed"));
         }
 
         if (!string.IsNullOrEmpty(itemType.Description))
@@ -107,19 +102,16 @@ namespace InnovatorAdmin.Editor
         {
           TextWrapping = TextWrapping.Wrap
         };
-        block.Inlines.Add(new Run(type + " ")
-        {
-          Foreground = Brushes.Gray
-        });
+        block.Inlines.Add(ColoredRun(type + " ", "WorkspaceSecondaryText"));
         block.Inlines.Add(new Run(documentation.Name)
         {
-          FontWeight = FontWeight.FromOpenTypeWeight(700)
+          FontWeight = FontWeights.SemiBold
         });
 
         if (documentation.ValueTypes.Any(t => t.Type != AmlDataType.Unknown))
         {
           block.Inlines.Add(new Run(": "));
-          block.Inlines.Add(new Run(string.Join("|", documentation.ValueTypes
+          block.Inlines.Add(ColoredRun(string.Join("|", documentation.ValueTypes
             .Where(t => t.Type != AmlDataType.Unknown)
             .Select(v =>
             {
@@ -130,10 +122,7 @@ namespace InnovatorAdmin.Editor
               else if (v.Values.Any())
                 typeString += "[" + string.Join("|", v.Values) + "]";
               return typeString;
-            })))
-          {
-            Foreground = Brushes.Blue
-          });
+            })), "WorkspaceBluePressed"));
         }
 
         var visitor = new TooltipElementVisitor();

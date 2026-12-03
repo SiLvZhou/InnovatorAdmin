@@ -9,18 +9,18 @@
             BorderBrush="{DynamicResource WorkspaceOutline}" BorderThickness="0,0,0,1">
       <StackPanel>
         <Grid Background="{DynamicResource WorkspaceHeader}" ClipToBounds="True">
-          <Canvas x:Name="studioHeaderDecoration" Width="415" Height="74" HorizontalAlignment="Right"
+          <Canvas x:Name="studioHeaderDecoration" Width="415" Height="56" HorizontalAlignment="Right"
                   VerticalAlignment="Center" IsHitTestVisible="False">
             <Canvas.RenderTransform><TranslateTransform x:Name="studioHeaderOffset" /></Canvas.RenderTransform>
-            <Path Canvas.Left="42" Canvas.Top="5" Data="M0,57 C92,7 141,64 225,35 S327,-8 386,4"
+            <Path Canvas.Left="42" Data="M0,51 C92,7 141,55 225,31 S327,-8 386,4"
                   Stroke="#4BA4BDEB" StrokeThickness="1" />
-            <Path Canvas.Left="64" Canvas.Top="22" Data="M0,49 C82,-3 156,64 232,31 S320,-9 370,2"
+            <Path Canvas.Left="64" Canvas.Top="14" Data="M0,43 C82,-3 156,53 232,26 S320,-9 370,2"
                   Stroke="#4CB4ACDF" StrokeThickness="1" />
-            <Ellipse Canvas.Left="80" Canvas.Top="45" Width="5" Height="5" Fill="#969CCCEA" />
-            <Ellipse Canvas.Left="135" Canvas.Top="37" Width="4" Height="4" Fill="#90B3CFF3" />
-            <Ellipse Canvas.Left="380" Canvas.Top="55" Width="5" Height="5" Fill="#A1BBB1ED" />
+            <Ellipse Canvas.Left="80" Canvas.Top="37" Width="5" Height="5" Fill="#969CCCEA" />
+            <Ellipse Canvas.Left="135" Canvas.Top="30" Width="4" Height="4" Fill="#90B3CFF3" />
+            <Ellipse Canvas.Left="380" Canvas.Top="43" Width="5" Height="5" Fill="#A1BBB1ED" />
           </Canvas>
-          <DockPanel LastChildFill="True" Margin="16,11">
+          <DockPanel LastChildFill="True" Margin="16,8">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
               <Button x:Name="btnEditConnections" Style="{DynamicResource WorkspaceHeaderButton}" Content="选择连接" Padding="10,4" MaxWidth="187"
                       ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}"
@@ -59,18 +59,12 @@
                 </Button.ContentTemplate>
               </Button>
             </StackPanel>
-            <DockPanel VerticalAlignment="Center">
-                <Border DockPanel.Dock="Left" Width="42" Height="42" Margin="0,0,12,0"
-                        Style="{DynamicResource WorkspaceCard}" CornerRadius="11">
-                <Image x:Name="brandImage" Width="24" Height="24" />
-              </Border>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="AML Studio" Style="{DynamicResource WorkspaceWindowTitle}" FontSize="23"
-                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="Innovator 查询工作台" Foreground="{DynamicResource WorkspaceHeaderText}"
-                           FontSize="12" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
-            </DockPanel>
+            <Border DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,10,0"
+                    Style="{DynamicResource WorkspaceCard}" CornerRadius="9" VerticalAlignment="Center">
+              <Image x:Name="brandImage" Width="21" Height="21" />
+            </Border>
+            <TextBlock Text="AML Studio" Style="{DynamicResource WorkspaceWindowTitle}" FontSize="18"
+                       VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
           </DockPanel>
         </Grid>
         <Border x:Name="connectionAccent" Height="2" Background="{DynamicResource WorkspaceAccentBrush}" />
@@ -83,50 +77,58 @@
               <Button x:Name="runMore" Margin="6,0,0,0" Content="▾" ToolTip="运行选项" Padding="8,2" Click="RunMore_Click">
                 <Button.ContextMenu>
                   <ContextMenu Placement="Bottom">
-                    <MenuItem x:Name="mniRunAll" Header="运行全部" Click="mniRunAll_Click" InputGestureText="F5" />
-                    <MenuItem x:Name="mniRunBatch" Header="批量运行…" Click="mniRunBatch_Click" />
-                    <MenuItem x:Name="mniRunCurrent" Header="运行当前查询" Click="mniRunCurrent_Click" InputGestureText="Ctrl+Enter" />
-                    <MenuItem x:Name="mniRunCurrentNewWindow" Header="在新窗口运行当前查询" Click="mniRunCurrentNewWindow_Click" />
+                    <MenuItem x:Name="mniRunAll" Header="运行全部" Icon="&#xE768;" Click="mniRunAll_Click" InputGestureText="F5" />
+                    <MenuItem x:Name="mniRunBatch" Header="批量运行…" Icon="&#xE8FD;" Click="mniRunBatch_Click" />
+                    <Separator />
+                    <MenuItem x:Name="mniRunCurrent" Header="运行当前查询" Icon="&#xE102;" Click="mniRunCurrent_Click" InputGestureText="Ctrl+Enter" />
+                    <MenuItem x:Name="mniRunCurrentNewWindow" Header="在新窗口运行当前查询" Icon="&#xE8A7;" Click="mniRunCurrentNewWindow_Click" />
                   </ContextMenu>
                 </Button.ContextMenu>
               </Button>
             </StackPanel>
           </StackPanel>
           <Menu x:Name="mainMenu" VerticalAlignment="Center" Margin="12,0,0,0" Background="Transparent">
-            <MenuItem Header="文件(_F)">
-              <MenuItem x:Name="mniNewDocument" Header="新建文档" InputGestureText="Ctrl+N" />
-              <MenuItem x:Name="mniNewWindow" Header="新建窗口" InputGestureText="Ctrl+Shift+N" />
-              <MenuItem x:Name="mniOpen" Header="打开…" InputGestureText="Ctrl+O" />
-              <MenuItem x:Name="mniSave" Header="保存" InputGestureText="Ctrl+S" />
-              <MenuItem x:Name="mniSaveAs" Header="另存为…" InputGestureText="Ctrl+Shift+S" />
-              <MenuItem x:Name="mniRecentDocs" Header="最近打开的文档" />
+            <MenuItem x:Name="mniFile" Header="文件(_F)">
+              <MenuItem x:Name="mniNewDocument" Header="新建文档" Icon="&#xE710;" InputGestureText="Ctrl+N" />
+              <MenuItem x:Name="mniNewWindow" Header="新建窗口" Icon="&#xE8A7;" InputGestureText="Ctrl+Shift+N" />
+              <MenuItem x:Name="mniOpen" Header="打开…" InputGestureText="Ctrl+O">
+                <MenuItem.Icon>
+                  <Path Data="M1,10 V2 H5 L7,4 H13 V5 M1,10 L3,5 H15 L13,10 Z"
+                        Width="15" Height="12" Stretch="Uniform" Stroke="{DynamicResource WorkspaceBluePressed}"
+                        StrokeThickness="1.2" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="mniRecentDocs" Header="最近文档" Icon="&#xE823;" />
               <Separator />
-              <MenuItem x:Name="mniClose" Header="关闭" Click="mniClose_Click" />
+              <MenuItem x:Name="mniSave" Header="保存" Icon="&#xE74E;" InputGestureText="Ctrl+S" />
+              <MenuItem x:Name="mniSaveAs" Header="另存为…" Icon="&#xE792;" InputGestureText="Ctrl+Shift+S" />
+              <Separator />
+              <MenuItem x:Name="mniClose" Header="关闭" Icon="&#xE711;" Click="mniClose_Click" />
             </MenuItem>
             <MenuItem Header="编辑(_E)">
-              <MenuItem x:Name="mniUndo" Header="撤销" InputGestureText="Ctrl+Z" Command="ApplicationCommands.Undo" />
-              <MenuItem x:Name="mniRedo" Header="重做" InputGestureText="Ctrl+Y" Command="ApplicationCommands.Redo" />
+              <MenuItem x:Name="mniUndo" Header="撤销" Icon="&#xE7A7;" InputGestureText="Ctrl+Z" Command="ApplicationCommands.Undo" />
+              <MenuItem x:Name="mniRedo" Header="重做" Icon="&#xE7A6;" InputGestureText="Ctrl+Y" Command="ApplicationCommands.Redo" />
               <Separator />
-              <MenuItem x:Name="mniCut" Header="剪切" InputGestureText="Ctrl+X" Command="ApplicationCommands.Cut" />
-              <MenuItem x:Name="mniCopy" Header="复制" InputGestureText="Ctrl+C" Command="ApplicationCommands.Copy" />
-              <MenuItem x:Name="mniPaste" Header="粘贴" InputGestureText="Ctrl+V" Command="ApplicationCommands.Paste" />
+              <MenuItem x:Name="mniCut" Header="剪切" Icon="&#xE8C6;" InputGestureText="Ctrl+X" Command="ApplicationCommands.Cut" />
+              <MenuItem x:Name="mniCopy" Header="复制" Icon="&#xE8C8;" InputGestureText="Ctrl+C" Command="ApplicationCommands.Copy" />
+              <MenuItem x:Name="mniPaste" Header="粘贴" Icon="&#xE77F;" InputGestureText="Ctrl+V" Command="ApplicationCommands.Paste" />
               <Separator />
-              <MenuItem Header="插入">
+              <MenuItem Header="插入" Icon="&#xE710;">
                 <MenuItem x:Name="mniInsertNewGuid" Header="生成 GUID" />
               </MenuItem>
               <Separator />
-              <MenuItem Header="代码">
+              <MenuItem Header="代码" Icon="&#xE943;">
                 <MenuItem x:Name="mniTidy" Header="格式化代码" InputGestureText="Ctrl+T" />
                 <MenuItem x:Name="mniMinify" Header="压缩代码" />
               </MenuItem>
-              <MenuItem Header="注释或取消注释">
+              <MenuItem Header="注释或取消注释" Icon="&#xE90A;">
                 <MenuItem x:Name="mniToggleSingleLineComment" Header="切换行注释" />
                 <MenuItem x:Name="mniSingleLineComment" Header="添加行注释" />
                 <MenuItem x:Name="mniSingleLineUncomment" Header="取消行注释" />
                 <MenuItem x:Name="mniBlockComment" Header="添加块注释" />
                 <MenuItem x:Name="mniBlockUncomment" Header="取消块注释" />
               </MenuItem>
-              <MenuItem Header="转换字符">
+              <MenuItem Header="转换字符" Icon="&#xE8AB;">
                 <MenuItem x:Name="mniUppercase" Header="转为大写" InputGestureText="Ctrl+Shift+U" />
                 <MenuItem x:Name="mniLowercase" Header="转为小写" InputGestureText="Ctrl+U" />
                 <Separator />
@@ -138,27 +140,38 @@
                 <MenuItem x:Name="mniBase64Encode" Header="Base64 编码" />
                 <MenuItem x:Name="mniBase64Decode" Header="Base64 解码" />
               </MenuItem>
-              <MenuItem Header="行操作">
+              <MenuItem Header="行操作" Icon="&#xE8FD;">
                 <MenuItem x:Name="mniMoveUpCurrentLine" Header="上移当前行" InputGestureText="Ctrl+Shift+Up" />
                 <MenuItem x:Name="mniMoveDownCurrentLine" Header="下移当前行" InputGestureText="Ctrl+Shift+Down" />
               </MenuItem>
-              <MenuItem Header="XML">
+              <MenuItem Header="XML" Icon="&#xE943;">
                 <MenuItem x:Name="mniXmlToEntity" Header="将选中的 XML 转为文本（&lt;&gt; → &amp;lt;&amp;gt;）" />
                 <MenuItem x:Name="mniEntityToXml" Header="将选中的文本转为 XML（&amp;lt;&amp;gt; → &lt;&gt;）" />
               </MenuItem>
               <Separator />
-              <MenuItem x:Name="mniRefreshIntellisense" Header="刷新智能提示" />
+              <MenuItem x:Name="mniRefreshIntellisense" Header="刷新智能提示" Icon="&#xE72C;" />
             </MenuItem>
             <MenuItem Header="搜索(_S)">
-              <MenuItem x:Name="mniFind" Header="查找…" InputGestureText="Ctrl+F" />
-              <MenuItem x:Name="mniFindNext" Header="查找下一个" InputGestureText="F3" />
-              <MenuItem x:Name="mniFindPrevious" Header="查找上一个" InputGestureText="Shift+F3" />
-              <MenuItem x:Name="mniReplace" Header="替换…" InputGestureText="Ctrl+H" />
-              <MenuItem x:Name="mniGoTo" Header="跳转到行…" InputGestureText="Ctrl+G" />
+              <MenuItem x:Name="mniFind" Header="查找…" Icon="&#xE721;" InputGestureText="Ctrl+F" />
+              <MenuItem x:Name="mniFindNext" Header="查找下一个" Icon="&#xE74B;" InputGestureText="F3" />
+              <MenuItem x:Name="mniFindPrevious" Header="查找上一个" Icon="&#xE74A;" InputGestureText="Shift+F3" />
+              <Separator />
+              <MenuItem x:Name="mniReplace" Header="替换…" Icon="&#xE8AB;" InputGestureText="Ctrl+H" />
+              <MenuItem x:Name="mniGoTo" Header="跳转到行…" Icon="&#xE8AD;" InputGestureText="Ctrl+G" />
             </MenuItem>
             <MenuItem Header="视图(_V)">
-              <MenuItem x:Name="horizontalSplitToolStripMenuItem" Header="水平拆分" />
-              <MenuItem x:Name="verticalSplitToolStripMenuItem" Header="垂直拆分" />
+              <MenuItem x:Name="horizontalSplitToolStripMenuItem" Header="水平拆分">
+                <MenuItem.Icon>
+                  <Path Data="M1,1 H13 V10 H1 Z M1,5.5 H13" Stroke="{DynamicResource WorkspaceBluePressed}"
+                        StrokeThickness="1.2" StrokeLineJoin="Round" />
+                </MenuItem.Icon>
+              </MenuItem>
+              <MenuItem x:Name="verticalSplitToolStripMenuItem" Header="垂直拆分">
+                <MenuItem.Icon>
+                  <Path Data="M1,1 H13 V10 H1 Z M7,1 V10" Stroke="{DynamicResource WorkspaceBluePressed}"
+                        StrokeThickness="1.2" StrokeLineJoin="Round" />
+                </MenuItem.Icon>
+              </MenuItem>
               <Separator />
               <MenuItem x:Name="mniReduceMotion" Header="减少动效" IsCheckable="True" Checked="ReduceMotion_Changed" Unchecked="ReduceMotion_Changed" />
             </MenuItem>
@@ -167,7 +180,7 @@
               <MenuItem x:Name="mniCreate" Header="创建包" Icon="&#xE898;" />
               <MenuItem x:Name="mniCompare" Header="比较包" Icon="&#xE8AB;" />
               <Separator />
-              <MenuItem x:Name="mniPreferences" Header="首选项…" />
+              <MenuItem x:Name="mniPreferences" Header="首选项…" Icon="&#xE713;" />
             </MenuItem>
           </Menu>
         </DockPanel>
@@ -222,7 +235,7 @@
                   </Style.Triggers>
                 </Style>
               </Border.Style>
-              <TextBlock x:Name="catalogEmpty" Text="选择连接后可浏览对象目录。" TextWrapping="Wrap"
+              <TextBlock x:Name="catalogEmpty" Text="尚未连接" TextWrapping="Wrap"
                          Foreground="{DynamicResource WorkspaceSecondaryText}" AutomationProperties.LiveSetting="Polite" />
             </Border>
           </Grid>

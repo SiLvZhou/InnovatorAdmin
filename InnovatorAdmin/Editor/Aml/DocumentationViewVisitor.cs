@@ -9,17 +9,15 @@ namespace InnovatorAdmin.Editor
 {
   internal class DocumentationViewVisitor : BaseWpfDocumentationVisitor
   {
-    private static double[] _headingScales = new[] { 2.25, 2, 1.75, 1.5, 1.25, 1.125 };
     private int _listLevel;
 
     public int HeadingLevel { get; set; }
-    public double BaseFontSize { get; set; } = 16;
+    public double BaseFontSize { get; set; } = 13;
 
     public override DependencyObject Visit(Documentation.CodeBlock codeBlock)
     {
       var editor = new TextEditor
       {
-        Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(244, 244, 244)),
         Text = codeBlock.Code,
         FontFamily = new System.Windows.Media.FontFamily("Consolas"),
         FontSize = BaseFontSize,
@@ -28,6 +26,7 @@ namespace InnovatorAdmin.Editor
         IsReadOnly = true,
         SyntaxHighlighting = ICSharpCode.AvalonEdit.Highlighting.HighlightingManager.Instance.GetDefinitionByExtension("." + codeBlock.Language)
       };
+      editor.SetResourceReference(TextEditor.BackgroundProperty, "WorkspaceTint");
       return new BlockUIContainer
       {
         Child = editor,
@@ -102,8 +101,12 @@ namespace InnovatorAdmin.Editor
     public override DependencyObject Visit(Documentation.Section section)
     {
       var result = new System.Windows.Documents.Section();
-      var scale = _headingScales[Math.Min(HeadingLevel, _headingScales.Length - 1)];
-      result.Blocks.Add(new System.Windows.Documents.Paragraph(new Run(section.Header) { FontSize = scale * BaseFontSize }));
+      result.Blocks.Add(new System.Windows.Documents.Paragraph(new Run(section.Header))
+      {
+        FontSize = BaseFontSize + Math.Max(0, 3 - HeadingLevel),
+        FontWeight = FontWeights.SemiBold,
+        Margin = new Thickness(0, 8, 0, 4)
+      });
       try
       {
         HeadingLevel++;

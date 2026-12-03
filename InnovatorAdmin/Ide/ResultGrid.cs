@@ -22,7 +22,7 @@ namespace InnovatorAdmin
 
     internal ResultGrid(DataTable table, ArasMetadataProvider metadata, bool selectRows, bool editable)
     {
-      SetResourceReference(StyleProperty, typeof(DataGrid));
+      SetResourceReference(StyleProperty, "WorkspaceResultGrid");
       Table = table;
       _view = new DataView(table);
       SupportsEditing = editable;
@@ -39,10 +39,17 @@ namespace InnovatorAdmin
 
       var columns = table.Columns.Cast<DataColumn>().ToList();
       var hasVisibleColumns = columns.Any(column => column.IsUiVisible());
+      var checkBoxDisplay = Application.Current?.TryFindResource("WorkspaceResultCheckBoxDisplay") as Style;
+      var checkBoxEditing = Application.Current?.TryFindResource("WorkspaceResultCheckBox") as Style;
       foreach (var column in columns)
       {
         var viewColumn = column.DataType == typeof(bool)
-          ? (DataGridBoundColumn)new DataGridCheckBoxColumn { IsThreeState = column.AllowDBNull }
+          ? (DataGridBoundColumn)new DataGridCheckBoxColumn
+          {
+            IsThreeState = column.AllowDBNull,
+            ElementStyle = checkBoxDisplay ?? DataGridCheckBoxColumn.DefaultElementStyle,
+            EditingElementStyle = checkBoxEditing ?? DataGridCheckBoxColumn.DefaultEditingElementStyle
+          }
           : new ResultTextColumn();
         viewColumn.Header = column.Caption;
         viewColumn.Visibility = !hasVisibleColumns || column.IsUiVisible()
